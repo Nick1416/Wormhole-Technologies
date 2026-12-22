@@ -1,5 +1,5 @@
 {
-  "parent": "wormholetech:refined_naquadah",
+  "parent": "wormholetech:naquadah_reactor",
   "display": {
     "icon": {
       "item": "wormholetech:rf_generator"

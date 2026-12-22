@@ -33,8 +33,11 @@ public class GuiHandler implements IGuiHandler {
         if (te instanceof com.nick1416.wormholetech.tile.DialingComputerTileEntity) {
             return new ContainerDialingComputer(player.inventory, (com.nick1416.wormholetech.tile.DialingComputerTileEntity) te);
         }
-        if (te instanceof com.nick1416.wormholetech.factory.MiniatureFactoryTileEntity) {
-            return new com.nick1416.wormholetech.factory.ContainerMiniatureFactory(player.inventory, (com.nick1416.wormholetech.factory.MiniatureFactoryTileEntity) te);
+        if (te instanceof com.nick1416.wormholetech.assembly.QuantumAssemblyTileEntity) {
+            return new com.nick1416.wormholetech.assembly.ContainerQuantumAssembly(player.inventory, (com.nick1416.wormholetech.assembly.QuantumAssemblyTileEntity) te);
+        }
+        if (te instanceof com.nick1416.wormholetech.tile.NaquadahReactorTileEntity) {
+            return new ContainerNaquadahReactor(player.inventory, (com.nick1416.wormholetech.tile.NaquadahReactorTileEntity) te);
         }
         if (te instanceof com.nick1416.wormholetech.pressurizer.PressurizerTileEntity)
             return new com.nick1416.wormholetech.pressurizer.ContainerPressurizer(player.inventory, (com.nick1416.wormholetech.pressurizer.PressurizerTileEntity) te);
@@ -52,8 +55,10 @@ public class GuiHandler implements IGuiHandler {
     @SideOnly(Side.CLIENT)
     private Object getClientGui(int id, EntityPlayer player, World world, int x, int y, int z) {
         TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
-        if (te instanceof com.nick1416.wormholetech.factory.MiniatureFactoryTileEntity)
-            return new com.nick1416.wormholetech.factory.GuiMiniatureFactory(player.inventory, (com.nick1416.wormholetech.factory.MiniatureFactoryTileEntity) te);
+        if (te instanceof com.nick1416.wormholetech.assembly.QuantumAssemblyTileEntity)
+            return new com.nick1416.wormholetech.assembly.GuiQuantumAssembly(player.inventory, (com.nick1416.wormholetech.assembly.QuantumAssemblyTileEntity) te);
+        if (te instanceof com.nick1416.wormholetech.tile.NaquadahReactorTileEntity)
+            return new GuiNaquadahReactor(player.inventory, (com.nick1416.wormholetech.tile.NaquadahReactorTileEntity) te);
         if (id == WormholeTech.GUI_RELATIVISTIC_COMPUTER || te instanceof RelativisticComputerTileEntity) {
             if (te instanceof RelativisticComputerTileEntity) {
                 return new GuiRelativisticComputer(player.inventory, (RelativisticComputerTileEntity) te);

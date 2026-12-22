@@ -203,9 +203,10 @@ public class Registration {
     public static final Item NEUTRONIUM_SUPERCONDUCTOR = new ItemBlock(NEUTRONIUM_SUPERCONDUCTOR_BLOCK).setRegistryName(NEUTRONIUM_SUPERCONDUCTOR_BLOCK.getRegistryName());
     public static final Block NEUTRONIUM_REACTOR = new com.nick1416.wormholetech.moon.NeutroniumReactorBlock()
             .setRegistryName(WormholeTech.MODID, "neutronium_reactor").setUnlocalizedName(WormholeTech.MODID + ".neutronium_reactor");
-    public static final Block MINIATURE_FACTORY = new com.nick1416.wormholetech.factory.MiniatureFactoryBlock()
-            .setRegistryName(WormholeTech.MODID, "miniature_factory").setUnlocalizedName(WormholeTech.MODID + ".miniature_factory");
-    public static final Item ITEM_MINIATURE_FACTORY = new ItemBlock(MINIATURE_FACTORY).setRegistryName(MINIATURE_FACTORY.getRegistryName());
+    public static final Block QUANTUM_ASSEMBLY_FRAME = new com.nick1416.wormholetech.assembly.QuantumAssemblyFrameBlock();
+    public static final Item ITEM_QUANTUM_ASSEMBLY_FRAME = new ItemBlock(QUANTUM_ASSEMBLY_FRAME).setRegistryName(QUANTUM_ASSEMBLY_FRAME.getRegistryName());
+    public static final Block QUANTUM_ASSEMBLY_CONTROLLER = new com.nick1416.wormholetech.assembly.QuantumAssemblyControllerBlock();
+    public static final Item ITEM_QUANTUM_ASSEMBLY_CONTROLLER = new ItemBlock(QUANTUM_ASSEMBLY_CONTROLLER).setRegistryName(QUANTUM_ASSEMBLY_CONTROLLER.getRegistryName());
     public static final net.minecraft.world.biome.Biome UTOPIS_BIOME =
             new com.nick1416.wormholetech.utopis.BiomeUtopis().setRegistryName(WormholeTech.MODID, "utopis_city");
     public static final net.minecraft.world.biome.Biome ELYNDRA_BIOME =
@@ -237,7 +238,7 @@ public class Registration {
     		.setUnlocalizedName(WormholeTech.MODID + ".unstable_naquadah");
     
     
-    // --- Quantum Circuit (Compact Machines miniaturization) ---
+    // --- Quantum Circuit (Quantum Assembly Chamber) ---
     public static final Item NANITE_CLUSTER = new Item()
             .setRegistryName(WormholeTech.MODID, "nanite_cluster").setUnlocalizedName(WormholeTech.MODID + ".nanite_cluster")
             .setCreativeTab(net.minecraft.creativetab.CreativeTabs.MATERIALS);
@@ -246,10 +247,9 @@ public class Registration {
     		.setUnlocalizedName(WormholeTech.MODID + ".quantum_circuit")
     		.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MATERIALS);
 
-    // --- Naquadah Reactor
-    public static final Item NAQUADAH_REACTOR = new Item()
-    		.setRegistryName(WormholeTech.MODID, "naquadah_reactor")
-    		.setUnlocalizedName(WormholeTech.MODID + ".naquadah_reactor");
+    // --- Naquadah Reactor (mid-tier fuelable power block) ---
+    public static final Block NAQUADAH_REACTOR = new com.nick1416.wormholetech.block.NaquadahReactorBlock();
+    public static final Item ITEM_NAQUADAH_REACTOR = new ItemBlock(NAQUADAH_REACTOR).setRegistryName(NAQUADAH_REACTOR.getRegistryName());
     
 
     // -- Mineral Tuners (IE excavator) --
@@ -560,7 +560,9 @@ public class Registration {
         NEUTRONIUM_ORE.setCreativeTab(b);
         NEUTRONIUM_INGOT.setCreativeTab(m);
         NEUTRONIUM_SUPERCONDUCTOR_BLOCK.setCreativeTab(b);
-        MINIATURE_FACTORY.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
+        QUANTUM_ASSEMBLY_FRAME.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
+        QUANTUM_ASSEMBLY_CONTROLLER.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
+        NAQUADAH_REACTOR.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
         for (Block blk : new Block[]{HULL_PLATING, HULL_BULKHEAD, HULL_LAMP, HULL_LAMP_GOLD, HULL_WINDOW, MODULATOR_CRADLE, XENOLITH, XENOLITH_TILES, XENO_LAMP}) blk.setCreativeTab(b);
         QUANTUM_FIELD_MODULATOR.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
         DERELICT_COORDINATES.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
@@ -576,7 +578,7 @@ public class Registration {
         COMPANION_DRONE.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
         TITANIUM_INGOT.setCreativeTab(m);
         for (Item i : new Item[]{REFINED_NAQUADAH, PRYSMIAN, UNSTABLE_NAQUADAH,
-                NAQUADAH_REACTOR, UNSTABLE_NAQUADAH_REACTOR}) i.setCreativeTab(m);
+                UNSTABLE_NAQUADAH_REACTOR}) i.setCreativeTab(m);
     }
 
     // --- Registry events ---
@@ -603,7 +605,7 @@ public class Registration {
                 REINFORCED_GATE_FRAME,
                 HULL_PLATING, HULL_BULKHEAD, HULL_LAMP, HULL_LAMP_GOLD, HULL_WINDOW, MODULATOR_CRADLE, QUANTUM_FIELD_MODULATOR, VORANI_MODULATOR, XENOLITH, XENOLITH_TILES, XENO_LAMP, XENOLITH_ORE, MINER_DRONE, REPOSITORY,
                 TITANIUM_BLOCK,
-                MOON_REGOLITH, TITANIUM_ORE, RESEARCH_CONSOLE, NEUTRONIUM_ORE, NEUTRONIUM_REACTOR, NEUTRONIUM_SUPERCONDUCTOR_BLOCK, MINIATURE_FACTORY,
+                MOON_REGOLITH, TITANIUM_ORE, RESEARCH_CONSOLE, NEUTRONIUM_ORE, NEUTRONIUM_REACTOR, NEUTRONIUM_SUPERCONDUCTOR_BLOCK, QUANTUM_ASSEMBLY_FRAME, QUANTUM_ASSEMBLY_CONTROLLER, NAQUADAH_REACTOR,
                 NATURAL_NAQUADAH_ORE, ELYNDRA_NAQUADAH_ORE, UTOPIS_CONSOLE,
                 PRYSMIAN_ORE,
                 NAQUADRIC_STONE,
@@ -626,7 +628,7 @@ public class Registration {
                 ITEM_PRYSMIAN_BLOCK,
                 QUANTUM_CIRCUIT, NANITE_CLUSTER,
                 ITEM_PRYSMIAN_LOGIC_FRAME,
-                NAQUADAH_REACTOR,
+                ITEM_NAQUADAH_REACTOR,
                 UNSTABLE_NAQUADAH_REACTOR,
                 UNSTABLE_NAQUADAH,
                 ITEM_UNSTABLE_PRYSMIAN_BLOCK,
@@ -654,7 +656,7 @@ public class Registration {
                 INTERGALACTIC_COORDINATES,
                 NANITE_CORE, TIME_DILATED_CHIP, EMERALD_NUGGET,
                 ITEM_TITANIUM_BLOCK,
-                ITEM_MOON_REGOLITH, ITEM_TITANIUM_ORE, ITEM_NEUTRONIUM_ORE, NEUTRONIUM_INGOT, NEUTRONIUM_SUPERCONDUCTOR, ITEM_MINIATURE_FACTORY,
+                ITEM_MOON_REGOLITH, ITEM_TITANIUM_ORE, ITEM_NEUTRONIUM_ORE, NEUTRONIUM_INGOT, NEUTRONIUM_SUPERCONDUCTOR, ITEM_QUANTUM_ASSEMBLY_FRAME, ITEM_QUANTUM_ASSEMBLY_CONTROLLER,
                 TITANIUM_INGOT,
                 GATE_LOCATOR,
                 ITEM_NATURAL_NAQUADAH_ORE, ITEM_ELYNDRA_NAQUADAH_ORE, ITEM_UTOPIS_CONSOLE,

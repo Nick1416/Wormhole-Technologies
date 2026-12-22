@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FCF",
+    "RNR",
+    "FPF"
+  ],
+  "key": {
+    "F": {
+      "item": "wormholetech:quantum_assembly_frame"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "P": {
+      "item": "minecraft:repeater"
+    },
+    "R": {
+      "type": "forge:ore_dict",
+      "ore": "blockRedstone"
+    },
+    "N": {
+      "type": "forge:ore_dict",
+      "ore": "ingotNaquadah"
+    }
+  },
+  "result": {
+    "item": "wormholetech:quantum_assembly_controller"
+  }
+}

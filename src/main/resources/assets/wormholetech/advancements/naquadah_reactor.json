@@ -1,0 +1,30 @@
+{
+  "parent": "wormholetech:quantum_assembly_chamber",
+  "display": {
+    "icon": {
+      "item": "wormholetech:naquadah_reactor"
+    },
+    "title": {
+      "translate": "advancements.wormholetech.naquadah_reactor.title"
+    },
+    "description": {
+      "translate": "advancements.wormholetech.naquadah_reactor.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "reactor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "wormholetech:naquadah_reactor"
+          }
+        ]
+      }
+    }
+  }
+}

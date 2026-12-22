@@ -5,9 +5,6 @@ import com.nick1416.wormholetech.registry.Registration;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.IJeiHelpers;
 import mezz.jei.api.IJeiRuntime;
-import mezz.jei.api.IRecipeRegistry;
-import mezz.jei.api.recipe.IRecipeWrapper;
-import com.nick1416.wormholetech.compat.CompactMachinesCompat;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.IModRegistry;
 import mezz.jei.api.JEIPlugin;
@@ -34,6 +31,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         registry.addRecipeCategories(new ExplosionRefineCategory(guiHelper));
         registry.addRecipeCategories(new OreDropCategory(guiHelper));
         registry.addRecipeCategories(new HighEnergyRefineCategory(guiHelper));
+        registry.addRecipeCategories(new QuantumAssemblyCategory(guiHelper));
         registry.addRecipeCategories(new PressurizerCategory(guiHelper));
     }
 
@@ -65,9 +63,15 @@ public class WormholeJeiPlugin implements IModPlugin {
         registry.handleRecipes(HighEnergyRefineRecipe.class, HighEnergyRefineWrapper::new, HighEnergyRefineCategory.UID);
         registry.addRecipes(HighEnergyRefineRecipe.createRecipes(), HighEnergyRefineCategory.UID);
         registry.addRecipeCatalyst(new ItemStack(Registration.HIGH_ENERGY_REFINER), HighEnergyRefineCategory.UID);
-        if (net.minecraftforge.fml.common.Loader.isModLoaded(CompactMachinesCompat.MODID))
-            registry.addRecipeCatalyst(new ItemStack(Registration.MINIATURE_FACTORY), CompactMachinesCompat.JEI_CATEGORY);
-        info(registry, Registration.ITEM_MINIATURE_FACTORY, "miniature_factory", 2);
+        registry.handleRecipes(com.nick1416.wormholetech.assembly.QuantumAssemblyRecipes.Recipe.class,
+                QuantumAssemblyWrapper::new, QuantumAssemblyCategory.UID);
+        registry.addRecipes(com.nick1416.wormholetech.assembly.QuantumAssemblyRecipes.all(), QuantumAssemblyCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(Registration.QUANTUM_ASSEMBLY_CONTROLLER), QuantumAssemblyCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(Registration.QUANTUM_ASSEMBLY_FRAME), QuantumAssemblyCategory.UID);
+        registry.addRecipeClickArea(com.nick1416.wormholetech.assembly.GuiQuantumAssembly.class, 72, 46, 52, 10,
+                QuantumAssemblyCategory.UID);
+        info(registry, Registration.ITEM_QUANTUM_ASSEMBLY_CONTROLLER, "quantum_assembly_controller", 2);
+        info(registry, Registration.ITEM_QUANTUM_ASSEMBLY_FRAME, "quantum_assembly_frame", 1);
         // Clicking the progress arrow in the refiner GUI opens this category.
         registry.addRecipeClickArea(com.nick1416.wormholetech.gui.GuiHighEnergyRefiner.class, 79, 36, 24, 16,
                 HighEnergyRefineCategory.UID);
@@ -85,7 +89,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.ITEM_UNSTABLE_PRYSMIAN_BLOCK, "unstable_prysmian_block", 0);
         info(registry, Registration.QUANTUM_CIRCUIT, "quantum_circuit", 0);
         info(registry, Registration.ITEM_PRYSMIAN_LOGIC_FRAME, "prysmian_logic_frame", 0);
-        info(registry, Registration.NAQUADAH_REACTOR, "naquadah_reactor", 1);
+        info(registry, Registration.ITEM_NAQUADAH_REACTOR, "naquadah_reactor", 2);
         info(registry, Registration.UNSTABLE_NAQUADAH_REACTOR, "unstable_naquadah_reactor", 0);
         info(registry, Registration.AETHERIUS, "aetherius", 1);
         info(registry, Registration.ITEM_RELATIVISTIC_COMPUTER, "relativistic_computer", 3);
@@ -144,14 +148,6 @@ public class WormholeJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         RUNTIME = runtime;
-        // Hide the power-state variants of our CM3 miniaturization recipes so only one entry shows.
-        IRecipeRegistry recipes = runtime.getRecipeRegistry();
-        for (Object variant : CompactMachinesCompat.getHiddenVariants()) {
-            IRecipeWrapper wrapper = recipes.getRecipeWrapper(variant, CompactMachinesCompat.JEI_CATEGORY);
-            if (wrapper != null) {
-                recipes.hideRecipe(wrapper, CompactMachinesCompat.JEI_CATEGORY);
-            }
-        }
     }
 
     /**
