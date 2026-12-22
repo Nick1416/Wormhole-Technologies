@@ -1,4 +1,10 @@
 {
+  "conditions": [
+    {
+      "type": "wormholetech:ore_exists",
+      "ore": "ingotLead"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "M",
@@ -19,6 +25,6 @@
   },
   "result": {
     "item": "wormholetech:xenolith_chip",
-    "data": 14
+    "data": 11
   }
 }

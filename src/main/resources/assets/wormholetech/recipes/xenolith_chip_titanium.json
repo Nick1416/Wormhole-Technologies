@@ -7,8 +7,7 @@
   ],
   "key": {
     "M": {
-      "type": "forge:ore_dict",
-      "ore": "ingotTitanium"
+      "item": "wormholetech:titanium_ore"
     },
     "Q": {
       "item": "wormholetech:quantum_circuit"
@@ -19,6 +18,6 @@
   },
   "result": {
     "item": "wormholetech:xenolith_chip",
-    "data": 22
+    "data": 19
   }
 }

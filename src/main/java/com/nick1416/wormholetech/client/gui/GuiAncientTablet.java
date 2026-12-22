@@ -60,34 +60,6 @@ public class GuiAncientTablet extends GuiScreen {
                         new ItemStack(Registration.ITEM_NAQUADAH_GENERATOR),
                         new ItemStack(Registration.ITEM_RF_GENERATOR)
                 }));
-        // Fragment on the mineral tuners: mode=cc only
-        if (com.nick1416.wormholetech.ModConfig.isCC()) {
-            pages.add(new Page(
-                    "gui.wormholetech.tablet.p5.title",
-                    new String[] {
-                            "gui.wormholetech.tablet.p5.l1",
-                            "gui.wormholetech.tablet.p5.l2"
-                    },
-                    new ItemStack[] {
-                            new ItemStack(Registration.MINERAL_TUNER_COAL),
-                            new ItemStack(Registration.MINERAL_TUNER_IRON),
-                            new ItemStack(Registration.MINERAL_TUNER_GOLD)
-                    }));
-        }
-        // Fragment on the duplicators: mode=cc only
-        if (com.nick1416.wormholetech.ModConfig.isCC()) {
-            pages.add(new Page(
-                    "gui.wormholetech.tablet.p4.title",
-                    new String[] {
-                            "gui.wormholetech.tablet.p4.l1",
-                            "gui.wormholetech.tablet.p4.l2"
-                    },
-                    new ItemStack[] {
-                            new ItemStack(Registration.ITEM_REFINED_NAQUADAH_BLOCK),
-                            new ItemStack(Registration.ITEM_WORMHOLE_DUPLICATOR),
-                            new ItemStack(Registration.ITEM_UNSTABLE_WORMHOLE_DUPLICATOR)
-                    }));
-        }
         pages.add(new Page(
                 "gui.wormholetech.tablet.p9.title",
                 new String[] {
@@ -95,7 +67,7 @@ public class GuiAncientTablet extends GuiScreen {
                         "gui.wormholetech.tablet.p9.l2"
                 },
                 new ItemStack[] {
-                        new ItemStack(Registration.CHROMIUM_ORE),
+                        new ItemStack(Registration.SILICON),
                         new ItemStack(Registration.CHROMIUM),
                         new ItemStack(Registration.PRESSURIZER),
                         new ItemStack(net.minecraft.init.Items.EMERALD)
@@ -148,14 +120,24 @@ public class GuiAncientTablet extends GuiScreen {
                 new ItemStack[] {
                         new ItemStack(Registration.TIME_DILATED_CHIP),
                         new ItemStack(Registration.GATE_NETWORK_COMPUTER),
-                        new ItemStack(Registration.RELATIVISTIC_COMPUTER)
+                        new ItemStack(Registration.RELATIVISTIC_COMPUTER),
+                        new ItemStack(Registration.AETHERIUS)
+                }));
+        pages.add(new Page(
+                "gui.wormholetech.tablet.p11.title",
+                new String[] {
+                        "gui.wormholetech.tablet.p11.l1",
+                        "gui.wormholetech.tablet.p11.l2"
+                },
+                new ItemStack[] {
+                        new ItemStack(Registration.ITEM_NEUTRONIUM_ORE),
+                        new ItemStack(Registration.NEUTRONIUM_INGOT),
+                        new ItemStack(Registration.RAW_XENOLITH)
                 }));
     }
 
-    /** Galacticraft Titanium Block if present, else any oredict blockTitanium, else the Ancient Gate Frame. */
+    /** Any oredict blockTitanium (including this mod's Titanium Block), else the Ancient Gate Frame. */
     private static ItemStack titaniumIcon() {
-        net.minecraft.item.Item gc = net.minecraft.item.Item.getByNameOrId("galacticraftplanets:asteroids_block");
-        if (gc != null) return new ItemStack(gc, 1, 7);
         for (ItemStack s : net.minecraftforge.oredict.OreDictionary.getOres("blockTitanium", false)) {
             ItemStack c = s.copy();
             if (c.getMetadata() == net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE) c.setItemDamage(0);
@@ -172,7 +154,7 @@ public class GuiAncientTablet extends GuiScreen {
             List<String> rows = new ArrayList<String>();
             for (int i = 0; i < p.lines.length; i++) {
                 String line = p.lines[i];
-                String text = line.startsWith("gui.wormholetech.") ? I18n.format(line) : line;
+                String text = line.startsWith("gui.wormholetech.") ? com.nick1416.wormholetech.util.TextArgs.format(line) : line;
                 if (i > 0) rows.add(null);
                 rows.addAll(fontRenderer.listFormattedStringToWidth(text, WRAP));
             }

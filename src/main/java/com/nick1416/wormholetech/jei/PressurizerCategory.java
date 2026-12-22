@@ -65,13 +65,13 @@ public class PressurizerCategory implements IRecipeCategory<PressurizerCategory.
             ing.setInputLists(VanillaTypes.ITEM, Arrays.asList(
                     Collections.singletonList(new ItemStack(Items.WATER_BUCKET, PressurizerRecipe.WATER_PER_EMERALD / 1000)),
                     withCount(PressurizerRecipe.stacks(PressurizerRecipe.COAL), PressurizerRecipe.COAL_PER_EMERALD),
-                    PressurizerRecipe.stacks(PressurizerRecipe.ALUMINUM),
+                    PressurizerRecipe.stacks(PressurizerRecipe.aluminumOres()),
                     PressurizerRecipe.stacks(PressurizerRecipe.CHROMIUM),
                     PressurizerRecipe.stacks(PressurizerRecipe.SILICON)));
             ing.setOutput(VanillaTypes.ITEM, new ItemStack(Items.EMERALD));
         }
         @Override public void drawInfo(Minecraft mc, int w, int h, int mx, int my) {
-            String t = I18n.format("jei.wormholetech.pressurizer.hint");
+            String t = com.nick1416.wormholetech.util.TextArgs.format("jei.wormholetech.pressurizer.hint");
             mc.fontRenderer.drawString(t, 100 - mc.fontRenderer.getStringWidth(t) / 2, 32, 0x444444); // centred under the arrow
         }
     }

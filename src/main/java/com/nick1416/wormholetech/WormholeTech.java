@@ -28,7 +28,7 @@ import java.util.List;
         modid = WormholeTech.MODID,
         name = "Wormhole Technologies",
         version = WormholeTech.VERSION,
-        dependencies = "after:immersiveengineering;after:jei;after:compactmachines3;after:galacticraftplanets;"
+        dependencies = "after:jei;after:compactmachines3;"
 )
 public class WormholeTech {
     public static final String MODID = "wormholetech";
@@ -66,14 +66,6 @@ public class WormholeTech {
                 new ResourceLocation(MODID, "rf_generator"));
 
         NetworkRegistry.INSTANCE.registerGuiHandler(INSTANCE, new com.nick1416.wormholetech.gui.GuiHandler());
-
-        GameRegistry.registerTileEntity(
-                com.nick1416.wormholetech.tile.WormholeDuplicatorTileEntity.class,
-                new ResourceLocation(MODID, "wormhole_duplicator"));
-
-        GameRegistry.registerTileEntity(
-                com.nick1416.wormholetech.tile.UnstableWormholeDuplicatorTileEntity.class,
-                new ResourceLocation(MODID, "unstable_wormhole_duplicator"));
 
         GameRegistry.registerTileEntity(
                 com.nick1416.wormholetech.tile.NaquadahGeneratorTileEntity.class,
@@ -123,7 +115,7 @@ public class WormholeTech {
     public void init(FMLInitializationEvent e) {
         // Normal mode: bedrock reports the Hard Diamond Pickaxe (pickaxe, level 4) as its tool for HUDs
         // like The One Probe. Hardness stays -1, so only our custom mining can break it.
-        if (!ModConfig.isCC()) net.minecraft.init.Blocks.BEDROCK.setHarvestLevel("pickaxe", 4);
+        net.minecraft.init.Blocks.BEDROCK.setHarvestLevel("pickaxe", 4);
         if (Loader.isModLoaded("thermalfoundation")) {
             Item tfItem = ForgeRegistries.ITEMS.getValue(new ResourceLocation("thermalfoundation", "diamond_nugget"));
             if (tfItem != null) {
@@ -160,6 +152,10 @@ public class WormholeTech {
             com.nick1416.wormholetech.registry.Registration.SEL_VORA_BIOME.getSpawnableList(net.minecraft.entity.EnumCreatureType.MONSTER).add(
                     new net.minecraft.world.biome.Biome.SpawnListEntry(com.nick1416.wormholetech.moon.EntityRegolithCrawler.class,
                             ModConfig.regolithCrawlerSpawnWeight, 1, 2));
+        if (ModConfig.voraniMiningDroneSpawnWeight > 0)
+            com.nick1416.wormholetech.registry.Registration.SEL_VORA_BIOME.getSpawnableList(net.minecraft.entity.EnumCreatureType.AMBIENT).add(
+                    new net.minecraft.world.biome.Biome.SpawnListEntry(com.nick1416.wormholetech.moon.EntityVoraniMiningDrone.class,
+                            ModConfig.voraniMiningDroneSpawnWeight, 1, 1));
         GameRegistry.addSmelting(com.nick1416.wormholetech.registry.Registration.ITEM_CHROMIUM_ORE,
                 new ItemStack(com.nick1416.wormholetech.registry.Registration.CHROMIUM), 0.7F);
         GameRegistry.addSmelting(com.nick1416.wormholetech.registry.Registration.RAW_XENOLITH,
@@ -176,8 +172,6 @@ public class WormholeTech {
         // After Compact Machines 3 has loaded its own recipes (its init), before JEI starts.
         com.nick1416.wormholetech.compat.CompactMachinesCompat.registerMiniaturizationRecipes();
     }
-
-    public static final int GUI_WORMHOLE_DUPLICATOR = 1;
     public static final int GUI_RELATIVISTIC_COMPUTER = 2;
     public static final int GUI_HIGH_ENERGY_REFINER = 3;
     public static final int GUI_ENERGY_CONVERTER = 4;
@@ -189,7 +183,6 @@ public class WormholeTech {
     public void serverStarting(net.minecraftforge.fml.common.event.FMLServerStartingEvent e) {
         // oredict is final by now (CraftTweaker etc.)
         com.nick1416.wormholetech.stargate.TitaniumFrame.refresh();
-        com.nick1416.wormholetech.mode.NormalModeAdvancements.apply();
         e.registerServerCommand(new com.nick1416.wormholetech.knowledge.CommandResearch());
     }
 }

@@ -1,7 +1,6 @@
 package com.nick1416.wormholetech.drone;
 
 import com.nick1416.wormholetech.ModConfig;
-import com.nick1416.wormholetech.registry.Registration;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -17,8 +16,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 
 /**
  * Produces one ore of its mineral every {@link ModConfig#minerDroneTicksPerItem} ticks into an adjacent
- * IItemHandler (chest, cache, barrel...). Needs no power. Naquadah works only on the naquadah planet;
- * IE minerals only in the Overworld and only with Immersive Engineering installed.
+ * IItemHandler (chest, cache, barrel...). Powered by a nearby Quantum Field Modulator.
  */
 public class MinerDroneTileEntity extends TileEntity implements ITickable {
     public static final int WORKING = 0, WRONG_DIM = 1, NO_STORAGE = 2, FULL = 3, NO_MINERAL = 4, NO_MODULATOR = 5;
@@ -65,15 +63,16 @@ public class MinerDroneTileEntity extends TileEntity implements ITickable {
 
     private int check() {
         int dim = world.provider.getDimension();
-        if (prog() == DroneProgram.NAQUADAH) {
+        DroneProgram p = prog();
+        if (p == DroneProgram.NAQUADAH) {
             if (!com.nick1416.wormholetech.world.ModDimensions.isRegistered() || dim != com.nick1416.wormholetech.world.ModDimensions.id()) return WRONG_DIM;
-        } else if (prog() == DroneProgram.XENOLITH) {
+        } else if (p == DroneProgram.XENOLITH) {
             if (!com.nick1416.wormholetech.world.ModDimensions.isTalVoraRegistered() || dim != com.nick1416.wormholetech.world.ModDimensions.talVoraId()) return WRONG_DIM;
-        } else if (prog() == DroneProgram.TITANIUM) {
+        } else if (p == DroneProgram.TITANIUM) {
             if (!com.nick1416.wormholetech.world.ModDimensions.isSelVoraRegistered() || dim != com.nick1416.wormholetech.world.ModDimensions.selVoraId()) return WRONG_DIM;
         } else {
             if (dim != 0) return WRONG_DIM;
-            if (!net.minecraftforge.fml.common.Loader.isModLoaded("immersiveengineering")) return NO_MINERAL;
+            if (!p.isAvailable()) return NO_MINERAL;
         }
         if (!powered && charge <= 0) return NO_MODULATOR;
         if (storage() == null) return NO_STORAGE;
@@ -95,10 +94,7 @@ public class MinerDroneTileEntity extends TileEntity implements ITickable {
     }
 
     private ItemStack produce() {
-        if (prog() == DroneProgram.NAQUADAH) return new ItemStack(Registration.ITEM_NATURAL_NAQUADAH_ORE);
-        if (prog() == DroneProgram.XENOLITH) return new ItemStack(Registration.RAW_XENOLITH);
-        if (prog() == DroneProgram.TITANIUM) return new ItemStack(Registration.ITEM_TITANIUM_ORE);
-        try { return IEMinerals.randomOre(prog().mineral, world.rand); } catch (Throwable t) { return ItemStack.EMPTY; }
+        return prog().produce();
     }
 
     public ITextComponent statusText() {

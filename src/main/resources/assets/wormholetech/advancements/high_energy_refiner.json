@@ -1,5 +1,5 @@
 {
-  "parent": "wormholetech:wormhole_duplicator",
+  "parent": "wormholetech:wormhole_energy_converter",
   "display": {
     "icon": {
       "item": "wormholetech:high_energy_refiner"

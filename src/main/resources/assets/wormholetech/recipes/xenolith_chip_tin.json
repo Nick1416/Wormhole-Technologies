@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "wormholetech:ore_exists",
+      "ore": "ingotTin"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M",
+    "Q",
+    "X"
+  ],
+  "key": {
+    "M": {
+      "type": "forge:ore_dict",
+      "ore": "ingotTin"
+    },
+    "Q": {
+      "item": "wormholetech:quantum_circuit"
+    },
+    "X": {
+      "item": "wormholetech:raw_xenolith"
+    }
+  },
+  "result": {
+    "item": "wormholetech:xenolith_chip",
+    "data": 10
+  }
+}

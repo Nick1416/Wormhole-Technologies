@@ -2,7 +2,6 @@ buildscript {
     repositories {
         jcenter()
         maven { url = "https://files.minecraftforge.net/maven" }
-        maven { url "https://maven.blamejared.com" } // hosts IE 1.12 API
         maven { url = "https://dvs1.progwml3.me/maven" } // JEI
     }
     dependencies {
@@ -60,10 +59,6 @@ dependencies {
     // for more info...
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
-    
-    // ForgeGradle 2.x (MC 1.12.2)
-    provided files("libs/ImmersiveEngineering-0.12-98.jar")
-
     // JEI (compile-only; soft dependency at runtime)
     deobfProvided "mezz.jei:jei_1.12.2:4.15.0.291"
 

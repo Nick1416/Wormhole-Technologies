@@ -4,8 +4,6 @@ import com.nick1416.wormholetech.WormholeTech;
 import com.nick1416.wormholetech.tile.AetheriusRefinerTileEntity;
 import com.nick1416.wormholetech.tile.GeneratorTileEntity;
 import com.nick1416.wormholetech.tile.RelativisticComputerTileEntity;
-import com.nick1416.wormholetech.tile.UnstableWormholeDuplicatorTileEntity;
-import com.nick1416.wormholetech.tile.WormholeDuplicatorTileEntity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
@@ -28,12 +26,6 @@ public class GuiHandler implements IGuiHandler {
             if (te instanceof AetheriusRefinerTileEntity) {
                 return new ContainerHighEnergyRefiner(player.inventory, (AetheriusRefinerTileEntity) te);
             }
-        }
-        if (te instanceof WormholeDuplicatorTileEntity) {
-            return new ContainerWormholeDuplicator(player.inventory, (WormholeDuplicatorTileEntity) te);
-        }
-        if (te instanceof UnstableWormholeDuplicatorTileEntity) {
-            return new ContainerWormholeDuplicator(player.inventory, (UnstableWormholeDuplicatorTileEntity) te);
         }
         if (te instanceof com.nick1416.wormholetech.tile.GateNetworkComputerTileEntity) {
             return new ContainerGateNetworkComputer(player.inventory, (com.nick1416.wormholetech.tile.GateNetworkComputerTileEntity) te, player);
@@ -71,12 +63,6 @@ public class GuiHandler implements IGuiHandler {
             if (te instanceof AetheriusRefinerTileEntity) {
                 return new GuiHighEnergyRefiner(player.inventory, (AetheriusRefinerTileEntity) te);
             }
-        }
-        if (te instanceof WormholeDuplicatorTileEntity) {
-            return new GuiWormholeDuplicator(player.inventory, (WormholeDuplicatorTileEntity) te);
-        }
-        if (te instanceof UnstableWormholeDuplicatorTileEntity) {
-            return new GuiWormholeDuplicator(player.inventory, (UnstableWormholeDuplicatorTileEntity) te);
         }
         if (te instanceof com.nick1416.wormholetech.tile.GateNetworkComputerTileEntity) {
             return new GuiGateNetworkComputer(player.inventory, (com.nick1416.wormholetech.tile.GateNetworkComputerTileEntity) te, player);

@@ -21,20 +21,22 @@ public final class RefinerRecipes {
         public final Item item;
         public final String ore;
         public final Item output;
-        private final boolean titanium;
+        private final int kind; // 0 = aetherius, 1 = titanium, 2 = silicon
         private int fixedTicks;
         /** Hydrothermal Fluid used per batch (0 = none). */
         public int fluidMb;
         /** Output items per batch. */
         public int outputCount = 1;
 
-        Recipe(Item item, String ore, Item output, boolean titanium) {
-            this.item = item; this.ore = ore; this.output = output; this.titanium = titanium;
+        Recipe(Item item, String ore, Item output, int kind) {
+            this.item = item; this.ore = ore; this.output = output; this.kind = kind;
         }
 
         public int ticks() {
             if (fixedTicks > 0) return fixedTicks;
-            return titanium ? ModConfig.highEnergyRefinerTitaniumTicks : ModConfig.highEnergyRefinerCookTimeTicks;
+            if (kind == 1) return ModConfig.highEnergyRefinerTitaniumTicks;
+            if (kind == 2) return ModConfig.highEnergyRefinerSiliconTicks;
+            return ModConfig.highEnergyRefinerCookTimeTicks;
         }
 
         public boolean matches(ItemStack s) {
@@ -59,15 +61,14 @@ public final class RefinerRecipes {
     public static synchronized List<Recipe> all() {
         if (all == null) {
             List<Recipe> l = new ArrayList<Recipe>();
-            l.add(new Recipe(Item.getItemFromBlock(Registration.COMPRESSED_NAQUADAH), null, Registration.AETHERIUS, false));
-            l.add(new Recipe(null, SILICON, Registration.TITANIUM_INGOT, true));
-            if (!ModConfig.isCC()) {
-                Recipe hd = new Recipe(net.minecraft.init.Items.DIAMOND, null, com.nick1416.wormholetech.item.HardDiamond.GEM, false);
-                hd.fixedTicks = 6000;
-                l.add(hd);
-            }
+            l.add(new Recipe(Item.getItemFromBlock(Registration.COMPRESSED_NAQUADAH), null, Registration.AETHERIUS, 0));
+            l.add(new Recipe(null, "sand", Registration.SILICON, 2));
+            l.add(new Recipe(null, SILICON, Registration.TITANIUM_INGOT, 1));
+            Recipe hd = new Recipe(net.minecraft.init.Items.DIAMOND, null, com.nick1416.wormholetech.item.HardDiamond.GEM, 0);
+            hd.fixedTicks = 6000;
+            l.add(hd);
             // 1 stone + 1000 mB Hydrothermal Fluid -> 4 Nether Quartz, 10 s per quartz
-            Recipe quartz = new Recipe(Item.getItemFromBlock(net.minecraft.init.Blocks.STONE), null, net.minecraft.init.Items.QUARTZ, false);
+            Recipe quartz = new Recipe(Item.getItemFromBlock(net.minecraft.init.Blocks.STONE), null, net.minecraft.init.Items.QUARTZ, 0);
             quartz.fluidMb = 1000;
             quartz.outputCount = 4;
             quartz.fixedTicks = 800;
