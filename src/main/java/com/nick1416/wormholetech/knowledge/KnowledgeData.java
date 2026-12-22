@@ -12,7 +12,8 @@ import java.util.UUID;
 
 /**
  * Per-player knowledge, saved with the world (overworld map storage), so it is independent of any
- * Repository block. Per player: "Planets" {key: progress ticks} for found planets, "Tech" {key: 1}.
+ * Repository block. Per player: "Planets" {key: progress ticks} for found planets, "Tech" {key: 1},
+ * "Clues" {key: 1} for Digital Tablet notes, and "RepoLinked" (boolean) for portable Repository access.
  */
 public class KnowledgeData extends WorldSavedData {
     public static final String NAME = "wormholetech_knowledge";
@@ -89,14 +90,48 @@ public class KnowledgeData extends WorldSavedData {
         return true;
     }
 
-    /** Snapshot for the client GUI: Planets {key: percent}, Tech {key}. */
+    public boolean hasTech(UUID id, String tech) {
+        return sub(id, "Tech").getBoolean(tech);
+    }
+
+    /** Unlock a Digital Tablet field clue; returns true if newly unlocked. */
+    public boolean unlockClue(UUID id, String clue) {
+        if (TabletClues.isStarter(clue)) return false;
+        NBTTagCompound cl = sub(id, "Clues");
+        if (cl.getBoolean(clue)) return false;
+        cl.setBoolean(clue, true);
+        markDirty();
+        return true;
+    }
+
+    public boolean hasClue(UUID id, String clue) {
+        return TabletClues.isStarter(clue) || sub(id, "Clues").getBoolean(clue);
+    }
+
+    /** Whether the player has linked their Digital Tablet to a Repository of Knowledge. */
+    public boolean isRepoLinked(UUID id) {
+        return of(id).getBoolean("RepoLinked");
+    }
+
+    /** Link the player's Digital Tablet to the Repository of Knowledge; returns true if newly linked. */
+    public boolean linkRepo(UUID id) {
+        NBTTagCompound p = of(id);
+        if (p.getBoolean("RepoLinked")) return false;
+        p.setBoolean("RepoLinked", true);
+        markDirty();
+        return true;
+    }
+
+    /** Snapshot for the client GUI: Planets {key: percent}, Tech {key}, Clues {key}, Ascension, RepoLinked. */
     public NBTTagCompound clientView(UUID id) {
         NBTTagCompound out = new NBTTagCompound(), pl = new NBTTagCompound();
         NBTTagCompound src = sub(id, "Planets");
         for (String k : src.getKeySet()) pl.setInteger(k, (int) Math.floor(100.0 * src.getInteger(k) / fullTicks()));
         out.setTag("Planets", pl);
         out.setTag("Tech", sub(id, "Tech").copy());
+        out.setTag("Clues", sub(id, "Clues").copy());
         out.setInteger("Ascension", ascension(id));
+        out.setBoolean("RepoLinked", isRepoLinked(id));
         return out;
     }
 

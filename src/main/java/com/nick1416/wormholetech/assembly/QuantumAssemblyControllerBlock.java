@@ -101,6 +101,7 @@ public class QuantumAssemblyControllerBlock extends BlockHorizontal {
         QuantumAssemblyTileEntity asm = (QuantumAssemblyTileEntity) te;
         asm.validateStructure();
         if (asm.isFormed()) {
+            com.nick1416.wormholetech.knowledge.KnowledgeEvents.unlockClue(player, "ow_chamber");
             player.openGui(WormholeTech.INSTANCE, WormholeTech.GUI_QUANTUM_ASSEMBLY,
                     world, pos.getX(), pos.getY(), pos.getZ());
         } else {
