@@ -75,7 +75,16 @@ public final class ModConfig {
     public static int voraniMiningDronesPerSite = 3;
     public static int voraniMiningDroneSpawnWeight = 6;   // natural respawn at sites, 0 = off
     public static double voraniMiningDroneDamage = 3.0D;
-    public static int miniatureFactoryRfPerTick = 10000;
+    // Quantum Assembly Chamber
+    public static int quantumAssemblyRfPerTick = 500;
+    public static int quantumAssemblyBuffer = 2_000_000;
+    public static int quantumAssemblyMaxReceive = 50_000;
+
+    // Naquadah Reactor (mid-tier fuelable power)
+    public static int naquadahReactorRfPerTick = 20_000;
+    public static int naquadahReactorBuffer = 4_000_000;
+    public static int naquadahReactorMaxExtract = 40_000;
+    public static int naquadahReactorBurnTicks = 1_200;
     public static int regolithCrawlerSpawnWeight = 30;
     public static int derelictModulatorRoomChance = 384;
     public static int derelictRoomChance = 7;
@@ -231,8 +240,21 @@ public final class ModConfig {
                 "Fall damage multiplier on Sel'Vora");
         selVoraOutpostRegionChunks = cfg.getInt("selVoraOutpostRegionChunks", sg, 20, 6, 1000,
                 "Sel'Vora is split into square regions of this many chunks; each may hold one Vorani research outpost");
-        miniatureFactoryRfPerTick = cfg.getInt("miniatureFactoryRfPerTick", sg, 10000, 0, 1000000,
-                "RF per tick the Miniature Factory uses while crafting.");
+        quantumAssemblyRfPerTick = cfg.getInt("quantumAssemblyRfPerTick", gen, 500, 0, Integer.MAX_VALUE,
+                "Base RF/t consumed by the Quantum Assembly Chamber while assembling (default 500)");
+        quantumAssemblyBuffer = cfg.getInt("quantumAssemblyBuffer", gen, 2_000_000, 1, Integer.MAX_VALUE,
+                "Quantum Assembly Chamber RF buffer (default 2000000)");
+        quantumAssemblyMaxReceive = cfg.getInt("quantumAssemblyMaxReceive", gen, 50_000, 0, Integer.MAX_VALUE,
+                "Quantum Assembly Chamber max RF/t received (default 50000)");
+
+        naquadahReactorRfPerTick = cfg.getInt("naquadahReactorRfPerTick", gen, 20_000, 0, Integer.MAX_VALUE,
+                "RF/t produced by the Naquadah Reactor while burning Refined Naquadah (default 20000)");
+        naquadahReactorBuffer = cfg.getInt("naquadahReactorBuffer", gen, 4_000_000, 1, Integer.MAX_VALUE,
+                "Naquadah Reactor RF buffer (default 4000000)");
+        naquadahReactorMaxExtract = cfg.getInt("naquadahReactorMaxExtract", gen, 40_000, 0, Integer.MAX_VALUE,
+                "Naquadah Reactor max RF/t pushed per side (default 40000)");
+        naquadahReactorBurnTicks = cfg.getInt("naquadahReactorBurnTicks", gen, 1_200, 20, Integer.MAX_VALUE,
+                "Ticks one Refined Naquadah ingot burns in the Naquadah Reactor (default 1200 = 60 s; blocks last 9x)");
         selVoraOutpostChance = cfg.getInt("selVoraOutpostChance", sg, 75, 0, 100,
                 "Percent chance that a Sel'Vora region holds a research outpost (0 = none)");
         selVoraMiningSiteRegionChunks = cfg.getInt("selVoraMiningSiteRegionChunks", sg, 6, 3, 64,

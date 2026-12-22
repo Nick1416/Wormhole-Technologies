@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "top": "wormholetech:blocks/naquadah_reactor_top",
+    "bottom": "wormholetech:blocks/naquadah_reactor_top",
+    "side": "wormholetech:blocks/naquadah_reactor_side"
+  }
+}

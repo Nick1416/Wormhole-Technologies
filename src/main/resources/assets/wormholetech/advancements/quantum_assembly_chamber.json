@@ -1,0 +1,30 @@
+{
+  "parent": "wormholetech:refined_naquadah",
+  "display": {
+    "icon": {
+      "item": "wormholetech:quantum_assembly_controller"
+    },
+    "title": {
+      "translate": "advancements.wormholetech.quantum_assembly_chamber.title"
+    },
+    "description": {
+      "translate": "advancements.wormholetech.quantum_assembly_chamber.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "controller": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "wormholetech:quantum_assembly_controller"
+          }
+        ]
+      }
+    }
+  }
+}

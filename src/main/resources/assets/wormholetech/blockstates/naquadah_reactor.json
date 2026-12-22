@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "wormholetech:naquadah_reactor"
+    },
+    "active=true": {
+      "model": "wormholetech:naquadah_reactor_active"
+    }
+  }
+}

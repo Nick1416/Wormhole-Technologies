@@ -58,7 +58,19 @@ public class GuiAncientTablet extends GuiScreen {
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.ITEM_NAQUADAH_GENERATOR),
+                        new ItemStack(Registration.ITEM_NAQUADAH_REACTOR),
                         new ItemStack(Registration.ITEM_RF_GENERATOR)
+                }));
+        pages.add(new Page(
+                "gui.wormholetech.tablet.p4.title",
+                new String[] {
+                        "gui.wormholetech.tablet.p4.l1",
+                        "gui.wormholetech.tablet.p4.l2"
+                },
+                new ItemStack[] {
+                        new ItemStack(Registration.ITEM_QUANTUM_ASSEMBLY_FRAME),
+                        new ItemStack(Registration.ITEM_QUANTUM_ASSEMBLY_CONTROLLER),
+                        new ItemStack(Registration.QUANTUM_CIRCUIT)
                 }));
         pages.add(new Page(
                 "gui.wormholetech.tablet.p9.title",

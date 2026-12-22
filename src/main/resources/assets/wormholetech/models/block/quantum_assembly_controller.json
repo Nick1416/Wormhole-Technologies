@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "top": "wormholetech:blocks/quantum_assembly_frame",
+    "front": "wormholetech:blocks/quantum_assembly_controller_front",
+    "side": "wormholetech:blocks/quantum_assembly_frame"
+  }
+}
