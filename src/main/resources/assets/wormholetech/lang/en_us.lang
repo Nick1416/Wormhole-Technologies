@@ -10,16 +10,9 @@ tile.wormholetech.unstable_prysmian_block.name=Unstable Block of Prysmian
 tile.wormholetech.prysmian_logic_frame.name=Prysmian Logic Frame
 item.wormholetech.quantum_circuit.name=Quantum Circuit
 tile.wormholetech.unstable_naquadah_block.name=Unstable Block of Naquadah
-tile.wormholetech.wormhole_duplicator.name=Wormhole Duplicator
-container.wormholetech.wormhole_duplicator=Wormhole Duplicator
-tile.wormholetech.unstable_wormhole_duplicator.name=Unstable Wormhole Duplicator
-container.wormholetech.unstable_wormhole_duplicator=Unstable Wormhole Duplicator
 tile.wormholetech.naquadah_generator.name=Naquadah Generator
 
-# Duplicator player-facing copy
 tooltip.wormholetech.more=Hold Shift for details
-tooltip.wormholetech.wormhole_duplicator.summary=Runs while connected to a wormhole (Blocks of Refined Naquadah)
-tooltip.wormholetech.unstable_wormhole_duplicator.summary=Duplicates once while connected, then collapses
 
 gui.wormholetech.slot.fuel_nugget=Fuel — diamond nugget
 gui.wormholetech.slot.fuel_diamond=Fuel — diamond
@@ -30,9 +23,6 @@ gui.wormholetech.slot.link_fuel_single=One Block of Refined Naquadah — the mac
 gui.wormholetech.slot.unstable_out=Output — Unstable Block of Naquadah
 
 jei.wormholetech.duplication=Wormhole Duplication
-jei.wormholetech.duplication.stable=Stable · needs a wormhole link
-jei.wormholetech.duplication.unstable=Unstable · single use, then collapses
-jei.wormholetech.duplication.catalyst_note=Accepts most items without NBT.
 
 # --- Generators / converters ---
 tooltip.wormholetech.rf_generator.summary=%s RF/t into neighbors while connected to a wormhole
@@ -46,8 +36,7 @@ tooltip.wormholetech.naquadah_generator.detail.3=When time runs out, becomes Uns
 # --- World / drops ---
 
 tooltip.wormholetech.unstable_naquadah_block.summary=Mines into 4 Unstable Naquadah
-tooltip.wormholetech.unstable_naquadah_block.detail.1=Left by expired generators, decayed Refined Naquadah blocks and collapsed Unstable Duplicators.
-tooltip.wormholetech.unstable_naquadah_block.detail.1.normal=Left by expired generators and decayed Refined Naquadah blocks.
+tooltip.wormholetech.unstable_naquadah_block.detail.1=Left by expired generators and decayed Refined Naquadah blocks.
 tooltip.wormholetech.unstable_naquadah_block.detail.2=Player harvest (no Silk Touch) yields 4 Unstable Naquadah.
 
 
@@ -82,29 +71,6 @@ jei.wormholetech.high_energy_refine.tooltip=Process in a High Energy Refiner whi
 jei.wormholetech.high_energy_refine.time=Refine time: %s ticks (%s)
 jei.wormholetech.high_energy_refine.energy=Total energy: %s RF
 
-# Mineral Tuners
-item.wormholetech.mineral_tuner_coal.name=Mineral Tuner (Coal)
-item.wormholetech.mineral_tuner_iron.name=Mineral Tuner (Iron)
-item.wormholetech.mineral_tuner_magnetite.name=Mineral Tuner (Magnetite)
-item.wormholetech.mineral_tuner_pyrite.name=Mineral Tuner (Pyrite)
-item.wormholetech.mineral_tuner_bauxite.name=Mineral Tuner (Bauxite)
-item.wormholetech.mineral_tuner_copper.name=Mineral Tuner (Copper)
-item.wormholetech.mineral_tuner_cassiterite.name=Mineral Tuner (Cassiterite)
-item.wormholetech.mineral_tuner_gold.name=Mineral Tuner (Gold)
-item.wormholetech.mineral_tuner_nickel.name=Mineral Tuner (Nickel)
-item.wormholetech.mineral_tuner_platinum.name=Mineral Tuner (Platinum)
-item.wormholetech.mineral_tuner_uranium.name=Mineral Tuner (Uranium)
-item.wormholetech.mineral_tuner_quartzite.name=Mineral Tuner (Quartzite)
-item.wormholetech.mineral_tuner_galena.name=Mineral Tuner (Galena)
-item.wormholetech.mineral_tuner_lead.name=Mineral Tuner (Lead)
-item.wormholetech.mineral_tuner_silver.name=Mineral Tuner (Silver)
-item.wormholetech.mineral_tuner_lapis.name=Mineral Tuner (Lapis)
-item.wormholetech.mineral_tuner_cinnabar.name=Mineral Tuner (Cinnabar)
-item.wormholetech.mineral_tuner_silt.name=Mineral Tuner (Silt)
-tooltip.wormholetech.mineral_tuner.summary=Sets this chunk's IE excavator mineral to %s
-tooltip.wormholetech.mineral_tuner.detail.1=Requires Immersive Engineering.
-tooltip.wormholetech.mineral_tuner.detail.2=Right-click: set the mineral vein here (consumes the tuner).
-tooltip.wormholetech.mineral_tuner.jei.1=Sets this chunk's IE excavator mineral (see item name for which).
 
 jei.wormholetech.ore_drop=Wormhole Drops
 jei.wormholetech.ore_drop.hint.always=Always drops ×4 when mined
@@ -144,13 +110,7 @@ gui.wormholetech.tablet.p3.title=Fragment III — Power
 gui.wormholetech.tablet.p3.l1=[Translation] Power path — each step borrows more of the wormhole:
 gui.wormholetech.tablet.p3.l2=[Translation] Naquadah Generator (%s RF/t for %s) -> Wormhole Energy Converter (%s RF/t, steady while a wormhole is open).
 
-gui.wormholetech.tablet.p4.title=Fragment V — Echoes
-gui.wormholetech.tablet.p4.l1=[Translation] An item is remembered across a throat of space. Making use of the rematerialization past the event horizon.
-gui.wormholetech.tablet.p4.l2=[Translation] A wormhole stays open while a Block of Refined Naquadah decays (%s each). The Unstable Duplicator echoes only once, then collapses.
 
-gui.wormholetech.tablet.p5.title=Fragment IV — Seeking Veins
-gui.wormholetech.tablet.p5.l1=[Translation] Tells your machinery what veins to look for.
-gui.wormholetech.tablet.p5.l2=[Translation] Requires Immersive Engineering Excavator to extract the minerals.
 
 advancements.wormholetech.craft_synthetic_ore.title=Synthetic Vein
 advancements.wormholetech.craft_synthetic_ore.desc=Craft Synthetic Naquadah Ore
@@ -219,11 +179,7 @@ gui.wormholetech.status.output_full=Output full
 gui.wormholetech.progress_percent=Progress: %s%%
 advancements.wormholetech.wormhole_energy_converter.title=Steady Throat
 advancements.wormholetech.wormhole_energy_converter.desc=Craft the Wormhole Energy Converter
-advancements.wormholetech.wormhole_duplicator.title=Echo Chamber
-advancements.wormholetech.wormhole_duplicator.desc=Craft a Wormhole Duplicator
 
-advancements.wormholetech.mineral_tuner.title=Seeking Veins
-advancements.wormholetech.mineral_tuner.desc=Craft any Mineral Tuner (Immersive Engineering excavator)
 
 # Wormhole connection
 tile.wormholetech.refined_naquadah_block.name=Block of Refined Naquadah
@@ -263,7 +219,7 @@ gui.wormholetech.dialing.status.open=Wormhole open
 dimension.wormholetech.p3x_1416=P3X-1416
 biome.wormholetech.naquadah_wastes=Naquadah Wastes
 gui.wormholetech.tablet.p7.title=Fragment VII — The Gate
-gui.wormholetech.tablet.p7.l1=[Translation] Raise a doorway of Blocks of Titanium, at least four wide and five tall. Titanium is refined from silicon in a High Energy Refiner.
+gui.wormholetech.tablet.p7.l1=[Translation] Raise a doorway of Blocks of Titanium or Reinforced Gate Frames, at least four wide and five tall. Sand refines into Silicon, and Silicon into Titanium, in a High Energy Refiner.
 gui.wormholetech.tablet.p7.l2=[Translation] A Dialing Computer touches it. Feed it power and an address.
 gui.wormholetech.tablet.p7.l3=[Translation] This tablet is the address of P3X-1416, where naquadah lies thick in the rock.
 gui.wormholetech.tablet.p7.l4=[Translation] A Gate Locator points the way back.
@@ -299,13 +255,14 @@ gui.wormholetech.tablet.p8.l2=[Translation] Set a crystal into each pad; linked 
 message.wormholetech.linker.same_dim_only=Pads only link within one dimension (stored pad is in %s)
 message.wormholetech.pad.same_dim_only=This pad is linked to another dimension; pads only work within one dimension now
 
-message.wormholetech.disabled_normal_mode=This machine is disabled (mode=normal in wormholetech.cfg)
 tile.wormholetech.prysmian_ore.name=Prysmian Ore
 tooltip.wormholetech.prysmian_ore.summary=Deep ore; drops Prysmian
 item.wormholetech.diamond_nugget.name=Diamond Nugget
 tooltip.wormholetech.diamond_nugget.summary=Nine make a diamond
 tile.wormholetech.reinforced_gate_frame.name=Reinforced Gate Frame
-tooltip.wormholetech.reinforced_gate_frame.summary=Gate frame block where no titanium or silicon exists
+tooltip.wormholetech.reinforced_gate_frame.summary=Alternative gate frame block
+item.wormholetech.silicon.name=Silicon
+tooltip.wormholetech.silicon.summary=Refined from sand in a High Energy Refiner
 item.wormholetech.titanium_ingot.name=Titanium Ingot
 tooltip.wormholetech.titanium_ingot.summary=Refined from silicon
 tile.wormholetech.titanium_block.name=Block of Titanium
@@ -383,26 +340,25 @@ tooltip.wormholetech.xenolith_drone.detail.1=Drifts over the dunes scanning the 
 program.wormholetech.naquadah=Naquadah
 program.wormholetech.coal=Coal
 program.wormholetech.iron=Iron
-program.wormholetech.magnetite=Magnetite
-program.wormholetech.pyrite=Pyrite
-program.wormholetech.bauxite=Bauxite
-program.wormholetech.copper=Copper
-program.wormholetech.cassiterite=Cassiterite
 program.wormholetech.gold=Gold
-program.wormholetech.nickel=Nickel
-program.wormholetech.platinum=Platinum
-program.wormholetech.uranium=Uranium
-program.wormholetech.quartzite=Quartzite
-program.wormholetech.galena=Galena
+program.wormholetech.redstone=Redstone
+program.wormholetech.lapis=Lapis Lazuli
+program.wormholetech.diamond=Diamond
+program.wormholetech.quartz=Nether Quartz
+program.wormholetech.chromium=Chromium
+program.wormholetech.copper=Copper
+program.wormholetech.tin=Tin
 program.wormholetech.lead=Lead
 program.wormholetech.silver=Silver
-program.wormholetech.lapis=Lapis
-program.wormholetech.cinnabar=Cinnabar
-program.wormholetech.silt=Silt
-program.wormholetech.defensive=Defensive
-program.wormholetech.research=Research
+program.wormholetech.nickel=Nickel
+program.wormholetech.platinum=Platinum
+program.wormholetech.aluminum=Aluminum
+program.wormholetech.uranium=Uranium
+program.wormholetech.sulfur=Sulfur
 program.wormholetech.xenolith=Xenolith
 program.wormholetech.titanium=Titanium
+program.wormholetech.defensive=Defensive
+program.wormholetech.research=Research
 tile.wormholetech.xenolith_ore.name=Xenolith Ore
 item.wormholetech.raw_xenolith.name=Raw Xenolith
 item.wormholetech.inactive_xenolith_drone.name=Inactive Xenolith Drone
@@ -657,7 +613,7 @@ gui.wormholetech.pressurizer.water=Water: %d / %d mB
 jei.wormholetech.pressurizer.hint=%s
 gui.wormholetech.tablet.p9.title=Fragment IX — Pressure
 gui.wormholetech.tablet.p9.l1=[Translation] Chromium lies deep, where gold sleeps. Heat and water under pressure turn stone into gems.
-gui.wormholetech.tablet.p9.l2=[Translation] Hydrothermal Pressurizer: aluminum + chromium + silicon, with water and coal -> emerald (%s).
+gui.wormholetech.tablet.p9.l2=[Translation] Hydrothermal Pressurizer: aluminum (or iron if none exists) + chromium + silicon, with water and coal -> emerald (%s).
 gui.wormholetech.pressurizer.need_coal=Needs coal
 
 # --- Time Dilated Chip, Chrono Field Generator, gate network upgrade ---

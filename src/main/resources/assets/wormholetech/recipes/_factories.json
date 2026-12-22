@@ -1,4 +1,4 @@
 { "conditions": {
-    "mode": "com.nick1416.wormholetech.mode.ModeConditionFactory",
-    "fallback": "com.nick1416.wormholetech.mode.FallbackConditionFactory"
+    "fallback": "com.nick1416.wormholetech.mode.FallbackConditionFactory",
+    "ore_exists": "com.nick1416.wormholetech.mode.OreExistsConditionFactory"
 } }

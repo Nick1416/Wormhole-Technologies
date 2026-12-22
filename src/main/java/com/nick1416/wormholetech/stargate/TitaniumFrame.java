@@ -8,8 +8,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.HashMap;
@@ -18,28 +16,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Which blocks count as gate frame. Galacticraft stays a soft dependency: its Titanium Block is
- * looked up by registry name (galacticraftplanets:asteroids_block, meta 7) only when the mod is
- * loaded, and every block registered as oredict "blockTitanium" is accepted too. With neither,
- * {@link #available()} is false and the gate feature reports itself disabled.
+ * Which blocks count as gate frame: every block registered as oredict "blockTitanium"
+ * (including this mod's Titanium Block) and this mod's Reinforced Gate Frame.
  */
 public final class TitaniumFrame {
+    private TitaniumFrame() {}
 
-    private static final ResourceLocation GC_BLOCK = new ResourceLocation("galacticraftplanets", "asteroids_block");
-    private static final int GC_TITANIUM_META = 7;
     private static final int ANY = -1;
 
     private static Map<Block, Set<Integer>> accepted;
 
-    private TitaniumFrame() {}
-
-    /** Rebuilds the cache (oredict can change until the server starts, e.g. CraftTweaker). */
-    public static synchronized void refresh() {
+    /** Called on serverStarting (and lazily before that) so CraftTweaker / late oredict entries are included. */
+    public static void refresh() {
         Map<Block, Set<Integer>> m = new HashMap<Block, Set<Integer>>();
-        if (Loader.isModLoaded("galacticraftplanets")) {
-            Block gc = Block.REGISTRY.getObject(GC_BLOCK);
-            if (gc != null && gc != net.minecraft.init.Blocks.AIR) add(m, gc, GC_TITANIUM_META);
-        }
         for (ItemStack s : OreDictionary.getOres("blockTitanium", false)) {
             Item it = s.getItem();
             if (it instanceof ItemBlock) {
@@ -47,7 +36,6 @@ public final class TitaniumFrame {
                 add(m, ((ItemBlock) it).getBlock(), meta);
             }
         }
-        // this mod's fallback frame always counts, so frames built with it keep working if titanium arrives later
         add(m, Registration.REINFORCED_GATE_FRAME, ANY);
         accepted = m;
         WormholeTech.LOGGER.info("Gate frame blocks: {}", m.isEmpty() ? "none found (gate disabled)" : m.keySet());
@@ -65,7 +53,7 @@ public final class TitaniumFrame {
     }
 
     public static boolean available() {
-        return ModConfig.stargateEnabled && !map().isEmpty(); // never empty now: the Reinforced Gate Frame always counts
+        return ModConfig.stargateEnabled && !map().isEmpty();
     }
 
     /** Frame block of a dialable (origin) gate. */

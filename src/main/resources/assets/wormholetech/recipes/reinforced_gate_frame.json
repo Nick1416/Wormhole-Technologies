@@ -1,10 +1,4 @@
 {
-  "conditions": [
-    {
-      "type": "wormholetech:fallback",
-      "fallback": "frame"
-    }
-  ],
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "INI",

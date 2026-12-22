@@ -65,7 +65,7 @@ public class PressurizerCategory implements IRecipeCategory<PressurizerCategory.
             ing.setInputLists(VanillaTypes.ITEM, Arrays.asList(
                     Collections.singletonList(new ItemStack(Items.WATER_BUCKET, PressurizerRecipe.WATER_PER_EMERALD / 1000)),
                     withCount(PressurizerRecipe.stacks(PressurizerRecipe.COAL), PressurizerRecipe.COAL_PER_EMERALD),
-                    PressurizerRecipe.stacks(PressurizerRecipe.ALUMINUM),
+                    PressurizerRecipe.stacks(PressurizerRecipe.aluminumOres()),
                     PressurizerRecipe.stacks(PressurizerRecipe.CHROMIUM),
                     PressurizerRecipe.stacks(PressurizerRecipe.SILICON)));
             ing.setOutput(VanillaTypes.ITEM, new ItemStack(Items.EMERALD));

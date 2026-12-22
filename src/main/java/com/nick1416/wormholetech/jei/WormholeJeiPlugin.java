@@ -31,7 +31,6 @@ public class WormholeJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registry) {
         IJeiHelpers helpers = registry.getJeiHelpers();
         IGuiHelper guiHelper = helpers.getGuiHelper();
-        if (com.nick1416.wormholetech.ModConfig.isCC()) registry.addRecipeCategories(new DuplicationRecipeCategory(guiHelper));
         registry.addRecipeCategories(new ExplosionRefineCategory(guiHelper));
         registry.addRecipeCategories(new OreDropCategory(guiHelper));
         registry.addRecipeCategories(new HighEnergyRefineCategory(guiHelper));
@@ -42,17 +41,11 @@ public class WormholeJeiPlugin implements IModPlugin {
     public void register(IModRegistry registry) {
         for (Item hide : com.nick1416.wormholetech.mode.Fallbacks.hidden())
             registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(hide));
-        if (com.nick1416.wormholetech.ModConfig.isCC()) {
-            registry.handleRecipes(DuplicationRecipe.class, DuplicationRecipeWrapper::new, DuplicationRecipeCategory.UID);
-            registry.addRecipes(DuplicationRecipe.createRecipes(), DuplicationRecipeCategory.UID);
-            registry.addRecipeCatalyst(new ItemStack(Registration.WORMHOLE_DUPLICATOR), DuplicationRecipeCategory.UID);
-            registry.addRecipeCatalyst(new ItemStack(Registration.UNSTABLE_WORMHOLE_DUPLICATOR), DuplicationRecipeCategory.UID);
-            info(registry, Registration.ITEM_WORMHOLE_DUPLICATOR, "wormhole_duplicator", 0);
-            info(registry, Registration.ITEM_UNSTABLE_WORMHOLE_DUPLICATOR, "unstable_wormhole_duplicator", 0);
-        } else {
-            // mode=normal: duplicators are not part of the game
-            registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(Registration.ITEM_WORMHOLE_DUPLICATOR));
-            registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(Registration.ITEM_UNSTABLE_WORMHOLE_DUPLICATOR));
+        for (com.nick1416.wormholetech.drone.DroneProgram p : com.nick1416.wormholetech.drone.DroneProgram.VALUES) {
+            if (!p.isAvailable()) {
+                registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(Registration.XENOLITH_CHIP, 1, p.ordinal()));
+                if (p.isMiner()) registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(Registration.ITEM_MINER_DRONE, 1, p.ordinal()));
+            }
         }
 
         registry.handleRecipes(ExplosionRefineRecipe.class, ExplosionRefineWrapper::new, ExplosionRefineCategory.UID);
@@ -83,14 +76,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.ITEM_REPOSITORY, "repository_of_knowledge", 2);
         info(registry, Registration.ITEM_REFINED_NAQUADAH_BLOCK, "refined_naquadah_block", 0);
         info(registry, Registration.ITEM_NAQUADAH_GENERATOR, "naquadah_generator", 4);
-        if (com.nick1416.wormholetech.ModConfig.isCC()) {
-            info(registry, Registration.ITEM_UNSTABLE_NAQUADAH_BLOCK, "unstable_naquadah_block", 2);
-        } else {
-            addInfo(registry, new ItemStack(Registration.ITEM_UNSTABLE_NAQUADAH_BLOCK), VanillaTypes.ITEM,
-                    "tooltip.wormholetech.unstable_naquadah_block.summary",
-                    "tooltip.wormholetech.unstable_naquadah_block.detail.1.normal",
-                    "tooltip.wormholetech.unstable_naquadah_block.detail.2");
-        }
+        info(registry, Registration.ITEM_UNSTABLE_NAQUADAH_BLOCK, "unstable_naquadah_block", 2);
         info(registry, Registration.ITEM_NAQUADAH_ORE, "naquadah_ore", 2);
         info(registry, Registration.REFINED_NAQUADAH, "refined_naquadah", 0);
         info(registry, Registration.UNSTABLE_NAQUADAH, "unstable_naquadah", 2);
@@ -108,6 +94,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.ITEM_DIALING_COMPUTER, "dialing_computer", 0);
         info(registry, Registration.TIME_DILATED_CHIP, "time_dilated_chip", 1);
         info(registry, Registration.EMERALD_NUGGET, "emerald_nugget", 1);
+        info(registry, Registration.SILICON, "silicon", 0);
         addInfo(registry, com.nick1416.wormholetech.fluid.HydrothermalFluid.bucket(), VanillaTypes.FLUID,
                 "jei.wormholetech.hydrothermal_fluid.info");
         addInfo(registry, net.minecraftforge.fluids.FluidUtil.getFilledBucket(com.nick1416.wormholetech.fluid.HydrothermalFluid.bucket()), VanillaTypes.ITEM,
@@ -126,11 +113,11 @@ public class WormholeJeiPlugin implements IModPlugin {
         net.minecraft.item.ItemMonsterPlacer.applyEntityIdToItemStack(miningEgg, new net.minecraft.util.ResourceLocation(com.nick1416.wormholetech.WormholeTech.MODID, "vorani_mining_drone"));
         addInfo(registry, miningEgg, VanillaTypes.ITEM, "tooltip.wormholetech.vorani_mining_drone.summary",
                 "tooltip.wormholetech.vorani_mining_drone.detail.1", "tooltip.wormholetech.vorani_mining_drone.detail.2");
-        for (int m = 0; m < com.nick1416.wormholetech.drone.DroneProgram.VALUES.length; m++)
-            addInfo(registry, new ItemStack(Registration.XENOLITH_CHIP, 1, m), VanillaTypes.ITEM,
+        for (com.nick1416.wormholetech.drone.DroneProgram p : com.nick1416.wormholetech.drone.DroneProgram.VALUES)
+            if (p.isAvailable()) addInfo(registry, new ItemStack(Registration.XENOLITH_CHIP, 1, p.ordinal()), VanillaTypes.ITEM,
                     "tooltip.wormholetech.xenolith_chip.summary", "tooltip.wormholetech.xenolith_chip.detail.1");
         for (com.nick1416.wormholetech.drone.DroneProgram p : com.nick1416.wormholetech.drone.DroneProgram.MINER_PROGRAMS)
-            addInfo(registry, new ItemStack(Registration.ITEM_MINER_DRONE, 1, p.ordinal()), VanillaTypes.ITEM,
+            if (p.isAvailable()) addInfo(registry, new ItemStack(Registration.ITEM_MINER_DRONE, 1, p.ordinal()), VanillaTypes.ITEM,
                     "tooltip.wormholetech.miner_drone.summary", "tooltip.wormholetech.miner_drone.detail.1",
                     p.whereKey(), "tooltip.wormholetech.drone_modulator");
         info(registry, Registration.ITEM_NEUTRONIUM_ORE, "neutronium_ore", 1);
@@ -148,28 +135,10 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.GATE_LOCATOR, "gate_locator", 0);
         info(registry, Registration.ITEM_NATURAL_NAQUADAH_ORE, "naquadah_ore_natural", 0);
         info(registry, Registration.ITEM_NAQUADAH_CRYSTAL, "naquadah_crystal", 1);
-        if (!com.nick1416.wormholetech.ModConfig.isCC()) {
-            addInfo(registry, new ItemStack(net.minecraft.init.Blocks.BEDROCK), VanillaTypes.ITEM,
-                    "jei.wormholetech.bedrock.info");
-            addInfo(registry, new ItemStack(com.nick1416.wormholetech.item.HardDiamond.PICKAXE), VanillaTypes.ITEM,
-                    "jei.wormholetech.bedrock.info");
-        }
-        if (com.nick1416.wormholetech.ModConfig.isCC())
-            for (Item hd : com.nick1416.wormholetech.item.HardDiamond.ALL)
-                registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(hd));
-        for (com.nick1416.wormholetech.item.ItemMineralTuner tuner : Registration.MINERAL_TUNERS) {
-            if (!com.nick1416.wormholetech.ModConfig.isCC()) {
-                // mode=normal: mineral tuners are not part of the game
-                registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(tuner));
-                continue;
-            }
-            addInfo(registry, 
-                    new ItemStack(tuner),
-                    VanillaTypes.ITEM,
-                    "tooltip.wormholetech.mineral_tuner.jei.1",
-                    "tooltip.wormholetech.mineral_tuner.detail.1",
-                    "tooltip.wormholetech.mineral_tuner.detail.2");
-        }
+        addInfo(registry, new ItemStack(net.minecraft.init.Blocks.BEDROCK), VanillaTypes.ITEM,
+                "jei.wormholetech.bedrock.info");
+        addInfo(registry, new ItemStack(com.nick1416.wormholetech.item.HardDiamond.PICKAXE), VanillaTypes.ITEM,
+                "jei.wormholetech.bedrock.info");
     }
 
     @Override

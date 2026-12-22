@@ -1,4 +1,10 @@
 {
+  "conditions": [
+    {
+      "type": "wormholetech:ore_exists",
+      "ore": "ingotCopper"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
@@ -6,11 +12,11 @@
     },
     {
       "item": "wormholetech:xenolith_chip",
-      "data": 6
+      "data": 9
     }
   ],
   "result": {
     "item": "wormholetech:miner_drone",
-    "data": 6
+    "data": 9
   }
 }

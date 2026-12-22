@@ -11,12 +11,6 @@ import java.io.File;
 public final class ModConfig {
     private ModConfig() {}
 
-    public static final String MODE_CC = "cc", MODE_NORMAL = "normal";
-    /** Game mode, read once at startup: "cc" (Compact Claustrophobia, duplicators enabled) or "normal". */
-    public static String mode = MODE_NORMAL;
-
-    public static boolean isCC() { return MODE_CC.equals(mode); }
-
     // Naquadah Generator
     public static int naquadahGeneratorRfPerTick = 5000;
     public static int naquadahGeneratorBuffer = 500_000;
@@ -37,6 +31,7 @@ public final class ModConfig {
     public static int highEnergyRefinerRfPerTick = 100;
     public static int highEnergyRefinerCookTimeTicks = 18_000;
     public static int highEnergyRefinerTitaniumTicks = 200;
+    public static int highEnergyRefinerSiliconTicks = 200;
     /** Ticks a full Aetherius lasts at quantum clock +1 (and takes to recover fully at -1). */
     public static int aetheriusDecayTicks = 36_000;
     public static int refinedNaquadahBlockDecayTicks = 12_000;
@@ -140,17 +135,6 @@ public final class ModConfig {
         Configuration cfg = new Configuration(file);
         cfg.load();
 
-        String m = cfg.getString("mode", Configuration.CATEGORY_GENERAL, MODE_NORMAL,
-                "Game mode: 'cc' (Compact Claustrophobia: Wormhole Duplicators enabled) or 'normal' (duplicators removed "
-                        + "from gameplay). Read once at startup; clients must use the same mode as the server.",
-                new String[] {MODE_CC, MODE_NORMAL}).trim().toLowerCase(java.util.Locale.ROOT);
-        if (!MODE_CC.equals(m) && !MODE_NORMAL.equals(m)) {
-            WormholeTech.LOGGER.error("Invalid mode '{}' in wormholetech.cfg (allowed: cc, normal); using normal", m);
-            m = MODE_NORMAL;
-        }
-        mode = m;
-        WormholeTech.LOGGER.info("Wormhole Technologies mode: {}", mode);
-
         final String gen = "generators";
         naquadahGeneratorRfPerTick = cfg.getInt("naquadahGeneratorRfPerTick", gen, 5000, 0, Integer.MAX_VALUE,
                 "Naquadah Generator RF generated per tick");
@@ -187,6 +171,8 @@ public final class ModConfig {
                 "High Energy Refiner Compressed Naquadah -> Aetherius time in ticks (20 ticks = 1 s; 18000 = 15 min)");
         highEnergyRefinerTitaniumTicks = cfg.getInt("highEnergyRefinerTitaniumTicks", late, 200, 1, Integer.MAX_VALUE,
                 "High Energy Refiner ticks to turn one silicon into a Titanium Ingot (200 = furnace speed)");
+        highEnergyRefinerSiliconTicks = cfg.getInt("highEnergyRefinerSiliconTicks", late, 200, 1, Integer.MAX_VALUE,
+                "High Energy Refiner ticks to turn one sand into Silicon (200 = furnace speed)");
         aetheriusDecayTicks = cfg.getInt("aetheriusDecayTicks", late, 36_000, 20, Integer.MAX_VALUE,
                 "Ticks a full Aetherius lasts in a Gate Network Computer while a wormhole is open (lost at zero); it recovers at the same rate while closed");
         highEnergyRefinerBuffer = cfg.getInt("highEnergyRefinerBuffer", late, 1_000_000, 1, Integer.MAX_VALUE,
@@ -200,7 +186,7 @@ public final class ModConfig {
 
         final String sg = "stargate";
         stargateEnabled = cfg.getBoolean("stargateEnabled", sg, true,
-                "Titanium gate + Dialing Computer + the P3X-1416 dimension. Needs Galacticraft Titanium Blocks or any oredict blockTitanium");
+                "Titanium gate + Dialing Computer + the P3X-1416 dimension. Accepts any oredict blockTitanium or Reinforced Gate Frame");
         p3xDimensionId = cfg.getInt("p3xDimensionId", sg, -1416, Integer.MIN_VALUE, Integer.MAX_VALUE,
                 "Dimension ID of P3X-1416. Keep it stable once a world uses it; must not clash with another mod");
         derelictDimensionId = cfg.getInt("derelictDimensionId", sg, -1417, Integer.MIN_VALUE, Integer.MAX_VALUE,

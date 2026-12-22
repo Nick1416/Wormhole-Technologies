@@ -1,6 +1,5 @@
 package com.nick1416.wormholetech.item;
 
-import com.nick1416.wormholetech.ModConfig;
 import com.nick1416.wormholetech.WormholeTech;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -61,7 +60,6 @@ public final class HardDiamond {
 
     /** Called from creative-tab assignment: only normal mode lists these. */
     public static void assignTabs() {
-        if (ModConfig.isCC()) return;
         GEM.setCreativeTab(CreativeTabs.MATERIALS);
         PICKAXE.setCreativeTab(CreativeTabs.TOOLS);
         AXE.setCreativeTab(CreativeTabs.TOOLS);
@@ -81,7 +79,7 @@ public final class HardDiamond {
     private static final Map<UUID, Dig> DIGS = new HashMap<UUID, Dig>();
 
     public static boolean holdsPick(EntityPlayer p) {
-        return !ModConfig.isCC() && p.getHeldItemMainhand().getItem() == PICKAXE && !p.isSpectator();
+        return p.getHeldItemMainhand().getItem() == PICKAXE && !p.isSpectator();
     }
 
     public static class BedrockMessage implements IMessage {

@@ -58,8 +58,8 @@ public class PressurizerTileEntity extends TileEntity implements ITickable {
 
     /** 0 aluminum, 1 chromium, 2 silicon, -1 none. */
     public static int mineralType(ItemStack s) {
-        for (int t = 0; t < PressurizerRecipe.MINERALS.length; t++)
-            if (PressurizerRecipe.matches(s, PressurizerRecipe.MINERALS[t])) return t;
+        for (int t = 0; t < 3; t++)
+            if (PressurizerRecipe.matches(s, PressurizerRecipe.mineralOres(t))) return t;
         return -1;
     }
 

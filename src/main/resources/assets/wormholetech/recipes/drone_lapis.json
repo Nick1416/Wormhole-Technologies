@@ -6,11 +6,11 @@
     },
     {
       "item": "wormholetech:xenolith_chip",
-      "data": 16
+      "data": 5
     }
   ],
   "result": {
     "item": "wormholetech:miner_drone",
-    "data": 16
+    "data": 5
   }
 }

@@ -88,7 +88,6 @@ public final class TextArgs {
                 return new Object[] { duration(ModConfig.highEnergyRefinerCookTimeTicks) };
             // Refined Naquadah fuel
             case "tooltip.wormholetech.refined_naquadah_block.summary":
-            case "gui.wormholetech.tablet.p4.l2":
                 return new Object[] { duration(ModConfig.refinedNaquadahBlockDecayTicks) };
             // Pads
             case "tooltip.wormholetech.wormhole_pad.summary":

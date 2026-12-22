@@ -1,0 +1,39 @@
+{
+  "conditions": [
+    {
+      "type": "wormholetech:ore_exists",
+      "ores": [
+        "ingotAluminum",
+        "ingotAluminium"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M",
+    "Q",
+    "X"
+  ],
+  "key": {
+    "M": [
+      {
+        "type": "forge:ore_dict",
+        "ore": "ingotAluminum"
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "ingotAluminium"
+      }
+    ],
+    "Q": {
+      "item": "wormholetech:quantum_circuit"
+    },
+    "X": {
+      "item": "wormholetech:raw_xenolith"
+    }
+  },
+  "result": {
+    "item": "wormholetech:xenolith_chip",
+    "data": 15
+  }
+}

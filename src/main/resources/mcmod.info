@@ -2,7 +2,7 @@
   {
     "modid": "wormholetech",
     "name": "Wormhole Technologies",
-    "description": "Wormhole-era power, duplication, mineral tuners for IE excavators, teleport pads, and the late-game Aetherius line.",
+    "description": "Wormhole-era power, high-energy refining, teleport pads, autonomous drones, and interplanetary gates.",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "url": "https://github.com/Nick1416/Wormhole-Technologies",
@@ -13,9 +13,7 @@
     "logoFile": "",
     "screenshots": [],
     "dependencies": [
-      "immersiveengineering",
-      "jei",
-      "compactmachines3"
+      "jei"
     ]
   }
 ]

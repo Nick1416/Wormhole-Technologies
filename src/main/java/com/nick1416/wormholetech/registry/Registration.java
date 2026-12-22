@@ -5,10 +5,7 @@ import com.nick1416.wormholetech.block.PrysmianBlock;
 import com.nick1416.wormholetech.block.PrysmianLogicFrameBlock;
 import com.nick1416.wormholetech.block.UnstablePrysmianBlock;
 import com.nick1416.wormholetech.block.UnstableNaquadahBlock;
-import com.nick1416.wormholetech.block.WormholeDuplicatorBlock;
-import com.nick1416.wormholetech.block.UnstableWormholeDuplicatorBlock;
 import com.nick1416.wormholetech.item.ItemAncientTablet;
-import com.nick1416.wormholetech.item.ItemMineralTuner;
 import com.nick1416.wormholetech.item.ItemWormholeLinker;
 import com.nick1416.wormholetech.block.WormholePadBlock;
 import com.nick1416.wormholetech.block.RelativisticComputerBlock;
@@ -61,22 +58,6 @@ public class Registration {
     public static final Item ITEM_RF_GENERATOR =
             new ItemBlock(RF_GENERATOR).setRegistryName(RF_GENERATOR.getRegistryName());
     
-    // -- Wormhole Duplicator -- 
-    public static final Block WORMHOLE_DUPLICATOR = new WormholeDuplicatorBlock()
-    	    .setRegistryName(WormholeTech.MODID, "wormhole_duplicator")
-    	    .setUnlocalizedName(WormholeTech.MODID + ".wormhole_duplicator");
-    
-    // -- Unstable Wormhole Duplicator -- 
-    public static final Block UNSTABLE_WORMHOLE_DUPLICATOR = new UnstableWormholeDuplicatorBlock()
-    	    .setRegistryName(WormholeTech.MODID, "unstable_wormhole_duplicator")
-    	    .setUnlocalizedName(WormholeTech.MODID + ".unstable_wormhole_duplicator");
-    
-    public static final Item ITEM_UNSTABLE_WORMHOLE_DUPLICATOR =
-    	    new ItemBlock(UNSTABLE_WORMHOLE_DUPLICATOR).setRegistryName(UNSTABLE_WORMHOLE_DUPLICATOR.getRegistryName());
-
-	public static final Item ITEM_WORMHOLE_DUPLICATOR =
-	    new ItemBlock(WORMHOLE_DUPLICATOR).setRegistryName(WORMHOLE_DUPLICATOR.getRegistryName());
-    
     
     // -- Naquadah Generator --
     public static final Block NAQUADAH_GENERATOR = new NaquadahGenerator()
@@ -127,6 +108,11 @@ public class Registration {
     public static final Item DIAMOND_NUGGET = new Item()
             .setRegistryName(WormholeTech.MODID, "diamond_nugget")
             .setUnlocalizedName(WormholeTech.MODID + ".diamond_nugget");
+
+    // --- Silicon (refined from sand in High Energy Refiner) ---
+    public static final Item SILICON = new Item()
+            .setRegistryName(WormholeTech.MODID, "silicon")
+            .setUnlocalizedName(WormholeTech.MODID + ".silicon");
 
     // --- Titanium (refined from silicon) ---
     public static final Item TITANIUM_INGOT = new Item()
@@ -267,28 +253,6 @@ public class Registration {
     
 
     // -- Mineral Tuners (IE excavator) --
-    public static final ItemMineralTuner MINERAL_TUNER_COAL = new ItemMineralTuner("coal", "Coal");
-    public static final ItemMineralTuner MINERAL_TUNER_IRON = new ItemMineralTuner("iron", "Iron");
-    public static final ItemMineralTuner MINERAL_TUNER_MAGNETITE = new ItemMineralTuner("magnetite", "Magnetite");
-    public static final ItemMineralTuner MINERAL_TUNER_PYRITE = new ItemMineralTuner("pyrite", "Pyrite");
-    public static final ItemMineralTuner MINERAL_TUNER_BAUXITE = new ItemMineralTuner("bauxite", "Bauxite");
-    public static final ItemMineralTuner MINERAL_TUNER_COPPER = new ItemMineralTuner("copper", "Copper");
-    public static final ItemMineralTuner MINERAL_TUNER_CASSITERITE = new ItemMineralTuner("cassiterite", "Cassiterite");
-    public static final ItemMineralTuner MINERAL_TUNER_GOLD = new ItemMineralTuner("gold", "Gold");
-    public static final ItemMineralTuner MINERAL_TUNER_NICKEL = new ItemMineralTuner("nickel", "Nickel");
-    public static final ItemMineralTuner MINERAL_TUNER_PLATINUM = new ItemMineralTuner("platinum", "Platinum");
-    public static final ItemMineralTuner MINERAL_TUNER_URANIUM = new ItemMineralTuner("uranium", "Uranium");
-    public static final ItemMineralTuner MINERAL_TUNER_QUARTZITE = new ItemMineralTuner("quartzite", "Quartzite");
-    public static final ItemMineralTuner MINERAL_TUNER_GALENA = new ItemMineralTuner("galena", "Galena");
-    public static final ItemMineralTuner MINERAL_TUNER_LEAD = new ItemMineralTuner("lead", "Lead");
-    public static final ItemMineralTuner MINERAL_TUNER_SILVER = new ItemMineralTuner("silver", "Silver");
-    public static final ItemMineralTuner MINERAL_TUNER_LAPIS = new ItemMineralTuner("lapis", "Lapis");
-    public static final ItemMineralTuner MINERAL_TUNER_CINNABAR = new ItemMineralTuner("cinnabar", "Cinnabar");
-    public static final ItemMineralTuner MINERAL_TUNER_SILT = new ItemMineralTuner("silt", "Silt");
-
-    public static final ItemMineralTuner[] MINERAL_TUNERS = {
-            MINERAL_TUNER_COAL, MINERAL_TUNER_IRON, MINERAL_TUNER_MAGNETITE, MINERAL_TUNER_PYRITE, MINERAL_TUNER_BAUXITE, MINERAL_TUNER_COPPER, MINERAL_TUNER_CASSITERITE, MINERAL_TUNER_GOLD, MINERAL_TUNER_NICKEL, MINERAL_TUNER_PLATINUM, MINERAL_TUNER_URANIUM, MINERAL_TUNER_QUARTZITE, MINERAL_TUNER_GALENA, MINERAL_TUNER_LEAD, MINERAL_TUNER_SILVER, MINERAL_TUNER_LAPIS, MINERAL_TUNER_CINNABAR, MINERAL_TUNER_SILT
-    };
 
     
     // --- Unstable Naquadah Reactor
@@ -378,7 +342,7 @@ public class Registration {
     public static final Item ITEM_ANCIENT_GATE_FRAME =
             new ItemBlock(ANCIENT_GATE_FRAME).setRegistryName(ANCIENT_GATE_FRAME.getRegistryName());
 
-    /** Fallback gate frame when neither Galacticraft nor any blockTitanium exists (see Fallbacks). */
+    /** Alternative gate frame block (always craftable). */
     public static final Block REINFORCED_GATE_FRAME = new Block(net.minecraft.block.material.Material.IRON)
             .setHardness(5.0F).setResistance(30.0F)
             .setRegistryName(WormholeTech.MODID, "reinforced_gate_frame")
@@ -463,6 +427,8 @@ public class Registration {
         net.minecraftforge.oredict.OreDictionary.registerOre("gemChromium", CHROMIUM); // kept for compatibility
         net.minecraftforge.oredict.OreDictionary.registerOre("gemXenolith", RAW_XENOLITH);
         net.minecraftforge.oredict.OreDictionary.registerOre("nuggetEmerald", EMERALD_NUGGET);
+        net.minecraftforge.oredict.OreDictionary.registerOre("itemSilicon", SILICON);
+        net.minecraftforge.oredict.OreDictionary.registerOre("silicon", SILICON);
     }
 
     /** Raw Naquadah was removed: old worlds get Refined Naquadah instead. */
@@ -579,11 +545,6 @@ public class Registration {
                 r = net.minecraft.creativetab.CreativeTabs.REDSTONE, m = net.minecraft.creativetab.CreativeTabs.MATERIALS;
         RF_GENERATOR.setCreativeTab(r);
         NAQUADAH_GENERATOR.setCreativeTab(r);
-        if (com.nick1416.wormholetech.ModConfig.isCC()) {
-            WORMHOLE_DUPLICATOR.setCreativeTab(r);
-            UNSTABLE_WORMHOLE_DUPLICATOR.setCreativeTab(r);
-            for (Item t : MINERAL_TUNERS) t.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
-        }
         NAQUADAH_ORE.setCreativeTab(b);
         CHROMIUM_ORE.setCreativeTab(b);
         CHROMIUM.setCreativeTab(m);
@@ -591,6 +552,8 @@ public class Registration {
         PRYSMIAN_BLOCK.setCreativeTab(b);
         UNSTABLE_PRYSMIAN_BLOCK.setCreativeTab(b);
         ANCIENT_GATE_FRAME.setCreativeTab(b);
+        REINFORCED_GATE_FRAME.setCreativeTab(b);
+        SILICON.setCreativeTab(m);
         TITANIUM_BLOCK.setCreativeTab(b);
         MOON_REGOLITH.setCreativeTab(b);
         TITANIUM_ORE.setCreativeTab(b);
@@ -627,8 +590,6 @@ public class Registration {
                 PRYSMIAN_LOGIC_FRAME,
                 UNSTABLE_NAQUADAH_BLOCK,
                 REFINED_NAQUADAH_BLOCK,
-                WORMHOLE_DUPLICATOR,
-                UNSTABLE_WORMHOLE_DUPLICATOR,
                 NAQUADAH_GENERATOR,
                 WORMHOLE_PAD,
                 COMPRESSED_NAQUADAH,
@@ -671,32 +632,14 @@ public class Registration {
                 ITEM_UNSTABLE_PRYSMIAN_BLOCK,
                 ITEM_UNSTABLE_NAQUADAH_BLOCK,
                 ITEM_REFINED_NAQUADAH_BLOCK,
-                ITEM_WORMHOLE_DUPLICATOR,
-                ITEM_UNSTABLE_WORMHOLE_DUPLICATOR,
-                MINERAL_TUNER_COAL,
-                MINERAL_TUNER_IRON,
-                MINERAL_TUNER_MAGNETITE,
-                MINERAL_TUNER_PYRITE,
-                MINERAL_TUNER_BAUXITE,
-                MINERAL_TUNER_COPPER,
-                MINERAL_TUNER_CASSITERITE,
-                MINERAL_TUNER_GOLD,
-                MINERAL_TUNER_NICKEL,
-                MINERAL_TUNER_PLATINUM,
-                MINERAL_TUNER_URANIUM,
-                MINERAL_TUNER_QUARTZITE,
-                MINERAL_TUNER_GALENA,
-                MINERAL_TUNER_LEAD,
-                MINERAL_TUNER_SILVER,
-                MINERAL_TUNER_LAPIS,
-                MINERAL_TUNER_CINNABAR,
-                MINERAL_TUNER_SILT,
                 ANCIENT_TABLET,
                 ITEM_NAQUADAH_GENERATOR,
                 ITEM_WORMHOLE_PAD,
                 WORMHOLE_LINKER,
                 AETHERIUS,
                 com.nick1416.wormholetech.item.HardDiamond.GEM, com.nick1416.wormholetech.item.HardDiamond.PICKAXE, com.nick1416.wormholetech.item.HardDiamond.SWORD, com.nick1416.wormholetech.item.HardDiamond.AXE, com.nick1416.wormholetech.item.HardDiamond.SHOVEL,
+                com.nick1416.wormholetech.item.HardDiamond.HELMET, com.nick1416.wormholetech.item.HardDiamond.CHESTPLATE, com.nick1416.wormholetech.item.HardDiamond.LEGGINGS, com.nick1416.wormholetech.item.HardDiamond.BOOTS,
+                SILICON,
                 ITEM_COMPRESSED_NAQUADAH,
                 ITEM_RELATIVISTIC_COMPUTER,
                 ITEM_HIGH_ENERGY_REFINER,

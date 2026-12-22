@@ -11,7 +11,11 @@ public class ItemXenolithChip extends Item {
 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
-        if (isInCreativeTab(tab)) for (DroneProgram p : DroneProgram.VALUES) items.add(new ItemStack(this, 1, p.ordinal()));
+        if (isInCreativeTab(tab)) {
+            for (DroneProgram p : DroneProgram.VALUES) {
+                if (p.isAvailable()) items.add(new ItemStack(this, 1, p.ordinal()));
+            }
+        }
     }
 
     @Override

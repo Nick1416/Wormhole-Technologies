@@ -3,7 +3,7 @@
   "pattern": [ "GGG", "GCG", "GEG" ],
   "key": {
     "G": { "item": "minecraft:glass" },
-    "C": { "item": "wormholetech:xenolith_chip", "data": 20 },
+    "C": { "item": "wormholetech:xenolith_chip", "data": 21 },
     "E": { "item": "minecraft:enchanting_table" }
   },
   "result": { "item": "wormholetech:repository_of_knowledge" }

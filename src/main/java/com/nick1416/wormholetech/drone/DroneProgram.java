@@ -1,54 +1,108 @@
 package com.nick1416.wormholetech.drone;
 
-/** Xenolith Chip programs. Miner programs come first (their ordinal is the Miner Drone item meta). */
+import com.nick1416.wormholetech.registry.Registration;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
+
+/**
+ * Xenolith Chip programs. Miner programs come first (ordinals 0..MINERS-1, matching Miner Drone meta),
+ * followed by companion programs (DEFENSIVE, RESEARCH).
+ */
 public enum DroneProgram {
-    NAQUADAH("naquadah", "Naquadah", 0x6FA8FF, "item:wormholetech:refined_naquadah"),
-    COAL("coal", "Coal", 0x2B2B2B, "item:minecraft:coal:0"),
-    IRON("iron", "Iron", 0xD8AF93, "item:minecraft:iron_ingot"),
-    MAGNETITE("magnetite", "Magnetite", 0x4A4A55, "item:minecraft:iron_ore"),
-    PYRITE("pyrite", "Pyrite", 0xD8C24A, "ore:dustSulfur"),
-    BAUXITE("bauxite", "Bauxite", 0xC9733F, "item:minecraft:clay_ball"),
-    COPPER("copper", "Copper", 0xE07A3A, "ore:ingotCopper"),
-    CASSITERITE("cassiterite", "Cassiterite", 0xB8B8C8, "ore:ingotTin"),
-    GOLD("gold", "Gold", 0xFFD83A, "item:minecraft:gold_ingot"),
-    NICKEL("nickel", "Nickel", 0xC8C89A, "ore:ingotNickel"),
-    PLATINUM("platinum", "Platinum", 0x9EE6F0, "ore:ingotPlatinum"),
-    URANIUM("uranium", "Uranium", 0x6FE04A, "ore:ingotUranium"),
-    QUARTZITE("quartzite", "Quartzite", 0xF0EAE0, "item:minecraft:quartz"),
-    GALENA("galena", "Galena", 0x6A6A8A, "ore:dustLead"),
-    LEAD("lead", "Lead", 0x5A5A7A, "ore:ingotLead"),
-    SILVER("silver", "Silver", 0xDDE6F0, "ore:ingotSilver"),
-    LAPIS("lapis", "Lapis", 0x2A4FC8, "item:minecraft:dye:4"),
-    CINNABAR("cinnabar", "Cinnabar", 0xD03030, "item:minecraft:redstone"),
-    SILT("silt", "Silt", 0xD8C89A, "item:minecraft:sand:0"),
-    DEFENSIVE("defensive", null, 0xFF7A1A, "item:minecraft:blaze_powder"),
-    RESEARCH("research", null, 0xC9A0FF, "item:minecraft:book"),
-    // later miners, appended so existing chip/drone metas keep their meaning
-    XENOLITH("xenolith", "Xenolith", 0x3FC8B4, "item:wormholetech:raw_xenolith"),
-    TITANIUM("titanium", "Titanium", 0xC8D2DC, "item:wormholetech:titanium_ore");
+    // Wormhole Tech dimension-specific miners
+    NAQUADAH("naquadah", 0x6FA8FF, null),
+    // Vanilla + Wormhole Tech Overworld miners (always available)
+    COAL("coal", 0x2B2B2B, null),
+    IRON("iron", 0xD8AF93, null),
+    GOLD("gold", 0xFFD83A, null),
+    REDSTONE("redstone", 0xD03030, null),
+    LAPIS("lapis", 0x2A4FC8, null),
+    DIAMOND("diamond", 0x4AEDD9, null),
+    QUARTZ("quartz", 0xF0EAE0, null),
+    CHROMIUM("chromium", 0xB8C8D8, null),
+    // OreDict Overworld miners (active when another mod provides the material)
+    COPPER("copper", 0xE07A3A, new String[] { "oreCopper", "ingotCopper" }),
+    TIN("tin", 0xB8B8C8, new String[] { "oreTin", "ingotTin" }),
+    LEAD("lead", 0x5A5A7A, new String[] { "oreLead", "ingotLead" }),
+    SILVER("silver", 0xDDE6F0, new String[] { "oreSilver", "ingotSilver" }),
+    NICKEL("nickel", 0xC8C89A, new String[] { "oreNickel", "ingotNickel" }),
+    PLATINUM("platinum", 0x9EE6F0, new String[] { "orePlatinum", "ingotPlatinum" }),
+    ALUMINUM("aluminum", 0xC9D0D8, new String[] { "oreAluminum", "oreAluminium", "ingotAluminum", "ingotAluminium" }),
+    URANIUM("uranium", 0x6FE04A, new String[] { "oreUranium", "ingotUranium" }),
+    SULFUR("sulfur", 0xD8C24A, new String[] { "oreSulfur", "dustSulfur" }),
+    // Wormhole Tech off-world miners
+    XENOLITH("xenolith", 0x3FC8B4, null),
+    TITANIUM("titanium", 0xC8D2DC, null),
+    // Companion programs (not miner drones)
+    DEFENSIVE("defensive", 0xFF7A1A, null),
+    RESEARCH("research", 0xC9A0FF, null);
 
-    public final String id, mineral, mineralSlot;
+    public final String id;
     public final int color;
+    /** OreDict output priority list for external-mod miners, or null for built-in / companion programs. */
+    public final String[] outputOres;
 
-    DroneProgram(String id, String mineral, int color, String mineralSlot) {
-        this.id = id; this.mineral = mineral; this.color = color; this.mineralSlot = mineralSlot;
+    DroneProgram(String id, int color, String[] outputOres) {
+        this.id = id;
+        this.color = color;
+        this.outputOres = outputOres;
     }
 
     public static final DroneProgram[] VALUES = values();
-    /** First block of miner programs (ordinals 0..MINERS-1); XENOLITH and TITANIUM are miners too. */
-    public static final int MINERS = 19;
+    /** First MINERS entries (0..MINERS-1) are miner programs. */
+    public static final int MINERS = 20;
     public static final DroneProgram[] MINER_PROGRAMS;
     static {
-        java.util.List<DroneProgram> l = new java.util.ArrayList<>();
-        for (DroneProgram p : VALUES) if (p.isMiner()) l.add(p);
-        MINER_PROGRAMS = l.toArray(new DroneProgram[0]);
+        MINER_PROGRAMS = new DroneProgram[MINERS];
+        System.arraycopy(VALUES, 0, MINER_PROGRAMS, 0, MINERS);
     }
 
-    public boolean isMiner() { return ordinal() < MINERS || this == XENOLITH || this == TITANIUM; }
+    public boolean isMiner() { return ordinal() < MINERS; }
+
+    /** True if this program's material exists in the current pack. */
+    public boolean isAvailable() {
+        if (outputOres == null) return true;
+        return !produce().isEmpty();
+    }
+
+    /** Produces one unit of this miner program's ore/material, or EMPTY if unavailable/non-miner. */
+    public ItemStack produce() {
+        switch (this) {
+            case NAQUADAH: return new ItemStack(Registration.ITEM_NATURAL_NAQUADAH_ORE);
+            case COAL:     return new ItemStack(Blocks.COAL_ORE);
+            case IRON:     return new ItemStack(Blocks.IRON_ORE);
+            case GOLD:     return new ItemStack(Blocks.GOLD_ORE);
+            case REDSTONE: return new ItemStack(Blocks.REDSTONE_ORE);
+            case LAPIS:    return new ItemStack(Blocks.LAPIS_ORE);
+            case DIAMOND:  return new ItemStack(Blocks.DIAMOND_ORE);
+            case QUARTZ:   return new ItemStack(Blocks.QUARTZ_ORE);
+            case CHROMIUM: return new ItemStack(Registration.ITEM_CHROMIUM_ORE);
+            case XENOLITH: return new ItemStack(Registration.RAW_XENOLITH);
+            case TITANIUM: return new ItemStack(Registration.ITEM_TITANIUM_ORE);
+            default:
+                if (outputOres == null) return ItemStack.EMPTY;
+                for (String name : outputOres) {
+                    for (ItemStack s : OreDictionary.getOres(name, false)) {
+                        if (!s.isEmpty()) {
+                            ItemStack out = s.copy();
+                            out.setCount(1);
+                            if (out.getMetadata() == OreDictionary.WILDCARD_VALUE) out.setItemDamage(0);
+                            return out;
+                        }
+                    }
+                }
+                return ItemStack.EMPTY;
+        }
+    }
+
     /** Lang key of the "works only ..." line for a miner program. */
     public String whereKey() {
-        return this == NAQUADAH ? "tooltip.wormholetech.miner_drone.naquadah" : this == XENOLITH ? "tooltip.wormholetech.miner_drone.tal_vora"
-                : this == TITANIUM ? "tooltip.wormholetech.miner_drone.sel_vora" : "tooltip.wormholetech.miner_drone.overworld";
+        return this == NAQUADAH ? "tooltip.wormholetech.miner_drone.naquadah"
+                : this == XENOLITH ? "tooltip.wormholetech.miner_drone.tal_vora"
+                : this == TITANIUM ? "tooltip.wormholetech.miner_drone.sel_vora"
+                : "tooltip.wormholetech.miner_drone.overworld";
     }
+
     public static DroneProgram byMeta(int m) { return m >= 0 && m < VALUES.length ? VALUES[m] : NAQUADAH; }
 }

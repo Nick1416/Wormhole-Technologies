@@ -23,9 +23,8 @@ public class TooltipHandler {
 
     /** Registry paths that have tooltip.wormholetech.<path>.summary (+ optional .detail.N). */
     private static final Set<String> DOCUMENTED = new HashSet<String>(Arrays.asList(
-            "wormhole_duplicator", "hard_diamond", "hard_diamond_pickaxe",
+            "hard_diamond", "hard_diamond_pickaxe",
             "repository_of_knowledge",
-            "unstable_wormhole_duplicator",
             "rf_generator",
             "naquadah_generator",
             "unstable_naquadah_block",
@@ -33,7 +32,7 @@ public class TooltipHandler {
             "refined_naquadah", "naquadah_ore", "hydrothermal_pressurizer", "chromium_ore",
             "unstable_naquadah",
             "prysmian",
-            "diamond_nugget", "quantum_field_modulator", "derelict_coordinates", "hull_plating", "hull_bulkhead", "hull_lamp", "hull_lamp_gold", "hull_window", "modulator_cradle", "titanium_ingot", "titanium_block",
+            "diamond_nugget", "quantum_field_modulator", "derelict_coordinates", "hull_plating", "hull_bulkhead", "hull_lamp", "hull_lamp_gold", "hull_window", "modulator_cradle", "silicon", "titanium_ingot", "titanium_block",
             "reinforced_gate_frame",
             "prysmian_ore",
             "prysmian_block",
@@ -84,8 +83,6 @@ public class TooltipHandler {
             event.getToolTip().add(Math.min(2, event.getToolTip().size()), TextFormatting.YELLOW + com.nick1416.wormholetech.util.TextArgs.format("tooltip.wormholetech.drone_modulator"));
             event.getToolTip().add(Math.min(3, event.getToolTip().size()), TextFormatting.AQUA + net.minecraft.client.resources.I18n.format("tooltip.wormholetech.drone.charge",
                     com.nick1416.wormholetech.drone.DroneCharge.percent(com.nick1416.wormholetech.drone.DroneCharge.of(stack))));
-        } else if (path.startsWith("mineral_tuner_")) {
-            addMineralTunerTooltips(event, stack);
         } else if (DOCUMENTED.contains(path)) {
             addDocumentedTooltips(event, path);
         }
@@ -100,8 +97,7 @@ public class TooltipHandler {
             int left = Math.max(0, WormholeFuel.lifetime() - WormholeFuel.decayOf(stack));
             event.getToolTip().add(TextFormatting.GRAY + net.minecraft.client.resources.I18n.format(
                     "tooltip.wormholetech.refined_naquadah_block.remaining", WormholeFuel.formatTicks(left)));
-        } else if (("wormhole_duplicator".equals(path) || "unstable_wormhole_duplicator".equals(path)
-                || "rf_generator".equals(path)) && stack.hasTagCompound()) {
+        } else if ("rf_generator".equals(path) && stack.hasTagCompound()) {
             addLinkedMachineTooltip(event, stack);
         } else if ("relativistic_computer".equals(path) && stack.hasTagCompound()
                 && stack.getTagCompound().hasKey("Items")) {
@@ -138,24 +134,6 @@ public class TooltipHandler {
         int left = Math.max(0, WormholeFuel.lifetime() - decay);
         event.getToolTip().add(TextFormatting.GRAY + net.minecraft.client.resources.I18n.format(
                 "tooltip.wormholetech.linked_machine.saved", blocks, WormholeFuel.formatTicks(left)));
-    }
-
-    private static void addMineralTunerTooltips(ItemTooltipEvent event, ItemStack stack) {
-        String mineral = "Coal";
-        if (stack.getItem() instanceof com.nick1416.wormholetech.item.ItemMineralTuner) {
-            mineral = ((com.nick1416.wormholetech.item.ItemMineralTuner) stack.getItem()).getMineralName();
-        }
-        event.getToolTip().add(TextFormatting.GRAY + net.minecraft.client.resources.I18n.format(
-                "tooltip.wormholetech.mineral_tuner.summary", mineral));
-        if (GuiScreen.isShiftKeyDown()) {
-            event.getToolTip().add(TextFormatting.DARK_GRAY + net.minecraft.client.resources.I18n.format(
-                    "tooltip.wormholetech.mineral_tuner.detail.1"));
-            event.getToolTip().add(TextFormatting.DARK_GRAY + net.minecraft.client.resources.I18n.format(
-                    "tooltip.wormholetech.mineral_tuner.detail.2"));
-        } else {
-            event.getToolTip().add(TextFormatting.DARK_GRAY
-                    + net.minecraft.client.resources.I18n.format("tooltip.wormholetech.more"));
-        }
     }
 
     private static void addDocumentedTooltips(ItemTooltipEvent event, String path) {
