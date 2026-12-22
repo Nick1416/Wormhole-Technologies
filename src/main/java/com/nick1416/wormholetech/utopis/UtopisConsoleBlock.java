@@ -1,5 +1,6 @@
 package com.nick1416.wormholetech.utopis;
 
+import com.nick1416.wormholetech.knowledge.KnowledgeEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
@@ -30,6 +31,7 @@ public class UtopisConsoleBlock extends Block {
     public boolean onBlockActivated(World w, BlockPos pos, IBlockState s, EntityPlayer p, EnumHand hand, EnumFacing f, float hx, float hy, float hz) {
         if (hand != EnumHand.MAIN_HAND) return true;
         if (w.isRemote) UtopisConsoleClient.open(entryAt(pos));
+        else KnowledgeEvents.unlockClue(p, "utopis_console");
         return true;
     }
 }

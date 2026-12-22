@@ -79,17 +79,17 @@ jei.wormholetech.ore_drop.tooltip.unstable=Mine Unstable Block of Naquadah (no S
 
 advancements.wormholetech.root.title=Wormhole Technologies
 advancements.wormholetech.root.desc=Strange matter and wormholes await.
-advancements.wormholetech.discovery.title=Discovery of the Ancient Tablet
-advancements.wormholetech.discovery.desc=Receive the Ancient Tablet and begin translating its fragments.
+advancements.wormholetech.discovery.title=Digital Tablet
+advancements.wormholetech.discovery.desc=Receive your Digital Tablet and begin logging field clues.
 advancements.wormholetech.craft_ore.title=Synthetic Vein
 advancements.wormholetech.craft_ore.desc=Craft Synthetic Naquadah Ore
 advancements.wormholetech.refined.title=Refined by Fire
 advancements.wormholetech.refined.desc=Obtain Refined Naquadah
 
-item.wormholetech.ancient_tablet.name=Ancient Tablet
-tooltip.wormholetech.ancient_tablet.summary=A translated fragment of ancient technology
-tooltip.wormholetech.ancient_tablet.detail.1=Right-click to read.
-tooltip.wormholetech.ancient_tablet.detail.2=Lost it? Craft paper with Refined Naquadah.
+item.wormholetech.ancient_tablet.name=Digital Tablet
+tooltip.wormholetech.ancient_tablet.summary=Field log, technology guide, and portable Repository uplink
+tooltip.wormholetech.ancient_tablet.detail.1=Right-click to open. Right-click a Repository of Knowledge to link it.
+tooltip.wormholetech.ancient_tablet.detail.2=Craft with iron, redstone, glass panes, and paper.
 
 gui.wormholetech.tablet.prev=Back
 gui.wormholetech.tablet.next=Next
@@ -688,3 +688,68 @@ tooltip.wormholetech.vorani_mining_drone.detail.2=Peaceful until provoked; then 
 gui.wormholetech.tablet.p11.title=Fragment XI — Moon Miners
 gui.wormholetech.tablet.p11.l1=[Translation] On the moon the Vorani dig for neutronium. Look for shallow pits beside a blue reactor, about one in every %s by %s chunks.
 gui.wormholetech.tablet.p11.l2=[Translation] Their drones cut the rock with light and drink from the reactor. Leave them to their work: strike one and the whole crew answers.
+
+# Digital Tablet — tabs, field clues, and Repository uplink
+gui.wormholetech.tablet.tab.notes=Notes & Clues
+gui.wormholetech.tablet.tab.guide=Guide
+gui.wormholetech.tablet.tab.repository=Repository
+gui.wormholetech.tablet.notes.header=Field Log %d/%d
+gui.wormholetech.tablet.notes.none=No field notes logged in this section yet. Explore and experiment to uncover new leads.
+gui.wormholetech.tablet.notes.more=More to explore... (%d undiscovered)
+gui.wormholetech.tablet.notes.complete=All notes in this section logged.
+gui.wormholetech.tablet.repo_locked.title=Repository Uplink Offline
+gui.wormholetech.tablet.repo_locked.desc=Link your Digital Tablet to a Repository of Knowledge to view planet research, ancient technology, and ascension progress anywhere.
+gui.wormholetech.tablet.repo_locked.hint=Right-click a Repository of Knowledge block with this tablet (or craft a Repository) to unlock portable access.
+
+message.wormholetech.tablet.new_note=New note logged in Digital Tablet
+message.wormholetech.tablet.repo_linked=Digital Tablet linked to Repository of Knowledge
+message.wormholetech.tablet.repo_already_linked=Digital Tablet is already linked to the Repository
+
+gui.wormholetech.tablet.cat.overworld=Overworld
+gui.wormholetech.tablet.cat.p3x_1416=P3X-1416
+gui.wormholetech.tablet.cat.derelict=Derelict
+gui.wormholetech.tablet.cat.vorani=Vorani
+gui.wormholetech.tablet.cat.utopis_elyndra=Deep Space
+
+gui.wormholetech.tablet.clue.ow_synthetic.title=Synthetic Naquadah
+gui.wormholetech.tablet.clue.ow_synthetic.body=Nether Quartz, Iron, and Redstone can be fused into Synthetic Naquadah Ore. Ordinary tools cannot crack it—only a high-energy detonation frees Refined Naquadah.
+gui.wormholetech.tablet.clue.ow_refiner.title=High Energy Refining
+gui.wormholetech.tablet.clue.ow_refiner.body=A disposable Naquadah Generator supplies early RF power. Feed it into a High Energy Refiner to process Sand into Silicon, Diamonds into Hard Diamond, and more.
+gui.wormholetech.tablet.clue.ow_assembly.title=Quantum Assembly
+gui.wormholetech.tablet.clue.ow_assembly.body=To forge Quantum Circuits, build a reusable 3x3x3 Quantum Assembly Chamber: frames on the edges, frames or glass on the faces, hollow center, and a controller on the front.
+gui.wormholetech.tablet.clue.ow_naquadah.title=First Power & Beyond
+gui.wormholetech.tablet.clue.ow_naquadah.body=Refined Naquadah fuels both the starter Naquadah Generator and the mid-tier fuelable Naquadah Reactor. Keep a steady supply before scaling up your machines.
+gui.wormholetech.tablet.clue.ow_chamber.title=Circuits & Bedrock
+gui.wormholetech.tablet.clue.ow_chamber.body=With the Quantum Assembly Chamber online, Quantum Circuits unlock advanced refining. Hard Diamond tools can mine bedrock, which fuses with Refined Naquadah into Compressed Naquadah.
+gui.wormholetech.tablet.clue.ow_aetherius.title=Aetherius & The First Gate
+gui.wormholetech.tablet.clue.ow_aetherius.body=Refining Compressed Naquadah yields Aetherius. Assemble a gate ring and place this Digital Tablet inside a Dialing Computer to dial the first alien world.
+
+gui.wormholetech.tablet.clue.p3x_arrival.title=An Ancient Outpost
+gui.wormholetech.tablet.clue.p3x_arrival.body=P3X-1416 holds ruined temples, Natural Naquadah Ore, and glowing Naquadah Crystals. Deploy a Research Drone beside a Repository of Knowledge here—more secrets lie in its data.
+gui.wormholetech.tablet.clue.p3x_hydrothermal.title=Hydrothermal Springs
+gui.wormholetech.tablet.clue.p3x_hydrothermal.body=Steaming pools on P3X-1416 yield Hydrothermal Fluid. Combined with Stone inside a High Energy Refiner, it synthesizes Nether Quartz without another trip to the Nether.
+gui.wormholetech.tablet.clue.p3x_elyndra_lead.title=The Far Signal
+gui.wormholetech.tablet.clue.p3x_elyndra_lead.body=Research on P3X-1416 uncovered an intergalactic coordinate: Elyndra. An ordinary gate cannot reach that far—an extraordinary surge of energy will be needed.
+
+gui.wormholetech.tablet.clue.derelict_arrival.title=Drifting Hulk
+gui.wormholetech.tablet.clue.derelict_arrival.body=The Derelict Vessel drifts in silence. Search its dark corridors and modulator cradles for intact ancient power hardware, and study the ship in a Repository to recover its logs.
+gui.wormholetech.tablet.clue.derelict_qfm.title=Too Much Power
+gui.wormholetech.tablet.clue.derelict_qfm.body=Quantum Field Modulators power gates and charge nearby drones, but refuse ordinary machinery—standard equipment was never built for that kind of energy.
+gui.wormholetech.tablet.clue.derelict_utopis_lead.title=A Forbidden Address
+gui.wormholetech.tablet.clue.derelict_utopis_lead.body=Damaged logs from the Derelict Vessel reveal the coordinates of Utopis, the homeworld of the Emerald Droids. Expect heavy patrols and unstable conditions.
+
+gui.wormholetech.tablet.clue.talvora_arrival.title=The Vorani World
+gui.wormholetech.tablet.clue.talvora_arrival.body=Tal'Vora is home to the Vorani and rich in red regolith. Study this world with a Research Drone and Repository to uncover the address of its moon, Sel'Vora.
+gui.wormholetech.tablet.clue.selvora_arrival.title=Sel'Vora & The Miners
+gui.wormholetech.tablet.clue.selvora_arrival.body=On Sel'Vora, Vorani mining crews cut Neutronium pits beside blue reactors. They remain peaceful unless provoked—strike one drone and the whole crew answers.
+gui.wormholetech.tablet.clue.selvora_superconductor.title=Dual Superconductors
+gui.wormholetech.tablet.clue.selvora_superconductor.body=Neutronium Superconductors can channel immense current. On Sel'Vora, pairing them with the moon's electrical storms may bridge the distance to Elyndra.
+
+gui.wormholetech.tablet.clue.utopis_arrival.title=Unstable Gravity
+gui.wormholetech.tablet.clue.utopis_arrival.body=Utopis is scarred by dead cities, patrolling Emerald Droids, and periodic heavy-gravity surges. Search the ruined towers for intact archive consoles.
+gui.wormholetech.tablet.clue.utopis_console.title=City Archives
+gui.wormholetech.tablet.clue.utopis_console.body=The Utopis archive terminals preserve fragments of a fallen civilization. Emerald Droids guarding the ruins carry Nanite Cores capable of manipulating time.
+gui.wormholetech.tablet.clue.utopis_dilation.title=Time Dilation
+gui.wormholetech.tablet.clue.utopis_dilation.body=A Nanite Core forges the Time Dilated Chip—upgrading a Dialing Computer into a Gate Network Computer—and the Chrono Field Generator, which speeds up adjacent machines using Aetherius.
+gui.wormholetech.tablet.clue.elyndra_arrival.title=Beyond the Far Point
+gui.wormholetech.tablet.clue.elyndra_arrival.body=You have crossed the intergalactic void and reached Elyndra. Explore the ancient sanctuary to uncover what the Builders left behind.

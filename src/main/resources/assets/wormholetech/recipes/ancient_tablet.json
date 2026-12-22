@@ -1,14 +1,27 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "item": "minecraft:paper"
-    },
-    {
-      "type": "forge:ore_dict",
-      "ore": "ingotNaquadah"
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IRI",
+    "GPG",
+    "III"
   ],
+  "key": {
+    "I": {
+      "type": "forge:ore_dict",
+      "ore": "ingotIron"
+    },
+    "R": {
+      "type": "forge:ore_dict",
+      "ore": "dustRedstone"
+    },
+    "G": {
+      "type": "forge:ore_dict",
+      "ore": "paneGlass"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
   "result": {
     "item": "wormholetech:ancient_tablet"
   }

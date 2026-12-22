@@ -61,6 +61,15 @@ public class AdvancementBootstrap {
             grant(player, "craft_synthetic_ore");
         } else if (item == Registration.REFINED_NAQUADAH) {
             grant(player, "refined_naquadah");
+            com.nick1416.wormholetech.knowledge.KnowledgeEvents.unlockClue(player, "ow_naquadah");
+        } else if (item == Registration.ITEM_REPOSITORY) {
+            com.nick1416.wormholetech.knowledge.KnowledgeData kd = com.nick1416.wormholetech.knowledge.KnowledgeData.get(player.world);
+            if (kd.linkRepo(player.getUniqueID())) {
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation("message.wormholetech.tablet.repo_linked"), true);
+                com.nick1416.wormholetech.mode.ModeNetwork.CHANNEL.sendTo(
+                        new com.nick1416.wormholetech.knowledge.KnowledgeMessage(kd.clientView(player.getUniqueID()),
+                                com.nick1416.wormholetech.knowledge.KnowledgeMessage.MODE_SYNC_ONLY), player);
+            }
         }
     }
 
