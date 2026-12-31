@@ -124,8 +124,23 @@ public class KnowledgeData extends WorldSavedData {
         NBTTagCompound p = of(id);
         if (p.getBoolean("RepoLinked")) return false;
         p.setBoolean("RepoLinked", true);
+        p.setBoolean("RepoNew", true);
         markDirty();
         return true;
+    }
+
+    public boolean clearRepoNew(UUID id) {
+        NBTTagCompound p=of(id);
+        if(!p.getBoolean("RepoNew"))return false;
+        p.removeTag("RepoNew");
+        markDirty();
+        return true;
+    }
+
+    public NBTTagCompound addresses(UUID id) { return sub(id, "Addresses"); }
+    public boolean addressesMigrated(UUID id) { return of(id).getBoolean("AddressesMigrated"); }
+    public void setAddressesMigrated(UUID id) {
+        if (!addressesMigrated(id)) { of(id).setBoolean("AddressesMigrated", true); markDirty(); }
     }
 
     public NBTTagCompound transmissions(UUID id) { return sub(id, "Transmissions"); }
@@ -149,6 +164,8 @@ public class KnowledgeData extends WorldSavedData {
         out.setTag("ClueWeb", ClueWeb.client(clueWeb(id)));
         out.setInteger("Ascension", ascension(id));
         out.setBoolean("RepoLinked", isRepoLinked(id));
+        out.setTag("Addresses", addresses(id).copy());
+        out.setBoolean("RepoNew", of(id).getBoolean("RepoNew"));
         out.setTag("Transmissions", transmissions(id).copy());
         TabletEchoes.writeClient(this, id, out);
         return out;

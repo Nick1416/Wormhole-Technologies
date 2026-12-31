@@ -29,9 +29,9 @@ public final class ModConfig {
 
     // High Energy Refiner (Aetherius)
     public static int highEnergyRefinerRfPerTick = 100;
-    public static int highEnergyRefinerCookTimeTicks = 18_000;
-    public static int highEnergyRefinerTitaniumTicks = 200;
-    public static int highEnergyRefinerSiliconTicks = 200;
+    public static int highEnergyRefinerCookTimeTicks = 6_000;
+    public static int highEnergyRefinerTitaniumTicks = 100;
+    public static int highEnergyRefinerSiliconTicks = 100;
     /** Ticks a full Aetherius lasts at quantum clock +1 (and takes to recover fully at -1). */
     public static int aetheriusDecayTicks = 36_000;
     public static int refinedNaquadahBlockDecayTicks = 12_000;
@@ -50,6 +50,7 @@ public final class ModConfig {
 
     // stargate / P3X-1416
     public static boolean stargateEnabled = true;
+    public static int talVoraAddressResearch = 25;
     public static int p3xDimensionId = -1416;
     public static int derelictDimensionId = -1417;
     public static int talVoraDimensionId = -1418;
@@ -179,13 +180,13 @@ public final class ModConfig {
 
         highEnergyRefinerRfPerTick = cfg.getInt("highEnergyRefinerRfPerTick", late, 100, 0, Integer.MAX_VALUE,
                 "High Energy Refiner RF consumed per tick while refining");
-        // Migrate the old 1-hour and 30-minute defaults; custom values are left alone.
-        highEnergyRefinerCookTimeTicks = migrated(cfg, late, "highEnergyRefinerCookTimeTicks", 18_000, new int[] { 72_000, 36_000 }, 1, Integer.MAX_VALUE,
-                "High Energy Refiner Compressed Naquadah -> Aetherius time in ticks (20 ticks = 1 s; 18000 = 15 min)");
-        highEnergyRefinerTitaniumTicks = cfg.getInt("highEnergyRefinerTitaniumTicks", late, 200, 1, Integer.MAX_VALUE,
-                "High Energy Refiner ticks to turn one silicon into a Titanium Ingot (200 = furnace speed)");
-        highEnergyRefinerSiliconTicks = cfg.getInt("highEnergyRefinerSiliconTicks", late, 200, 1, Integer.MAX_VALUE,
-                "High Energy Refiner ticks to turn one sand into Silicon (200 = furnace speed)");
+        // Migrate the old 1-hour, 30-minute and 15-minute defaults; custom values are left alone.
+        highEnergyRefinerCookTimeTicks = migrated(cfg, late, "highEnergyRefinerCookTimeTicks", 6_000, new int[] { 72_000, 36_000, 18_000 }, 1, Integer.MAX_VALUE,
+                "High Energy Refiner Compressed Naquadah -> Aetherius time in ticks (20 ticks = 1 s; 6000 = 5 min)");
+        highEnergyRefinerTitaniumTicks = migrated(cfg, late, "highEnergyRefinerTitaniumTicks", 100, 200, 1, Integer.MAX_VALUE,
+                "High Energy Refiner ticks to turn one silicon into a Titanium Ingot (20 ticks = 1 s; 100 = 5 s)");
+        highEnergyRefinerSiliconTicks = migrated(cfg, late, "highEnergyRefinerSiliconTicks", 100, 200, 1, Integer.MAX_VALUE,
+                "High Energy Refiner ticks to turn one sand into Silicon (20 ticks = 1 s; 100 = 5 s)");
         aetheriusDecayTicks = cfg.getInt("aetheriusDecayTicks", late, 36_000, 20, Integer.MAX_VALUE,
                 "Ticks a full Aetherius lasts in a Gate Network Computer while a wormhole is open (lost at zero); it recovers at the same rate while closed");
         highEnergyRefinerBuffer = cfg.getInt("highEnergyRefinerBuffer", late, 1_000_000, 1, Integer.MAX_VALUE,
@@ -217,6 +218,8 @@ public final class ModConfig {
                 "Distance in blocks from an Echo source within which the Digital Tablet can scan it");
 
         final String sg = "stargate";
+        talVoraAddressResearch = cfg.getInt("talVoraAddressResearch", sg, 25, 1, 100,
+                "Ancient Vessel research percentage that reveals the address of Tal'Vora");
         stargateEnabled = cfg.getBoolean("stargateEnabled", sg, true,
                 "Titanium gate + Dialing Computer + the P3X-1416 dimension. Accepts any oredict blockTitanium or Reinforced Gate Frame");
         p3xDimensionId = cfg.getInt("p3xDimensionId", sg, -1416, Integer.MIN_VALUE, Integer.MAX_VALUE,

@@ -207,6 +207,9 @@ public class GuiGateNetworkComputer extends GuiDialingComputer {
     @Override
     public void handleMouseInput() throws java.io.IOException {
         super.handleMouseInput();
+        int listX = org.lwjgl.input.Mouse.getEventX() * width / Math.max(1, mc.displayWidth);
+        int listY = height - org.lwjgl.input.Mouse.getEventY() * height / Math.max(1, mc.displayHeight) - 1;
+        if (overAddressList(listX, listY)) return;
         int w = org.lwjgl.input.Mouse.getEventDWheel();
         if (w == 0) return;
         int mx = org.lwjgl.input.Mouse.getEventX() * width / mc.displayWidth;

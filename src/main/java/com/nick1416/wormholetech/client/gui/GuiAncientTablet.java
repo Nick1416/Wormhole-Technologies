@@ -37,13 +37,24 @@ public class GuiAncientTablet extends GuiScreen {
 
     private static final int PAD = 8, TAB_Y = 18, TAB_H = 18, GAP = 2;
     /** Only the clue map uses the larger tablet; the Guide and Repository keep their original size. */
-    private int tabletW() { return mainTab == 0 ? Math.max(264, Math.min(480, width - 16)) : 264; }
-    private int tabletH() { return mainTab == 0 ? Math.max(196, Math.min(280, height - 16)) : 196; }
+    private int tabletW() {
+        int desired = mainTab == 0 ? Math.max(264, Math.min(480, width - 16)) : 264;
+        return Math.max(1, Math.min(desired, width - 4));
+    }
+    private int tabletH() {
+        int desired = mainTab == 0 ? Math.max(196, Math.min(280, height - 16)) : 196;
+        return Math.max(1, Math.min(desired, height - 4));
+    }
 
     private static final int CONTENT_Y = TAB_Y + TAB_H + 5;
     private static final String[] MAIN_TABS = { "notes", "guide", "repository" };
 
-    private static final int LINE_H = 9, PARA_GAP = 4, ICON_BLOCK = 34;
+    private static final int LINE_H = 9, PARA_GAP = 4, TEXT_PAD = 5;
+    private int actualW, actualH;
+    private float screenScale = 1f;
+    private int layoutW = -1, layoutH = -1, layoutFontH = -1;
+    private boolean layoutUnicode;
+    private net.minecraft.client.gui.FontRenderer layoutFont;
     private static final boolean JEI = Loader.isModLoaded("jei");
 
     private NBTTagCompound data;
@@ -66,7 +77,10 @@ public class GuiAncientTablet extends GuiScreen {
     public GuiAncientTablet(NBTTagCompound knowledgeData, int initialTab) {
         this.data = knowledgeData != null ? knowledgeData.copy() : new NBTTagCompound();
         this.repoPanel = new RepositoryPanel(this.data);
+        this.repoPanel.enableTabletLayout();
         this.mainTab = Math.max(0, Math.min(2, initialTab));
+        if (this.mainTab == 2 && !this.data.getBoolean("RepoLinked")) this.mainTab = 0;
+        markRepositoryViewed();
         this.clueWeb.setData(this.data);
         this.clueWeb.setActive(this.mainTab == 0);
         initGuidePages();
@@ -76,19 +90,12 @@ public class GuiAncientTablet extends GuiScreen {
         this.data = knowledgeData != null ? knowledgeData.copy() : new NBTTagCompound();
         this.repoPanel.setData(this.data);
         this.clueWeb.setData(this.data);
-        if (fontRenderer != null && !leaves.isEmpty()) {
-            int current = page < leaves.size() ? leaves.get(page).page : 0;
-            int part = page < leaves.size() ? leaves.get(page).part : 0;
-            paginate();
-            int selected = -1;
-            for (int i = 0; i < leaves.size(); i++) {
-                if (leaves.get(i).page == current) {
-                    if (selected < 0) selected = i;
-                    if (leaves.get(i).part == part) { selected = i; break; }
-                }
-            }
-            if (selected >= 0) page = selected;
+        if (mainTab == 2 && !this.data.getBoolean("RepoLinked")) {
+            mainTab = 0;
+            clueWeb.setActive(true);
         }
+        markRepositoryViewed();
+        if (fontRenderer != null && !leaves.isEmpty()) repaginateKeepingPage();
     }
 
     private void initGuidePages() {
@@ -162,7 +169,8 @@ public class GuiAncientTablet extends GuiScreen {
                         TextFormatting.OBFUSCATED + "tttt uuuuu",
                         "",
                         "gui.wormholetech.tablet.p6.l1",
-                        "gui.wormholetech.tablet.p6.l2"
+                        "gui.wormholetech.tablet.p6.l2",
+                        "gui.wormholetech.tablet.p6.l3"
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.HIGH_ENERGY_REFINER),
@@ -187,7 +195,8 @@ public class GuiAncientTablet extends GuiScreen {
                 "gui.wormholetech.tablet.p8.title",
                 new String[] {
                         "gui.wormholetech.tablet.p8.l1",
-                        "gui.wormholetech.tablet.p8.l2"
+                        "gui.wormholetech.tablet.p8.l2",
+                        "gui.wormholetech.tablet.p8.l3"
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.NAQUADAH_CRYSTAL),
@@ -282,13 +291,30 @@ public class GuiAncientTablet extends GuiScreen {
         return new ItemStack(Registration.ANCIENT_GATE_FRAME);
     }
 
+    // The Guide always lays out for its own panel, even when opened from another tab.
+    private int guideW() { return Math.max(1, Math.min(264, width - 4)); }
+    private int guideH() { return Math.max(1, Math.min(196, height - 4)); }
+    private int guideTextW() { return Math.max(1, guideW() - 2 * PAD - 2 * TEXT_PAD); }
+    private int lineH() { return Math.max(LINE_H, fontRenderer.FONT_HEIGHT); }
+
     private int left() { return (width - tabletW()) / 2; }
     private int top() { return (height - tabletH()) / 2; }
     private int contentX() { return left() + PAD; }
     private int contentY() { return top() + CONTENT_Y; }
     private int contentW() { return tabletW() - 2 * PAD; }
     private int contentH() { return tabletH() - CONTENT_Y - PAD; }
-    private int tabW() { return (tabletW() - 2 * PAD - 2 * GAP) / 3; }
+    private int tabCount() { return data != null && data.getBoolean("RepoLinked") ? 3 : 2; }
+    private int tabW() {
+        int n = tabCount();
+        return (tabletW() - 2 * PAD - (n - 1) * GAP) / n;
+    }
+    private void markRepositoryViewed() {
+        if (mainTab == 2 && data.getBoolean("RepoNew")) {
+            data.removeTag("RepoNew");
+            com.nick1416.wormholetech.mode.ModeNetwork.CHANNEL.sendToServer(
+                new com.nick1416.wormholetech.knowledge.ClueViewMessage("@repository"));
+        }
+    }
     private int tabX(int i) { return left() + PAD + i * (tabW() + GAP); }
 
     private void clickSound() {
@@ -298,57 +324,228 @@ public class GuiAncientTablet extends GuiScreen {
     /** Wraps every guide fragment and splits it over as many leaves as needed; icons go on its last leaf. */
     private void paginate() {
         leaves.clear();
-        int wrapW = contentW() - 8;
-        int full = contentH() - 16 - 18 - 4; // below title, above footer
+        int wrapW = guideTextW();
+        int lh = lineH();
+        int panelH = guideH() - CONTENT_Y - PAD - 18;
+        layoutW = guideW();
+        layoutH = guideH();
+        layoutFont = fontRenderer;
+        layoutFontH = fontRenderer.FONT_HEIGHT;
+        layoutUnicode = fontRenderer.getUnicodeFlag();
+
         for (int pi = 0; pi < pages.size(); pi++) {
             Page p = visiblePage(pages.get(pi));
             if (p == null) continue;
+            String head = title(p, pi - 1);
+            List<String> plainHead = TabletText.wrap(fontRenderer, head, wrapW);
+            List<String> numberedHead = TabletText.wrap(fontRenderer, head + " (00 / 00)", wrapW);
+            // Reserve a stable header whether or not the fragment spills onto further pages.
+            int headCount = Math.max(1, Math.max(plainHead.size(), numberedHead.size()));
+            int full = Math.max(lh, panelH - (4 + headCount * lh + 3) - 4);
+
             List<String> rows = new ArrayList<String>();
             for (int i = 0; i < p.lines.length; i++) {
                 String line = p.lines[i];
                 String text = line.startsWith("gui.wormholetech.") ? TextArgs.format(line) : line;
-                if (i > 0) rows.add(null);
-                rows.addAll(fontRenderer.listFormattedStringToWidth(text, wrapW));
+                if (i > 0 && !rows.isEmpty()) rows.add(null);
+                rows.addAll(TabletText.wrap(fontRenderer, text, wrapW));
             }
+
             boolean icons = p.icons != null && p.icons.length > 0;
-            int last = icons ? full - ICON_BLOCK : full;
+            List<int[]> positions = icons ? iconPositions(p, wrapW) : new ArrayList<int[]>();
+            List<String> component = icons
+                    ? TabletText.wrap(fontRenderer, I18n.format("gui.wormholetech.tablet.progression"), wrapW)
+                    : new ArrayList<String>();
+            int iconRows = positions.isEmpty() ? 0 : positions.get(positions.size() - 1)[1] + 1;
+            int iconH = icons ? 4 + component.size() * lh + 2 + iconRows * 18 : 0;
+
             List<Leaf> mine = new ArrayList<Leaf>();
             Leaf cur = new Leaf(pi);
             int h = 0;
             for (String r : rows) {
-                int rh = r == null ? PARA_GAP : LINE_H;
-                if (r == null && cur.rows.isEmpty()) continue;
-                if (h + rh > full) { mine.add(cur); cur = new Leaf(pi); h = 0; if (r == null) continue; }
-                cur.rows.add(r); h += rh;
-            }
-            if (icons && h > last) {
-                Leaf extra = new Leaf(pi);
-                while (h > last && !cur.rows.isEmpty()) {
-                    String r = cur.rows.remove(cur.rows.size() - 1);
-                    h -= r == null ? PARA_GAP : LINE_H;
-                    if (r != null) extra.rows.add(0, r);
+                int rh = r == null ? PARA_GAP : lh;
+                if (r == null && (cur.rows.isEmpty() || cur.rows.get(cur.rows.size() - 1) == null)) continue;
+                if (h + rh > full) {
+                    trimEnd(cur.rows);
+                    if (!cur.rows.isEmpty()) mine.add(cur);
+                    cur = new Leaf(pi);
+                    h = 0;
+                    if (r == null) continue;
                 }
-                while (!cur.rows.isEmpty() && cur.rows.get(cur.rows.size() - 1) == null) cur.rows.remove(cur.rows.size() - 1);
-                while (!extra.rows.isEmpty() && extra.rows.get(0) == null) extra.rows.remove(0);
-                mine.add(cur); cur = extra;
+                cur.rows.add(r);
+                h += rh;
             }
-            mine.add(cur);
-            for (int i = 0; i < mine.size(); i++) { mine.get(i).part = i; mine.get(i).parts = mine.size(); }
-            mine.get(mine.size() - 1).icons = icons;
+            trimEnd(cur.rows);
+            h = heightOf(cur.rows);
+
+            if (icons && h + iconH > full) {
+                if (iconH <= full) {
+                    Leaf extra = new Leaf(pi);
+                    // Keep some preceding text with the components when it fits.
+                    while (h + iconH > full && !cur.rows.isEmpty()) {
+                        String r = cur.rows.remove(cur.rows.size() - 1);
+                        extra.rows.add(0, r);
+                        h = heightOf(cur.rows);
+                    }
+                    while (!extra.rows.isEmpty() && extra.rows.get(0) == null) extra.rows.remove(0);
+                    trimEnd(cur.rows);
+                    if (!cur.rows.isEmpty()) mine.add(cur);
+                    cur = extra;
+                } else {
+                    // Extremely small panels: put components on a separate leaf cannot add space either;
+                    // split the component rows across dedicated leaves below.
+                    mine.add(cur);
+                    cur = new Leaf(pi);
+                }
+            }
+            if (icons && iconH > full) {
+                int per = Math.max(1, (full - component.size() * lh - 6) / 18);
+                for (int start = 0; start < positions.size();) {
+                    int firstRow = positions.get(start)[1];
+                    int end = start;
+                    List<int[]> part = new ArrayList<int[]>();
+                    while (end < positions.size() && positions.get(end)[1] < firstRow + per) {
+                        int[] pos = positions.get(end);
+                        part.add(new int[] {pos[0], pos[1] - firstRow, pos[2], pos[3]});
+                        end++;
+                    }
+                    Leaf iconLeaf = start == 0 ? cur : new Leaf(pi);
+                    iconLeaf.icons = true;
+                    iconLeaf.positions = part;
+                    iconLeaf.component = component;
+                    iconLeaf.iconH = 4 + component.size() * lh + 2 + (part.get(part.size() - 1)[1] + 1) * 18;
+                    mine.add(iconLeaf);
+                    start = end;
+                }
+            } else {
+                if (icons) {
+                    cur.icons = true;
+                    cur.positions = positions;
+                    cur.component = component;
+                    cur.iconH = iconH;
+                }
+                mine.add(cur);
+            }
+            for (int i = 0; i < mine.size(); i++) {
+                Leaf leaf = mine.get(i);
+                leaf.part = i;
+                leaf.parts = mine.size();
+                leaf.heading = mine.size() > 1
+                        ? TabletText.wrap(fontRenderer, head + " (" + (i + 1) + " / " + mine.size() + ")", wrapW)
+                        : plainHead;
+                leaf.headerH = 4 + headCount * lh + 3;
+            }
             leaves.addAll(mine);
         }
         if (page >= leaves.size()) page = Math.max(0, leaves.size() - 1);
+        if (page < 0) page = 0;
+    }
+
+    private void trimEnd(List<String> rows) {
+        while (!rows.isEmpty() && rows.get(rows.size() - 1) == null) rows.remove(rows.size() - 1);
+    }
+
+    private int heightOf(List<String> rows) {
+        int h = 0;
+        for (String r : rows) h += r == null ? PARA_GAP : lineH();
+        return h;
+    }
+
+    /** Positions relative to the inner text area: x, row, icon index, whether an arrow precedes it. */
+    private List<int[]> iconPositions(Page p, int w) {
+        List<int[]> out = new ArrayList<int[]>();
+        int x = 0, row = 0;
+        int arrow = fontRenderer.getStringWidth(I18n.format("gui.wormholetech.tablet.arrow")) + 4;
+        for (int i = 0; i < p.icons.length; i++) {
+            int gap = i > 0 ? arrow : 0;
+            if (x > 0 && x + gap + 16 > w) {
+                row++;
+                x = 0;
+                gap = 0;
+            }
+            out.add(new int[] {x + gap, row, i, i > 0 && gap > 0 ? 1 : 0});
+            x += gap + 16;
+        }
+        return out;
+    }
+
+    private void repaginateKeepingPage() {
+        int current = -1, part = 0;
+        if (page >= 0 && page < leaves.size()) {
+            current = leaves.get(page).page;
+            part = leaves.get(page).part;
+        }
+        paginate();
+        int selected = -1;
+        for (int i = 0; i < leaves.size(); i++) {
+            if (leaves.get(i).page == current) {
+                if (selected < 0) selected = i;
+                if (leaves.get(i).part == part) { selected = i; break; }
+            }
+        }
+        if (selected >= 0) page = selected;
+    }
+
+    private void ensureGuideLayout() {
+        boolean changed = leaves.isEmpty() || layoutW != guideW() || layoutH != guideH()
+                || layoutFont != fontRenderer || layoutUnicode != fontRenderer.getUnicodeFlag()
+                || layoutFontH != fontRenderer.FONT_HEIGHT;
+        if (!changed && page >= 0 && page < leaves.size()) {
+            int max = guideTextW();
+            Leaf leaf = leaves.get(page);
+            for (String r : leaf.rows)
+                if (r != null && fontRenderer.getStringWidth(r) > max) { changed = true; break; }
+        }
+        if (changed) repaginateKeepingPage();
+    }
+
+    @Override
+    public void setWorldAndResolution(net.minecraft.client.Minecraft minecraft, int w, int h) {
+        actualW = w;
+        actualH = h;
+        super.setWorldAndResolution(minecraft, w, h);
     }
 
     @Override
     public void initGui() {
-        paginate();
+        if (actualW == 0 || actualH == 0) {
+            actualW = width;
+            actualH = height;
+        }
+        // Minecraft normally exposes at least 320x240 GUI pixels. Scale down only in smaller windows.
+        screenScale = Math.min(1f, Math.min(Math.max(1, actualW) / 268f, Math.max(1, actualH) / 200f));
+        if (screenScale < 1f) {
+            width = Math.max(268, (int) Math.floor(actualW / screenScale));
+            height = Math.max(200, (int) Math.floor(actualH / screenScale));
+        } else {
+            width = actualW;
+            height = actualH;
+        }
+        repaginateKeepingPage();
         buttonList.clear();
+    }
+
+    private int virtual(int v) {
+        return screenScale == 1f ? v : (int) Math.floor(v / screenScale);
     }
 
     @Override
     public void drawScreen(int mx, int my, float pt) {
         drawDefaultBackground();
+        if (screenScale < 1f) {
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(screenScale, screenScale, 1f);
+        }
+        TabletText.screenScale = screenScale;
+        try {
+            drawTablet(virtual(mx), virtual(my), pt);
+        } finally {
+            TabletText.screenScale = 1f;
+            if (screenScale < 1f) GlStateManager.popMatrix();
+        }
+    }
+
+    private void drawTablet(int mx, int my, float pt) {
         hoveredIcon = ItemStack.EMPTY;
 
         int x = left(), y = top(), inner = tabletW() - 2 * PAD;
@@ -360,20 +557,21 @@ public class GuiAncientTablet extends GuiScreen {
         // Header title
         RepositoryPanel.fitCentered(fontRenderer, I18n.format("item.wormholetech.ancient_tablet.name"), x + tabletW() / 2, y + 6, inner, 0x7FF0E6);
 
-        // 3 Top Main Tabs
-        int ty = y + TAB_Y, tw = tabW();
-        boolean repoLinked = data.getBoolean("RepoLinked");
-        for (int i = 0; i < 3; i++) {
+        // Repository appears only after this player has unlocked it.
+        int ty = y + TAB_Y;
+        int tabs = tabCount();
+        for (int i = 0; i < tabs; i++) {
             int tx = tabX(i);
+            int tw = i == tabs - 1 ? x + tabletW() - PAD - tx : tabW();
             boolean sel = i == mainTab;
             boolean hover = !sel && mx >= tx && mx < tx + tw && my >= ty && my < ty + TAB_H;
             drawRect(tx, ty, tx + tw, ty + TAB_H, sel ? 0xFF46C8BE : 0xFF283440);
             drawRect(tx + 1, ty + 1, tx + tw - 1, ty + TAB_H - (sel ? 0 : 1),
                     sel ? 0xFF16343B : hover ? 0xFF2E3F4E : 0xFF18222C);
             String label = I18n.format("gui.wormholetech.tablet.tab." + MAIN_TABS[i]);
-            if (i == 2 && !repoLinked) label = label + " *";
             RepositoryPanel.fitCentered(fontRenderer, label, tx + tw / 2, ty + 5, tw - 6,
-                    sel ? 0x7FF0E6 : (i == 2 && !repoLinked ? 0x8A9AA6 : hover ? 0xFFFFFF : 0xB4C2CC));
+                    sel ? 0x7FF0E6 : (hover ? 0xFFFFFF : 0xB4C2CC));
+            if (i == 2 && data.getBoolean("RepoNew")) drawRect(tx + tw - 6, ty + 3, tx + tw - 3, ty + 6, 0xFFFFD45C);
             if (i == 0 && clueWeb.hasNew()) drawRect(tx + tw - 6, ty + 3, tx + tw - 3, ty + 6, 0xFFFFD45C);
         }
         drawRect(x + PAD, ty + TAB_H, x + tabletW() - PAD, ty + TAB_H + 1, 0xFF46C8BE);
@@ -390,8 +588,12 @@ public class GuiAncientTablet extends GuiScreen {
         super.drawScreen(mx, my, pt);
 
         if (mainTab == 1 && !hoveredIcon.isEmpty()) {
-            List<String> tip = getItemToolTip(hoveredIcon);
-            if (JEI) tip.add(TextFormatting.GRAY + I18n.format("gui.wormholetech.tablet.jei_hint"));
+            List<String> tip = new ArrayList<String>();
+            int max = Math.max(1, Math.min(180, tabletW() - 2 * PAD - 12));
+            for (String line : getItemToolTip(hoveredIcon))
+                tip.addAll(TabletText.wrap(fontRenderer, line, max));
+            if (JEI) tip.addAll(TabletText.wrap(fontRenderer,
+                    TextFormatting.GRAY + I18n.format("gui.wormholetech.tablet.jei_hint"), max));
             drawHoveringText(tip, mx, my);
         }
     }
@@ -402,44 +604,61 @@ public class GuiAncientTablet extends GuiScreen {
     }
 
     private void drawGuideTab(int cx, int cy, int cw, int ch, int mx, int my) {
-        if (leaves.isEmpty()) paginate();
+        ensureGuideLayout();
+        if (leaves.isEmpty()) return;
         Leaf leaf = leaves.get(page);
-        Page p = visiblePage(pages.get(leaf.page));
+        Page p = pages.get(leaf.page);
+        int tx = cx + TEXT_PAD;
+        int tw = cw - 2 * TEXT_PAD;
+        int lh = lineH();
 
         drawRect(cx, cy, cx + cw, cy + ch - 18, 0xFF0A1118);
+        TabletText.clip(mc, cx + 1, cy + 1, cw - 2, ch - 20);
+        try {
+            for (int i = 0; i < leaf.heading.size(); i++)
+                fontRenderer.drawString(leaf.heading.get(i), tx, cy + 4 + i * lh, 0x7FF0E6);
 
-        String head = title(p, leaf.page - 1) + (leaf.parts > 1 ? " (" + (leaf.part + 1) + "/" + leaf.parts + ")" : "");
-        fontRenderer.drawString(RepositoryPanel.trim(fontRenderer, head, cw - 8), cx + 4, cy + 4, 0x7FF0E6);
-
-        int y = cy + 16;
-        for (String r : leaf.rows) {
-            if (r == null) { y += PARA_GAP; continue; }
-            fontRenderer.drawString(r, cx + 4, y, 0xD4E0E8);
-            y += LINE_H;
-        }
-
-        if (leaf.icons) {
-            int iy = cy + ch - 18 - ICON_BLOCK + 2;
-            fontRenderer.drawString(I18n.format("gui.wormholetech.tablet.progression"), cx + 4, iy, 0x70B4AE);
-            iy += 11;
-            RenderHelper.enableGUIStandardItemLighting();
-            int ix = cx + 4;
-            for (int i = 0; i < p.icons.length; i++) {
-                if (mx >= ix && mx < ix + 16 && my >= iy && my < iy + 16) hoveredIcon = p.icons[i];
-                itemRender.renderItemAndEffectIntoGUI(p.icons[i], ix, iy);
-                itemRender.renderItemOverlayIntoGUI(fontRenderer, p.icons[i], ix, iy, null);
-                if (i < p.icons.length - 1) {
-                    fontRenderer.drawString(I18n.format("gui.wormholetech.tablet.arrow"), ix + 18, iy + 4, 0x7FF0E6);
-                }
-                ix += 34;
+            int y = cy + leaf.headerH;
+            for (String r : leaf.rows) {
+                if (r == null) { y += PARA_GAP; continue; }
+                fontRenderer.drawString(r, tx, y, 0xD4E0E8);
+                y += lh;
             }
-            RenderHelper.disableStandardItemLighting();
-            GlStateManager.disableLighting();
+
+            if (leaf.icons) {
+                int iy = cy + ch - 18 - 2 - leaf.iconH + 4;
+                for (String c : leaf.component) {
+                    fontRenderer.drawString(c, tx, iy, 0x70B4AE);
+                    iy += lh;
+                }
+                iy += 2;
+                RenderHelper.enableGUIStandardItemLighting();
+                String arrow = I18n.format("gui.wormholetech.tablet.arrow");
+                int arrowW = fontRenderer.getStringWidth(arrow) + 4;
+                for (int[] pos : leaf.positions) {
+                    int ix = tx + pos[0], yy = iy + pos[1] * 18;
+                    ItemStack icon = p.icons[pos[2]];
+                    if (mx >= tx && mx < tx + tw && mx >= ix && mx < ix + 16 && my >= yy && my < yy + 16)
+                        hoveredIcon = icon;
+                    if (pos[3] != 0) {
+                        RenderHelper.disableStandardItemLighting();
+                        GlStateManager.disableLighting();
+                        fontRenderer.drawString(arrow, ix - arrowW + 2, yy + 4, 0x7FF0E6);
+                        RenderHelper.enableGUIStandardItemLighting();
+                    }
+                    GlStateManager.color(1, 1, 1, 1);
+                    itemRender.renderItemAndEffectIntoGUI(icon, ix, yy);
+                }
+                RenderHelper.disableStandardItemLighting();
+                GlStateManager.disableLighting();
+            }
+        } finally {
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
         }
 
         // Footer bar with Prev / Page X of Y / Next
         int fy = cy + ch - 15;
-        int btnW = 54, btnH = 14;
+        int btnW = Math.min(54, Math.max(1, cw / 3)), btnH = 14;
         boolean canPrev = page > 0;
         boolean canNext = page < leaves.size() - 1;
         boolean hovPrev = canPrev && mx >= cx && mx < cx + btnW && my >= fy && my < fy + btnH;
@@ -458,45 +677,10 @@ public class GuiAncientTablet extends GuiScreen {
     }
 
     private void drawRepositoryTab(int cx, int cy, int cw, int ch, int mx, int my) {
-        if (data.getBoolean("RepoLinked")) {
-            repoPanel.draw(mc, fontRenderer, cx, cy, cw, ch, mx, my);
-            return;
-        }
-        // Locked Uplink screen
+        if (!data.getBoolean("RepoLinked")) return;
+        // Keep the standalone Repository unchanged; inset the panel used inside the tablet.
         drawRect(cx, cy, cx + cw, cy + ch, 0xFF0A1118);
-        int boxY = cy + 24;
-        RepositoryPanel.fitCentered(fontRenderer, I18n.format("gui.wormholetech.tablet.repo_locked.title"),
-                cx + cw / 2, boxY, cw - 16, 0xE0B860);
-        int y = boxY + 18;
-        y += drawWrappedCentered(I18n.format("gui.wormholetech.tablet.repo_locked.desc"), cx + 14, y, cw - 28, 0xC0CFD8) + 12;
-
-        List<String> hintLines = fontRenderer.listFormattedStringToWidth(
-                I18n.format("gui.wormholetech.tablet.repo_locked.hint"), cw - 32);
-        int hBoxH = hintLines.size() * 10 + 10;
-        drawRect(cx + 10, y, cx + cw - 10, y + hBoxH, 0xFF13242E);
-        drawRect(cx + 10, y, cx + 12, y + hBoxH, 0xFF46C8BE);
-        int hy = y + 5;
-        for (String hl : hintLines) {
-            fontRenderer.drawString(hl, cx + 18, hy, 0x7FF0E6);
-            hy += 10;
-        }
-    }
-
-    private int drawWrapped(String s, int x, int y, int maxW, int color) {
-        List<String> lines = fontRenderer.listFormattedStringToWidth(s, Math.max(10, maxW));
-        for (int i = 0; i < lines.size(); i++) {
-            fontRenderer.drawString(lines.get(i), x, y + i * LINE_H, color);
-        }
-        return lines.size() * LINE_H;
-    }
-
-    private int drawWrappedCentered(String s, int x, int y, int maxW, int color) {
-        List<String> lines = fontRenderer.listFormattedStringToWidth(s, Math.max(10, maxW));
-        for (int i = 0; i < lines.size(); i++) {
-            String l = lines.get(i);
-            fontRenderer.drawString(l, x + (maxW - fontRenderer.getStringWidth(l)) / 2, y + i * 10, color);
-        }
-        return lines.size() * 10;
+        repoPanel.draw(mc, fontRenderer, cx + 4, cy + 2, cw - 8, ch - 5, mx, my);
     }
 
     /** Separate method so JEI classes are only touched when JEI is present. */
@@ -506,6 +690,8 @@ public class GuiAncientTablet extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mx, int my, int button) throws IOException {
+        mx = virtual(mx);
+        my = virtual(my);
         if (mainTab == 1 && JEI && !hoveredIcon.isEmpty() && (button == 0 || button == 1)) {
             openJei(hoveredIcon, button == 1);
             return;
@@ -513,13 +699,19 @@ public class GuiAncientTablet extends GuiScreen {
 
         // Top main tabs
         if (button == 0) {
-            int ty = top() + TAB_Y, tw = tabW();
-            for (int i = 0; i < 3; i++) {
+            int ty = top() + TAB_Y;
+            int tabs = tabCount();
+            for (int i = 0; i < tabs; i++) {
                 int tx = tabX(i);
+                int tw = i == tabs - 1 ? left() + tabletW() - PAD - tx : tabW();
                 if (mx >= tx && mx < tx + tw && my >= ty && my < ty + TAB_H && mainTab != i) {
                     clueWeb.cancel();
                     mainTab = i;
+                    markRepositoryViewed();
                     clueWeb.setActive(mainTab == 0);
+                    ensureGuideLayout();
+                    // Rebuild cached text for the selected tab's panel.
+                    if (mainTab == 1) repaginateKeepingPage();
                     clickSound();
                     return;
                 }
@@ -531,7 +723,8 @@ public class GuiAncientTablet extends GuiScreen {
             clueWeb.layout(cx, cy, cw, ch);
             if (clueWeb.click(mc, mx, my, button)) return;
         } else if (mainTab == 1 && button == 0) {
-            int fy = cy + ch - 15, btnW = 54, btnH = 14;
+            ensureGuideLayout();
+            int fy = cy + ch - 15, btnW = Math.min(54, Math.max(1, cw / 3)), btnH = 14;
             if (page > 0 && mx >= cx && mx < cx + btnW && my >= fy && my < fy + btnH) {
                 page--;
                 clickSound();
@@ -543,7 +736,7 @@ public class GuiAncientTablet extends GuiScreen {
                 return;
             }
         } else if (mainTab == 2 && data.getBoolean("RepoLinked")) {
-            repoPanel.mouseClicked(mc, fontRenderer, cx, cy, cw, ch, mx, my, button);
+            repoPanel.mouseClicked(mc, fontRenderer, cx + 4, cy + 2, cw - 8, ch - 5, mx, my, button);
             return;
         }
 
@@ -552,12 +745,16 @@ public class GuiAncientTablet extends GuiScreen {
 
     @Override
     protected void mouseClickMove(int mx, int my, int button, long time) {
+        mx = virtual(mx);
+        my = virtual(my);
         if (mainTab == 0 && button == 0) clueWeb.drag(mx, my);
         else super.mouseClickMove(mx, my, button, time);
     }
 
     @Override
     protected void mouseReleased(int mx, int my, int button) {
+        mx = virtual(mx);
+        my = virtual(my);
         if (mainTab == 0 && clueWeb.release(mx, my, button)) clickSound();
         super.mouseReleased(mx, my, button);
     }
@@ -572,6 +769,9 @@ public class GuiAncientTablet extends GuiScreen {
             int mx = Mouse.getEventX() * width / Math.max(1, mc.displayWidth);
             int my = height - Mouse.getEventY() * height / Math.max(1, mc.displayHeight) - 1;
             clueWeb.wheel(d, mx, my);
+        } else if (mainTab == 1) {
+            ensureGuideLayout();
+            page = Math.max(0, Math.min(leaves.size() - 1, page + (d > 0 ? -1 : 1)));
         } else if (mainTab == 2 && data.getBoolean("RepoLinked")) {
             repoPanel.handleWheel(d);
         }
@@ -611,6 +811,10 @@ public class GuiAncientTablet extends GuiScreen {
 
     private static final class Leaf {
         final int page; int part, parts; boolean icons;
+        int headerH, iconH;
+        List<String> heading = new ArrayList<String>();
+        List<String> component = new ArrayList<String>();
+        List<int[]> positions = new ArrayList<int[]>();
         final List<String> rows = new ArrayList<String>();
         Leaf(int page) { this.page = page; }
     }

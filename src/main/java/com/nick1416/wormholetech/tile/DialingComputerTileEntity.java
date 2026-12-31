@@ -24,7 +24,7 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 
 /**
- * Opens a wormhole in an adjacent titanium gate frame. Needs RF and an Ancient Tablet (the address).
+ * Opens a wormhole in an adjacent titanium gate frame. Needs RF and a destination selected by a player.
  * Slot 1 is the upgrade slot: a Time Dilated Chip there turns the block into a Gate Network Computer
  * (and taking it out turns it back). The Gate Network Computer also needs Aetherius in slot 2, which
  * wears down while a wormhole is open and recovers while closed. Conditions are re-checked every 20
@@ -32,7 +32,9 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class DialingComputerTileEntity extends TileEntity implements ITickable {
 
-    public static final int SLOT_ADDRESS = 0, SLOT_UPGRADE = 1, SLOT_AETHERIUS = 2, SLOTS = 3;
+    // Index 0 is reserved so saved upgrade and Aetherius slots retain their original positions.
+    private static final int SLOT_LEGACY_ADDRESS = 0;
+    public static final int SLOT_UPGRADE = 1, SLOT_AETHERIUS = 2, SLOTS = 3;
     public static final int STATUS_DISABLED = 0, STATUS_NO_ADDRESS = 1, STATUS_NEED_AETHERIUS = 2,
             STATUS_NO_FRAME = 3, STATUS_NEED_POWER = 4, STATUS_READY = 5, STATUS_OPEN = 6, STATUS_NEED_CLOCK = 7,
             STATUS_NEED_MODULATOR = 8, STATUS_UNREACHABLE = 9, STATUS_HERE = 10,
@@ -52,10 +54,9 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         }
     };
 
-    /** What each slot takes: the address, the Time Dilated Chip, and (Gate Network Computer only) Aetherius. */
+    /** What each slot takes: the Time Dilated Chip, and (Gate Network Computer only) Aetherius. */
     public boolean valid(int slot, ItemStack s) {
         if (s.isEmpty()) return false;
-        if (slot == SLOT_ADDRESS) return accepts(s);
         if (slot == SLOT_UPGRADE) return s.getItem() == Registration.TIME_DILATED_CHIP;
         if (slot == SLOT_AETHERIUS) return isNetwork() && s.getItem() == Registration.AETHERIUS;
         return false;
@@ -69,26 +70,25 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
     public boolean hasAetherius() { return inv.getStackInSlot(SLOT_AETHERIUS).getItem() == Registration.AETHERIUS; }
 
     private boolean open;
+    private int selected = -1;
+    private ItemStack legacyAddress = ItemStack.EMPTY;
     private GateShape gate;
     private int status = STATUS_NO_ADDRESS;
     private int timer;
     private boolean checkRequested = true;
 
-    public static boolean isAddress(ItemStack s) {
-        return !s.isEmpty() && (s.getItem() == Registration.ANCIENT_TABLET || s.getItem() == Registration.DERELICT_COORDINATES
-                || s.getItem() == Registration.INTERGALACTIC_COORDINATES);
+    public int getSelected() { return selected; }
+
+    public void select(int i) {
+        if (i != -1 && !com.nick1416.wormholetech.knowledge.KnownAddresses.supports(isNetwork(), i)) return;
+        if (selected == i) return;
+        if (isOpen()) close(true);
+        selected = i;
+        markDirty();
+        requestCheck();
     }
 
-    /** Intergalactic Coordinates only work in a Gate Network Computer. */
-    public boolean accepts(ItemStack s) {
-        return isAddress(s) && (s.getItem() != Registration.INTERGALACTIC_COORDINATES || this instanceof GateNetworkComputerTileEntity);
-    }
-
-    /** Is there an address to dial (slot item, or a selected destination in subclasses)? */
-    protected boolean hasAddress() { return accepts(inv.getStackInSlot(0)); }
-
-    /** The address points to another galaxy (no destination exists there yet). */
-    protected boolean intergalactic() { return inv.getStackInSlot(0).getItem() == Registration.INTERGALACTIC_COORDINATES; }
+    protected boolean hasAddress() { return selected >= 0; }
 
     /** A Modulator is needed only when the destination lies in another galaxy than this gate. */
     protected boolean needsModulator() {
@@ -96,15 +96,43 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         return ModDimensions.galaxy(destination()) != ModDimensions.galaxy(world.provider.getDimension());
     }
 
-    /** Dimension the address in the slot leads to. */
+    /** Dimension of the selected destination. */
     public int destination() {
-        if (intergalactic()) return ModDimensions.talVoraId();
-        return inv.getStackInSlot(0).getItem() == Registration.DERELICT_COORDINATES ? ModDimensions.derelictId() : ModDimensions.id();
+        return selected >= 0 ? com.nick1416.wormholetech.stargate.GateNetwork.dimension(selected) : ModDimensions.id();
     }
 
     protected boolean destinationAvailable() {
-        if (intergalactic()) return ModDimensions.isTalVoraRegistered();
-        return inv.getStackInSlot(0).getItem() == Registration.DERELICT_COORDINATES ? ModDimensions.isDerelictRegistered() : ModDimensions.isRegistered();
+        return selected >= 0 && com.nick1416.wormholetech.stargate.GateNetwork.registered(selected);
+    }
+
+    /** Return an address item left in this computer by an older version. */
+    public void returnLegacyAddress(EntityPlayer p) {
+        if (world == null || world.isRemote || !(p instanceof net.minecraft.entity.player.EntityPlayerMP)) return;
+        if (legacyAddress.isEmpty()) return;
+        net.minecraft.entity.player.EntityPlayerMP mp = (net.minecraft.entity.player.EntityPlayerMP) p;
+        com.nick1416.wormholetech.knowledge.KnowledgeData d = com.nick1416.wormholetech.knowledge.KnowledgeData.get(world);
+        int i = com.nick1416.wormholetech.knowledge.KnownAddresses.legacyIndex(legacyAddress);
+        if (com.nick1416.wormholetech.knowledge.KnownAddresses.unlock(d, p.getUniqueID(), i))
+            com.nick1416.wormholetech.knowledge.KnownAddresses.announce(mp, i);
+        ItemStack returned = legacyAddress;
+        legacyAddress = ItemStack.EMPTY;
+        if (!p.inventory.addItemStackToInventory(returned))
+            net.minecraft.inventory.InventoryHelper.spawnItemStack(world, pos.getX() + 0.5, pos.getY() + 1.0,
+                    pos.getZ() + 0.5, returned);
+        markDirty();
+        com.nick1416.wormholetech.knowledge.TabletTransmissions.sync(mp, d);
+    }
+
+    public ItemStack takeLegacyAddress() {
+        ItemStack s = legacyAddress;
+        legacyAddress = ItemStack.EMPTY;
+        return s;
+    }
+
+    public void setLegacyAddress(ItemStack s) { legacyAddress = s == null ? ItemStack.EMPTY : s; }
+
+    private void saveLegacy(NBTTagCompound tag) {
+        if (!legacyAddress.isEmpty()) tag.setTag("LegacyAddress", legacyAddress.writeToNBT(new NBTTagCompound()));
     }
 
     /** A Quantum Field Modulator touches one of the gate's titanium frame blocks. */
@@ -203,6 +231,16 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
             evaluate();
             return;
         }
+        if (by instanceof net.minecraft.entity.player.EntityPlayerMP) {
+            com.nick1416.wormholetech.knowledge.KnowledgeData d = com.nick1416.wormholetech.knowledge.KnowledgeData.get(world);
+            int known = com.nick1416.wormholetech.knowledge.KnownAddresses.update(
+                    (net.minecraft.entity.player.EntityPlayerMP) by, d);
+            if (selected < 0 || !com.nick1416.wormholetech.knowledge.KnownAddresses.supports(isNetwork(), selected)
+                    || (known & (1 << selected)) == 0) {
+                by.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation("gui.wormholetech.dialing.unknown_address"), true);
+                return;
+            }
+        }
         evaluate();
         if (status == STATUS_UNREACHABLE) {
             // the far galaxy has no gate to connect to yet
@@ -274,6 +312,8 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         tag.setInteger("Energy", energy.getEnergyStored());
         tag.setTag("Items", inv.serializeNBT());
         tag.setBoolean("UpgradeSlot", true);
+        tag.setInteger("Selected", selected);
+        saveLegacy(tag);
         tag.setBoolean("Open", open);
         if (gate != null) tag.setTag("Gate", gate.write());
         return tag;
@@ -283,11 +323,26 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         energy.setEnergy(tag.getInteger("Energy"));
+        legacyAddress = tag.hasKey("LegacyAddress", 10) ? new ItemStack(tag.getCompoundTag("LegacyAddress")) : ItemStack.EMPTY;
+        ItemStack oldAddress = ItemStack.EMPTY;
         if (tag.hasKey("Items")) {
             // older saves had 1 slot; ItemStackHandler would shrink to the saved size, so copy across
             ItemStackHandler old = new ItemStackHandler();
             old.deserializeNBT(tag.getCompoundTag("Items"));
-            for (int i = 0; i < SLOTS; i++) inv.setStackInSlot(i, i < old.getSlots() ? old.getStackInSlot(i) : ItemStack.EMPTY);
+            for (int i = 0; i < SLOTS; i++) {
+                ItemStack stack = i < old.getSlots() ? old.getStackInSlot(i) : ItemStack.EMPTY;
+                if (i == SLOT_LEGACY_ADDRESS) oldAddress = stack;
+                else inv.setStackInSlot(i, stack);
+            }
+        }
+        selected = tag.hasKey("Selected") ? tag.getInteger("Selected") : -1;
+        if (selected < -1 || selected >= com.nick1416.wormholetech.stargate.GateNetwork.count()) selected = -1;
+        if (!oldAddress.isEmpty()) {
+            int old = com.nick1416.wormholetech.knowledge.KnownAddresses.legacyIndex(oldAddress);
+            if (old == com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA && !isNetwork()) old = -1;
+            if (old >= 0) selected = old;
+            // Preserve legacy contents for return to the first player using the computer.
+            legacyAddress = oldAddress;
         }
         // a Gate Network Computer from before the upgrade slot existed keeps working: give it its chip
         if (isNetwork() && !tag.getBoolean("UpgradeSlot") && inv.getStackInSlot(SLOT_UPGRADE).isEmpty())
@@ -296,6 +351,20 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         gate = GateShape.read(tag.getCompoundTag("Gate"));
         if (gate == null) open = false;
     }
+
+    /** Automation sees only the upgrade slot and, on a network computer, the Aetherius slot. */
+    private final net.minecraftforge.items.IItemHandler automation = new net.minecraftforge.items.IItemHandler() {
+        private int map(int slot) {
+            if (slot < 0 || slot >= getSlots()) throw new RuntimeException("Invalid slot: " + slot);
+            return slot == 0 ? SLOT_UPGRADE : SLOT_AETHERIUS;
+        }
+        public int getSlots() { return isNetwork() ? 2 : 1; }
+        public ItemStack getStackInSlot(int slot) { return inv.getStackInSlot(map(slot)); }
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return inv.insertItem(map(slot), stack, simulate); }
+        public ItemStack extractItem(int slot, int amount, boolean simulate) { return inv.extractItem(map(slot), amount, simulate); }
+        public int getSlotLimit(int slot) { return inv.getSlotLimit(map(slot)); }
+        public boolean isItemValid(int slot, ItemStack stack) { return inv.isItemValid(map(slot), stack); }
+    };
 
     @Override
     public boolean hasCapability(Capability<?> cap, EnumFacing facing) {
@@ -307,7 +376,7 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
     @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> cap, EnumFacing facing) {
         if (cap == CapabilityEnergy.ENERGY) return (T) energy;
-        if (cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) inv;
+        if (cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) automation;
         return super.getCapability(cap, facing);
     }
 

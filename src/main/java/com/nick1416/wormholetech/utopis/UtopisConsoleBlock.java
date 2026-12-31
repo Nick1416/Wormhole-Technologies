@@ -31,7 +31,11 @@ public class UtopisConsoleBlock extends Block {
     public boolean onBlockActivated(World w, BlockPos pos, IBlockState s, EntityPlayer p, EnumHand hand, EnumFacing f, float hx, float hy, float hz) {
         if (hand != EnumHand.MAIN_HAND) return true;
         if (w.isRemote) UtopisConsoleClient.open(entryAt(pos));
-        else KnowledgeEvents.unlockClue(p, "utopis_console");
+        else {
+            KnowledgeEvents.unlockClue(p, "utopis_console");
+            if (p instanceof net.minecraft.entity.player.EntityPlayerMP && !(p instanceof net.minecraftforge.common.util.FakePlayer))
+                com.nick1416.wormholetech.knowledge.ClueWeb.recordFlag((net.minecraft.entity.player.EntityPlayerMP) p, "found", "utopis");
+        }
         return true;
     }
 }

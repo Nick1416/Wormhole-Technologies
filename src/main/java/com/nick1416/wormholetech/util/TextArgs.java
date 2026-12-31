@@ -55,6 +55,21 @@ public final class TextArgs {
 
     public static Object[] args(String key) {
         switch (key) {
+            case "tooltip.wormholetech.silicon.summary":
+            case "gui.wormholetech.tablet.web.fact.refine_silicon":
+                return new Object[] { duration(ModConfig.highEnergyRefinerSiliconTicks) };
+            case "tooltip.wormholetech.titanium_ingot.detail.1":
+                return new Object[] { duration(ModConfig.highEnergyRefinerTitaniumTicks) };
+            case "gui.wormholetech.tablet.p6.l3":
+            case "tooltip.wormholetech.high_energy_refiner.detail.1":
+                return new Object[] { duration(ModConfig.highEnergyRefinerSiliconTicks), duration(ModConfig.highEnergyRefinerTitaniumTicks),
+                        duration(ModConfig.highEnergyRefinerCookTimeTicks) };
+            case "tooltip.wormholetech.compressed_naquadah.detail.1":
+            case "gui.wormholetech.tablet.web.fact.aetherius_make":
+                return new Object[] { duration(ModConfig.highEnergyRefinerCookTimeTicks) };
+            case "gui.wormholetech.repository.info.derelict_vessel.notes":
+            case "gui.wormholetech.tablet.web.fact.derelict_talvora":
+                return new Object[] { ModConfig.talVoraAddressResearch };
             // Synthetic Naquadah Ore: chance to yield Refined Naquadah when mined
             case "tooltip.wormholetech.naquadah_ore.summary":
             case "tooltip.wormholetech.naquadah_ore.detail.1":

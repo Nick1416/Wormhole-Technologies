@@ -38,6 +38,8 @@ public class WormholeJeiPlugin implements IModPlugin {
 
     @Override
     public void register(IModRegistry registry) {
+        for (Item legacy : new Item[] { Registration.DERELICT_COORDINATES, Registration.INTERGALACTIC_COORDINATES })
+            registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(legacy));
         for (Item hide : com.nick1416.wormholetech.mode.Fallbacks.hidden())
             registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(hide));
         for (com.nick1416.wormholetech.drone.DroneProgram p : com.nick1416.wormholetech.drone.DroneProgram.VALUES) {
@@ -95,18 +97,18 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.UNSTABLE_NAQUADAH_REACTOR, "unstable_naquadah_reactor", 0);
         info(registry, Registration.AETHERIUS, "aetherius", 1);
         info(registry, Registration.ITEM_RELATIVISTIC_COMPUTER, "relativistic_computer", 3);
-        info(registry, Registration.ITEM_COMPRESSED_NAQUADAH, "compressed_naquadah", 0);
-        info(registry, Registration.ITEM_HIGH_ENERGY_REFINER, "high_energy_refiner", 0);
-        info(registry, Registration.ITEM_DIALING_COMPUTER, "dialing_computer", 0);
+        info(registry, Registration.ITEM_COMPRESSED_NAQUADAH, "compressed_naquadah", 1);
+        info(registry, Registration.ITEM_HIGH_ENERGY_REFINER, "high_energy_refiner", 1);
+        info(registry, Registration.ITEM_DIALING_COMPUTER, "dialing_computer", 1);
         info(registry, Registration.TIME_DILATED_CHIP, "time_dilated_chip", 1);
         info(registry, Registration.EMERALD_NUGGET, "emerald_nugget", 1);
         info(registry, Registration.SILICON, "silicon", 0);
+        info(registry, Registration.TITANIUM_INGOT, "titanium_ingot", 1);
         addInfo(registry, com.nick1416.wormholetech.fluid.HydrothermalFluid.bucket(), VanillaTypes.FLUID,
                 "jei.wormholetech.hydrothermal_fluid.info");
         addInfo(registry, net.minecraftforge.fluids.FluidUtil.getFilledBucket(com.nick1416.wormholetech.fluid.HydrothermalFluid.bucket()), VanillaTypes.ITEM,
                 "jei.wormholetech.hydrothermal_fluid.info");
         info(registry, Registration.ITEM_QUANTUM_FIELD_MODULATOR, "quantum_field_modulator", 2);
-        info(registry, Registration.INTERGALACTIC_COORDINATES, "intergalactic_coordinates", 1);
         info(registry, Registration.NANITE_CORE, "nanite_core", 2);
         ItemStack droneEgg = new ItemStack(net.minecraft.init.Items.SPAWN_EGG);
         net.minecraft.item.ItemMonsterPlacer.applyEntityIdToItemStack(droneEgg, new net.minecraft.util.ResourceLocation(com.nick1416.wormholetech.WormholeTech.MODID, "xenolith_drone"));
@@ -136,7 +138,6 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.ITEM_XENOLITH, "xenolith", 1);
         info(registry, Registration.ITEM_XENOLITH_TILES, "xenolith_tiles", 1);
         info(registry, Registration.ITEM_XENO_LAMP, "xeno_lamp", 1);
-        info(registry, Registration.DERELICT_COORDINATES, "derelict_coordinates", 1);
         info(registry, Registration.ITEM_ANCIENT_GATE_FRAME, "ancient_gate_frame", 0);
         info(registry, Registration.GATE_LOCATOR, "gate_locator", 0);
         info(registry, Registration.ITEM_NATURAL_NAQUADAH_ORE, "naquadah_ore_natural", 0);

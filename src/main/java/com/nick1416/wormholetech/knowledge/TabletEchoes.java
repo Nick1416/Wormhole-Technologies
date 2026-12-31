@@ -234,7 +234,39 @@ public final class TabletEchoes {
         String planet = planetFragment(dim, state, data);
         if (planet != null && data.getCompoundTag("EchoPlanets").getBoolean(planet)
                 && !data.getCompoundTag("Transmissions").getBoolean(planet)) return planet;
+        if (data.hasKey("Addresses") && !data.getCompoundTag("Addresses").getBoolean("p3x")
+                && addressSource(w, pos)) return "p0";
         return null;
+    }
+
+    /** A completed gate with an adjacent computer, or that computer itself, carries the Discovery Echo. */
+    private static boolean addressSource(World w, BlockPos pos) {
+        Block b = w.getBlockState(pos).getBlock();
+        if (b == Registration.DIALING_COMPUTER || b == Registration.GATE_NETWORK_COMPUTER)
+            return structureComplete(w, pos);
+        if (!TitaniumFrame.isTitanium(w.getBlockState(pos))) return false;
+        for (EnumFacing d : EnumFacing.VALUES) {
+            BlockPos n = pos.offset(d);
+            if (!w.isBlockLoaded(n)) continue;
+            Block nb = w.getBlockState(n).getBlock();
+            if ((nb == Registration.DIALING_COMPUTER || nb == Registration.GATE_NETWORK_COMPUTER)
+                    && structureComplete(w, n)) return true;
+        }
+        GateShape g = GateShape.findFromFrameBlock(w, pos, TitaniumFrame::isTitanium);
+        if (g == null) return false;
+        for (int y = -1; y <= g.height; y++) {
+            for (int x = -1; x <= g.width; x++) {
+                if (!(y == -1 || y == g.height || x == -1 || x == g.width)) continue;
+                BlockPos frame = g.interior(x, y);
+                for (EnumFacing d : EnumFacing.VALUES) {
+                    BlockPos n = frame.offset(d);
+                    if (!w.isBlockLoaded(n)) continue;
+                    Block nb = w.getBlockState(n).getBlock();
+                    if (nb == Registration.DIALING_COMPUTER || nb == Registration.GATE_NETWORK_COMPUTER) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static int range(NBTTagCompound data) {
@@ -370,7 +402,9 @@ public final class TabletEchoes {
         UUID id = p.getUniqueID();
         String f = scan.target.fragment;
         NBTTagCompound t = d.transmissions(id);
-        if (t.getBoolean(f)) return;
+        boolean decodedAddress = "p0".equals(f) && addressSource(p.world, scan.target.pos)
+                && KnownAddresses.unlock(d, id, 0);
+        if (t.getBoolean(f) && !decodedAddress) return;
         t.setBoolean(f, true);
         NBTTagCompound e = d.echoData(id);
         NBTTagList old = e.getTagList("Sources", 10), keep = new NBTTagList();
@@ -383,7 +417,8 @@ public final class TabletEchoes {
         d.markDirty();
         StargateTravel.grant(p, new ResourceLocation(WormholeTech.MODID, "first_echo"));
         TabletTransmissions.sync(p, d);
-        p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.echo.decoded",
+        if (decodedAddress) KnownAddresses.announce(p, 0);
+        else p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.echo.decoded",
                 new TextComponentTranslation("gui.wormholetech.tablet." + f + ".title")), true);
         sound(p, scan.target.pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, 0.7F, 1.2F);
         particles(p, scan.target.pos, 20);
@@ -557,7 +592,7 @@ public final class TabletEchoes {
 
     private static NBTTagCompound echoRelevant(NBTTagCompound d) {
         NBTTagCompound out = new NBTTagCompound();
-        for (String k : new String[] {"Transmissions", "EchoSources", "EchoPlanets", "ClueWeb"}) {
+        for (String k : new String[] {"Transmissions", "EchoSources", "EchoPlanets", "ClueWeb", "Addresses", "RepoLinked", "RepoNew"}) {
             if (d.hasKey(k)) out.setTag(k, d.getTag(k));
         }
         return out;
