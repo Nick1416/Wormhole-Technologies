@@ -37,7 +37,7 @@ tooltip.wormholetech.naquadah_generator.detail.3=When time runs out, becomes Uns
 
 tooltip.wormholetech.unstable_naquadah_block.summary=Mines into 4 Unstable Naquadah
 tooltip.wormholetech.unstable_naquadah_block.detail.1=Left by expired generators and decayed Refined Naquadah blocks.
-tooltip.wormholetech.unstable_naquadah_block.detail.2=Break it without Silk Touch to recover 4 Unstable Naquadah.
+tooltip.wormholetech.unstable_naquadah_block.detail.2=Break it to recover 4 Unstable Naquadah.
 
 
 tooltip.wormholetech.refined_naquadah.summary=Core crafting material for advanced machines
@@ -65,7 +65,7 @@ tooltip.wormholetech.unstable_naquadah_reactor.summary=Unstable component of gre
 
 jei.wormholetech.explosion_refine=Mining Synthetic Naquadah
 jei.wormholetech.explosion_refine.hint=Mining: %s%% per block
-jei.wormholetech.explosion_refine.tooltip=Place and mine Synthetic Naquadah Ore. Each block: %s%% Refined Naquadah. Silk Touch keeps the ore.
+jei.wormholetech.explosion_refine.tooltip=Place and mine Synthetic Naquadah Ore. Each block: %s%% Refined Naquadah.
 jei.wormholetech.high_energy_refine=High Energy Refining
 jei.wormholetech.high_energy_refine.hint=%s RF/t · %s
 jei.wormholetech.high_energy_refine.tooltip=Process in a High Energy Refiner while powered.
@@ -75,7 +75,7 @@ jei.wormholetech.high_energy_refine.energy=Total energy: %s RF
 
 jei.wormholetech.ore_drop=Naquadah Drops
 jei.wormholetech.ore_drop.hint.always=Always drops ×4 when mined
-jei.wormholetech.ore_drop.tooltip.unstable=Mine Unstable Block of Naquadah (no Silk Touch).
+jei.wormholetech.ore_drop.tooltip.unstable=Mine Unstable Block of Naquadah.
 
 advancements.wormholetech.root.title=Wormhole Technologies
 advancements.wormholetech.root.desc=Strange matter awaits.
@@ -110,7 +110,7 @@ gui.wormholetech.tablet.p0.l2=[Decoded] We fold the distance between worlds. Thi
 
 gui.wormholetech.tablet.p2.title=Fragment I — Matter
 gui.wormholetech.tablet.p2.l1=[Decoded] Begin with what your world gives you. Fuse Stone, Nether Quartz and Obsidian into Synthetic Naquadah Ore, set it down, then mine it.
-gui.wormholetech.tablet.p2.l2=[Decoded] Each block you mine releases Refined Naquadah %s%% of the time; the rest crumble away. Gather what falls, or use Silk Touch to lift the ore whole.
+gui.wormholetech.tablet.p2.l2=[Decoded] Each block you mine releases Refined Naquadah %s%% of the time; the rest crumble away. Gather what falls.
 
 gui.wormholetech.tablet.p3.title=Fragment II — Power
 gui.wormholetech.tablet.p3.l1=[Decoded] Take the Refined Naquadah you mined and build your first Naquadah Generator. Each later step draws more power from this strange matter.
@@ -248,18 +248,18 @@ tooltip.wormholetech.naquadric_stone.summary=The dark blue-violet stone of the n
 tile.wormholetech.ashen_regolith.name=Cinder Soil
 tooltip.wormholetech.ashen_regolith.summary=Pale, dusty soil from the surface of the naquadah world
 tile.wormholetech.naquadah_crystal.name=Naquadah Crystal
-tooltip.wormholetech.naquadah_crystal.summary=Glowing crystal. Needs Silk Touch to collect
-tooltip.wormholetech.naquadah_crystal.detail.1=Grows on the surface and cave floors of the naquadah world. Breaks into nothing without Silk Touch. Used to craft Wormhole Teleport Pads.
+tooltip.wormholetech.naquadah_crystal.summary=Glowing crystal
+tooltip.wormholetech.naquadah_crystal.detail.1=Grows on the surface and cave floors of the naquadah world. Used to craft Wormhole Teleport Pads.
 tile.wormholetech.ancient_stone.name=Ancient Stone
 tooltip.wormholetech.ancient_stone.summary=Carved stone from the ruins of the naquadah world
 advancements.wormholetech.naquadah_crystal.title=Cut Free
-advancements.wormholetech.naquadah_crystal.desc=Collect a Naquadah Crystal with Silk Touch
+advancements.wormholetech.naquadah_crystal.desc=Collect a Naquadah Crystal
 entity.wormholetech.emerald_drone.name=Emerald Drone
 entity.wormholetech.emerald_sentinel.name=Emerald Sentinel
 advancements.wormholetech.guardian_sentinel.title=Guardian Fallen
 advancements.wormholetech.guardian_sentinel.desc=Defeat the Emerald Sentinel of a guardian temple
 gui.wormholetech.tablet.p8.title=Fragment VII — Folded Paths
-gui.wormholetech.tablet.p8.l1=[Decoded] Beyond the gate grow crystals of light. Only a silken touch frees them whole. Here, among our ruins, you may learn our name: we were the Builders.
+gui.wormholetech.tablet.p8.l1=[Decoded] Beyond the gate grow crystals of light. Here, among our ruins, you may learn our name: we were the Builders.
 gui.wormholetech.tablet.p8.l2=[Decoded] Set a crystal into each pad; linked pads fold a path within one world. One powered pad carries both.
 message.wormholetech.linker.same_dim_only=Pads only link within one dimension (stored pad is in %s)
 message.wormholetech.pad.same_dim_only=This pad is linked to another dimension; pads only work within one dimension now
@@ -625,7 +625,7 @@ tooltip.wormholetech.nanite_core.detail.3=Craftable from Nanite Clusters found o
 entity.wormholetech.emerald_droid.name=Emerald Droid
 gui.wormholetech.repository.tech.nanite_core.desc=A self-repairing machine core. Utopis' labs hold the nanites to build your own.
 tooltip.wormholetech.naquadah_ore.summary=Mine for Refined Naquadah (%s%% chance)
-tooltip.wormholetech.naquadah_ore.detail.1=Any tool works. Silk Touch drops the ore itself.
+tooltip.wormholetech.naquadah_ore.detail.1=Any tool works.
 tooltip.wormholetech.naquadah_ore.detail.2=Some ore crumbles to nothing. Fortune cannot save it.
 gui.wormholetech.tablet.jei_hint=Click/R: recipe · Right-click/U: uses
 tile.wormholetech.hydrothermal_pressurizer.name=Hydrothermal Pressurizer
