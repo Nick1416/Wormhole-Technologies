@@ -116,7 +116,8 @@ public final class TabletEchoes {
         out.setTag("EchoSources", active);
         NBTTagCompound planets = new NBTTagCompound();
         for (String f : new String[] {"p8", "p9", "p11", "p10"}) {
-            if (!decoded.getBoolean(f) && !hidden(f) && planetReady(d, id, f)) planets.setBoolean(f, true);
+            if (!decoded.getBoolean(f) && !hidden(f) && planetReady(d, id, f) && visitedPlanet(d, id, f))
+                planets.setBoolean(f, true);
         }
         out.setTag("EchoPlanets", planets);
         NBTTagCompound dims = new NBTTagCompound();
@@ -138,6 +139,17 @@ public final class TabletEchoes {
         boolean gateway = e.getBoolean("Gateway") || t.getBoolean("p7") || t.getBoolean("p0");
         if ("p8".equals(fragment)) return gateway;
         return gateway || e.getBoolean("VisitedP3X") || t.getBoolean("p8");
+    }
+
+    /** Do not reveal a planet's Echo before the player has been to a world that carries it. */
+    private static boolean visitedPlanet(KnowledgeData d, UUID id, String f) {
+        switch (f) {
+            case "p8": return d.hasClue(id, "p3x_arrival");
+            case "p9": return d.hasClue(id, "derelict_arrival");
+            case "p11": return d.hasClue(id, "talvora_arrival") || d.hasClue(id, "selvora_arrival");
+            case "p10": return d.hasClue(id, "utopis_arrival") || d.hasClue(id, "elyndra_arrival");
+            default: return false;
+        }
     }
 
     /** Fragment carried by an existing planetary structure, regardless of whether the player can hear it yet. */

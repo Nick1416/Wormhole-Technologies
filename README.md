@@ -109,7 +109,7 @@ Intended for Compact Claustrophobia–style and similar 1.12.2 modpacks:
 
 ## Digital Tablet Echoes
 
-The Digital Tablet's **Echoes** tab carries an ancient broadcast from the Builders. The introduction and Fragment I (Matter) are available from the start. Other fragments appear as **[echo degraded]** until their Echo can be heard, then as **Unidentified Echo**.
+The Digital Tablet's **Echoes** tab carries an ancient broadcast of unknown origin. The introduction and Fragment I (Matter) are available from the start. The Guide shows only the introduction and decoded fragments; while an Echo is active, the introduction shows an **Unidentified Echo** hint.
 
 Place the corresponding block to make it resonate for you, with subtle particles and a faint hum. Hold right-click with the Digital Tablet while looking at it or standing nearby for about 3 seconds (config \`echoScanTicks\`, default 60; \`echoScanRange\`, default 5 blocks). Sneak + right-click opens the tablet instead. Decoded fragments are saved per player. Players in existing worlds retain the fragments they had already earned. Operators can use \`/wormholetech decodeall [player]\`.
 

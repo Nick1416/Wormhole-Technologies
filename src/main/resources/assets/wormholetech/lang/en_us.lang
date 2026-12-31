@@ -40,7 +40,7 @@ tooltip.wormholetech.unstable_naquadah_block.detail.1=Left by expired generators
 tooltip.wormholetech.unstable_naquadah_block.detail.2=Break it without Silk Touch to recover 4 Unstable Naquadah.
 
 
-tooltip.wormholetech.refined_naquadah.summary=Core crafting material for Wormhole tech
+tooltip.wormholetech.refined_naquadah.summary=Core crafting material for advanced machines
 
 tooltip.wormholetech.unstable_naquadah.summary=Byproduct of unstable machines and blocks
 tooltip.wormholetech.unstable_naquadah.detail.1=Craft into Refined Naquadah.
@@ -57,7 +57,7 @@ tooltip.wormholetech.quantum_circuit.summary=Assembled in a Quantum Assembly Cha
 
 tooltip.wormholetech.naquadah_reactor.summary=Fuelable generator producing %s RF/t
 tooltip.wormholetech.naquadah_reactor.detail.1=Burns Refined Naquadah (%s each) or Blocks of Refined Naquadah (%s each). Accepts hoppers.
-tooltip.wormholetech.naquadah_reactor.detail.2=Stores %s RF (pushes %s RF/t per side). Also used to craft the Wormhole Energy Converter.
+tooltip.wormholetech.naquadah_reactor.detail.2=Stores %s RF (pushes %s RF/t per side).
 
 tooltip.wormholetech.unstable_naquadah_reactor.summary=Unstable component of great machines
 
@@ -73,21 +73,21 @@ jei.wormholetech.high_energy_refine.time=Refine time: %s
 jei.wormholetech.high_energy_refine.energy=Total energy: %s RF
 
 
-jei.wormholetech.ore_drop=Wormhole Drops
+jei.wormholetech.ore_drop=Naquadah Drops
 jei.wormholetech.ore_drop.hint.always=Always drops ×4 when mined
 jei.wormholetech.ore_drop.tooltip.unstable=Mine Unstable Block of Naquadah (no Silk Touch).
 
 advancements.wormholetech.root.title=Wormhole Technologies
-advancements.wormholetech.root.desc=Strange matter and wormholes await.
+advancements.wormholetech.root.desc=Strange matter awaits.
 advancements.wormholetech.discovery.title=Ancient Echoes
-advancements.wormholetech.discovery.desc=Receive your Digital Tablet and tune in to an ancient broadcast from the Builders.
+advancements.wormholetech.discovery.desc=Receive your Digital Tablet and tune in to an ancient broadcast of unknown origin.
 advancements.wormholetech.craft_ore.title=Synthetic Vein
 advancements.wormholetech.craft_ore.desc=Craft Synthetic Naquadah Ore
 advancements.wormholetech.refined.title=Struck from Stone
 advancements.wormholetech.refined.desc=Mine Synthetic Naquadah Ore for Refined Naquadah
 
 item.wormholetech.ancient_tablet.name=Digital Tablet
-tooltip.wormholetech.ancient_tablet.summary=Receives and decodes ancient Echoes of the Builders
+tooltip.wormholetech.ancient_tablet.summary=Receives and decodes ancient Echoes of unknown origin
 tooltip.wormholetech.ancient_tablet.detail.1=Right-click to open. Sneak + right-click always opens it. Right-click a Repository of Knowledge to link it.
 tooltip.wormholetech.ancient_tablet.detail.2=Craft with iron, redstone, glass panes, and paper.
 
@@ -100,11 +100,11 @@ gui.wormholetech.tablet.arrow=>
 gui.wormholetech.tablet.intro.title=Incoming Echo
 gui.wormholetech.tablet.intro.l1=Echo received. Source: unknown, ancient. Decoding...
 gui.wormholetech.tablet.intro.l2=The moment this tablet came online, it caught a faint broadcast repeating out of the static.
-gui.wormholetech.tablet.intro.l3=The Builders, who made the gates, left it behind to teach anyone able to build a device that could receive it.
+gui.wormholetech.tablet.intro.l3=Whoever left it is long gone, but the broadcast still repeats for anyone able to build a device that can hear it.
 gui.wormholetech.tablet.intro.l4=As you build, your works may resonate with further Echoes. Scan them with this tablet to decode the next fragments.
 
 gui.wormholetech.tablet.p0.title=Fragment VI — Discovery
-gui.wormholetech.tablet.p0.l1=[Decoded] If you can hear this, you have opened a path between worlds. Listen to us, the Builders.
+gui.wormholetech.tablet.p0.l1=[Decoded] If you can hear this, you have opened a path between worlds. We who made these paths left this message for you.
 gui.wormholetech.tablet.p0.l2=[Decoded] We fold the distance between worlds. This is not magic, only geometry folded thin.
 
 
@@ -113,8 +113,8 @@ gui.wormholetech.tablet.p2.l1=[Decoded] Begin with what your world gives you. Fu
 gui.wormholetech.tablet.p2.l2=[Decoded] Each block you mine releases Refined Naquadah %s%% of the time; the rest crumble away. Gather what falls, or use Silk Touch to lift the ore whole.
 
 gui.wormholetech.tablet.p3.title=Fragment II — Power
-gui.wormholetech.tablet.p3.l1=[Decoded] Take the Refined Naquadah you mined and build your first Naquadah Generator. Each later step borrows more of the wormhole:
-gui.wormholetech.tablet.p3.l2=[Decoded] Your first generator gives %s RF/t and fades after %s. Later, a Naquadah Reactor will give %s RF/t, each Refined Naquadah burning for %s. At the end of this path stands the Wormhole Energy Converter, giving %s RF/t for as long as a wormhole remains open.
+gui.wormholetech.tablet.p3.l1=[Decoded] Take the Refined Naquadah you mined and build your first Naquadah Generator. Each later step draws more power from this strange matter.
+gui.wormholetech.tablet.p3.l2=[Decoded] Your first generator gives %s RF/t and fades after %s. Later, a Naquadah Reactor will give %s RF/t, each Refined Naquadah burning for %s.
 gui.wormholetech.tablet.p4.title=Fragment III — Assembly
 gui.wormholetech.tablet.p4.l1=[Decoded] We forged our finest instruments in a hollow chamber three blocks across. Raise a 3x3x3 Quantum Assembly Chamber with 20 Quantum Assembly Frames along its edges and corners, and set the Controller in the center of one side. Leave its heart empty and close the other five faces with Frames or Glass.
 gui.wormholetech.tablet.p4.l2=[Decoded] Give the chamber %s RF/t and lay your materials within it. There we forged Quantum Circuits and the cores that carry greater power.
@@ -149,7 +149,7 @@ message.wormholetech.linker.failed=Link failed
 
 item.wormholetech.aetherius.name=Aetherius
 tooltip.wormholetech.aetherius.summary=Glass-like stellar matter
-tooltip.wormholetech.aetherius.detail.1=Fuel for the Gate Network Computer and the Chrono Field Generator: one lasts %s of use, then it is lost. Recovers in a Gate Network Computer while its wormhole is closed.
+tooltip.wormholetech.aetherius.detail.1=Powerful fuel that bends time: one lasts %s of use, then it is lost.
 
 tile.wormholetech.compressed_naquadah.name=Compressed Naquadah
 tooltip.wormholetech.compressed_naquadah.summary=Bedrock-bound refined naquadah
@@ -174,7 +174,7 @@ tile.wormholetech.high_energy_refiner.name=High Energy Refiner
 tooltip.wormholetech.high_energy_refiner.summary=High-energy refining machine
 gui.wormholetech.tablet.p6.title=Fragment IV — Trajectories
 gui.wormholetech.tablet.p6.l1=[Decoded] Compress refined matter beneath bedrock pressure, then hold it in a High Energy Refiner for %s.
-gui.wormholetech.tablet.p6.l2=[Decoded] Aetherius bends time; one lasts %s. A Gate Network Computer burns it to hold its wormholes open, a Chrono Field Generator to hasten machines.
+gui.wormholetech.tablet.p6.l2=[Decoded] Aetherius bends time; one lasts %s. A Chrono Field Generator burns it to hasten machines.
 tooltip.wormholetech.naquadah_generator.detail.4=Breaking the block keeps remaining lifetime.
 
 container.wormholetech.relativistic_computer=Chrono Field Generator
@@ -192,7 +192,7 @@ advancements.wormholetech.wormhole_energy_converter.desc=Craft the Wormhole Ener
 
 # Wormhole connection
 tile.wormholetech.refined_naquadah_block.name=Block of Refined Naquadah
-tooltip.wormholetech.refined_naquadah_block.summary=Wormhole fuel: decays over %s while connected
+tooltip.wormholetech.refined_naquadah_block.summary=Dense fuel: decays over %s while in use
 tooltip.wormholetech.refined_naquadah_block.remaining=Decay remaining: %s
 tooltip.wormholetech.linked_machine.saved=Holds %s Refined Naquadah block(s), %s left on the current one
 container.wormholetech.rf_generator=Wormhole Energy Converter
@@ -259,7 +259,7 @@ entity.wormholetech.emerald_sentinel.name=Emerald Sentinel
 advancements.wormholetech.guardian_sentinel.title=Guardian Fallen
 advancements.wormholetech.guardian_sentinel.desc=Defeat the Emerald Sentinel of a guardian temple
 gui.wormholetech.tablet.p8.title=Fragment VII — Folded Paths
-gui.wormholetech.tablet.p8.l1=[Decoded] Beyond the gate grow crystals of light. Only a silken touch frees them whole.
+gui.wormholetech.tablet.p8.l1=[Decoded] Beyond the gate grow crystals of light. Only a silken touch frees them whole. Here, among our ruins, you may learn our name: we were the Builders.
 gui.wormholetech.tablet.p8.l2=[Decoded] Set a crystal into each pad; linked pads fold a path within one world. One powered pad carries both.
 message.wormholetech.linker.same_dim_only=Pads only link within one dimension (stored pad is in %s)
 message.wormholetech.pad.same_dim_only=This pad is linked to another dimension; pads only work within one dimension now
@@ -273,9 +273,9 @@ tooltip.wormholetech.reinforced_gate_frame.summary=A sturdy frame for a doorway 
 item.wormholetech.silicon.name=Silicon
 tooltip.wormholetech.silicon.summary=Refined from sand in a High Energy Refiner
 item.wormholetech.titanium_ingot.name=Titanium Ingot
-tooltip.wormholetech.titanium_ingot.summary=A strong, light metal for building gates
+tooltip.wormholetech.titanium_ingot.summary=A strong, light metal
 tile.wormholetech.titanium_block.name=Block of Titanium
-tooltip.wormholetech.titanium_block.summary=Gate frame block
+tooltip.wormholetech.titanium_block.summary=A solid block of titanium
 dimension.wormholetech.derelict_vessel=Abandoned Ancient Vessel
 item.wormholetech.derelict_coordinates.name=Ancient Vessel Coordinates
 tooltip.wormholetech.derelict_coordinates.summary=Gate address of an abandoned ancient vessel
@@ -676,7 +676,7 @@ tooltip.wormholetech.emerald_nugget.detail.1=Sometimes dropped by Emerald Drones
 # --- Hydrothermal Fluid ---
 fluid.wormholetech.hydrothermal_fluid=Hydrothermal Fluid
 tile.wormholetech.hydrothermal_fluid.name=Hydrothermal Fluid
-jei.wormholetech.hydrothermal_fluid.info=Wells up in small hot springs on the naquadah world. In a High Energy Refiner, %s bucket and %s stone become %s Nether Quartz (%s each).
+jei.wormholetech.hydrothermal_fluid.info=Wells up in rare hot springs. In a High Energy Refiner, %s bucket and %s stone become %s Nether Quartz (%s each).
 gui.wormholetech.status.need_fluid=Need Hydrothermal Fluid
 gui.wormholetech.tank_mb=%s / %s mB
 gui.wormholetech.refiner.bucket_slot=Hydrothermal Fluid bucket
@@ -703,7 +703,7 @@ gui.wormholetech.tablet.notes.none=No field notes logged in this section yet. Ex
 gui.wormholetech.tablet.notes.more=More to explore... (%d undiscovered)
 gui.wormholetech.tablet.notes.complete=All notes in this section logged.
 gui.wormholetech.tablet.repo_locked.title=Repository Uplink Offline
-gui.wormholetech.tablet.repo_locked.desc=Link your Digital Tablet to a Repository of Knowledge to view planet research, ancient technology, and ascension progress anywhere.
+gui.wormholetech.tablet.repo_locked.desc=Link your Digital Tablet to a Repository of Knowledge to view your research anywhere.
 gui.wormholetech.tablet.repo_locked.hint=Right-click a Repository of Knowledge block with this tablet (or craft a Repository) to unlock portable access.
 
 message.wormholetech.tablet.new_note=New note logged in Digital Tablet
@@ -726,11 +726,11 @@ gui.wormholetech.tablet.clue.ow_naquadah.title=First Power & Beyond
 gui.wormholetech.tablet.clue.ow_naquadah.body=Refined Naquadah mined from Synthetic Naquadah Ore builds your first Naquadah Generator and fuels the greater Naquadah Reactor. Mine more ore as your works grow.
 gui.wormholetech.tablet.clue.ow_chamber.title=Circuits & Bedrock
 gui.wormholetech.tablet.clue.ow_chamber.body=With the Quantum Assembly Chamber online, Quantum Circuits unlock advanced refining. Hard Diamond tools can mine bedrock, which fuses with Refined Naquadah into Compressed Naquadah.
-gui.wormholetech.tablet.clue.ow_aetherius.title=Aetherius & The First Gate
-gui.wormholetech.tablet.clue.ow_aetherius.body=Refining Compressed Naquadah yields Aetherius. Assemble a gate ring and place this Digital Tablet inside a Dialing Computer to dial the first alien world.
+gui.wormholetech.tablet.clue.ow_aetherius.title=Aetherius
+gui.wormholetech.tablet.clue.ow_aetherius.body=Refining Compressed Naquadah yields Aetherius, a glass-like matter that bends time.
 
 gui.wormholetech.tablet.clue.p3x_arrival.title=An Ancient Outpost
-gui.wormholetech.tablet.clue.p3x_arrival.body=P3X-1416 holds ruined temples, Natural Naquadah Ore, and glowing Naquadah Crystals. Deploy a Research Drone beside a Repository of Knowledge here—more secrets lie in its data.
+gui.wormholetech.tablet.clue.p3x_arrival.body=P3X-1416 holds ruined temples, Natural Naquadah Ore, and glowing Naquadah Crystals. The ruins name their makers as the Builders, the lost civilization that left the Echoes. Deploy a Research Drone beside a Repository of Knowledge here—more secrets lie in its data.
 gui.wormholetech.tablet.clue.p3x_hydrothermal.title=Hydrothermal Springs
 gui.wormholetech.tablet.clue.p3x_hydrothermal.body=Steaming pools on P3X-1416 yield Hydrothermal Fluid. Combined with Stone inside a High Energy Refiner, it synthesizes Nether Quartz without another trip to the Nether.
 gui.wormholetech.tablet.clue.p3x_elyndra_lead.title=The Far Echo
@@ -764,7 +764,6 @@ advancements.wormholetech.first_echo.title=First Echo
 advancements.wormholetech.first_echo.desc=Decode an Echo with your Digital Tablet
 tooltip.wormholetech.ancient_tablet.detail.3=Hold right-click near a resonating block to decode its Echo.
 gui.wormholetech.tablet.echo.unidentified=Unidentified Echo
-gui.wormholetech.tablet.echo.degraded=[echo degraded]
 gui.wormholetech.tablet.echo.built=Something you built is resonating.
 gui.wormholetech.tablet.echo.hint.p8=The return gate and the ruins of Ancient Stone on P3X-1416 are resonating.
 gui.wormholetech.tablet.echo.hint.derelict=The return gate and the modulator cradles aboard the Derelict Vessel are resonating.
