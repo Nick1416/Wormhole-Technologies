@@ -54,6 +54,13 @@ public final class ClueAcquisitionEvents {
         World w=e.getWorld();
         if(e.getPlacedBlock()==null)return;
         Block b=e.getPlacedBlock().getBlock();
+        if(b==REPOSITORY) {
+            KnowledgeData d=KnowledgeData.get(w);
+            if(d.linkRepo(p.getUniqueID())) {
+                p.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation("message.wormholetech.tablet.repo_linked"),true);
+                ClueWeb.syncAcquired(p,d);
+            }
+        }
         item(p,new ItemStack(Item.getItemFromBlock(b)),"built");
         if(TitaniumFrame.isTitanium(e.getPlacedBlock())
                 && GateShape.findFromFrameBlock(w,e.getPos(),TitaniumFrame::isTitanium)!=null)

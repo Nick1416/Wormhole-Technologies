@@ -87,6 +87,12 @@ public final class GateNetwork {
         return m;
     }
 
+    /** All addresses known to this player, including newly decoded and restored ones. */
+    public static int knownMask(EntityPlayerMP p) {
+        return com.nick1416.wormholetech.knowledge.KnownAddresses.update(p,
+                com.nick1416.wormholetech.knowledge.KnowledgeData.get(p.world));
+    }
+
     /** Elyndra's far address is known once the player's P3X-1416 research passes 50%. */
     public static boolean elyndraKnown(EntityPlayerMP p) {
         return com.nick1416.wormholetech.knowledge.KnowledgeData.get(p.world).percent(p.getUniqueID(), com.nick1416.wormholetech.knowledge.Planets.P3X) >= 50;

@@ -131,17 +131,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "address",
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "item",
-          "name": "wormholetech:derelict_coordinates",
-          "weight": 1
-        }
-      ]
     }
   ]
 }

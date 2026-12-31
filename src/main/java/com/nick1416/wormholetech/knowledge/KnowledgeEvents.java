@@ -134,6 +134,7 @@ public final class KnowledgeEvents {
         }
         TabletTransmissions.update(p, d);
         anyNew |= ClueWeb.update(p, d);
+        if (!(p instanceof net.minecraftforge.common.util.FakePlayer)) KnownAddresses.update(p, d);
         return anyNew;
     }
 

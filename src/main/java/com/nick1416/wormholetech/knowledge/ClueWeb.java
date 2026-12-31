@@ -79,12 +79,14 @@ public final class ClueWeb {
         new Fact("gate_return", "gate", "t:p0|i:GATE_LOCATOR", "p3x_arrival"),
         new Fact("gate_pads", "gate", "v:p3x&t:p8|i:ITEM_WORMHOLE_PAD", ""),
         new Fact("p3x_builders", "p3x", "v:p3x", "p3x_arrival"),
+        new Fact("p3x_vessel", "p3x", "v:p3x", ""),
         new Fact("p3x_materials", "p3x", "i:ITEM_NAQUADAH_CRYSTAL|i:ITEM_NATURAL_NAQUADAH_ORE|a:naquadah_crystal|t:p8", "p3x_arrival"),
         new Fact("p3x_research", "p3x", "t:p8|r:1", "p3x_arrival"),
         new Fact("p3x_elyndra", "p3x", "c:p3x_elyndra_lead", "p3x_elyndra_lead"),
         new Fact("hydro_pools", "hydro", "c:p3x_hydrothermal", "p3x_hydrothermal"),
         new Fact("hydro_refine", "hydro", "t:p8|t:p9", "p3x_hydrothermal"),
         new Fact("derelict_search", "derelict", "v:derelict", "derelict_arrival"),
+        new Fact("derelict_talvora", "derelict", "v:derelict", ""),
         new Fact("derelict_logs", "derelict", "t:p9|r:2", "derelict_arrival"),
         new Fact("derelict_modulator", "derelict", "c:derelict_qfm", "derelict_qfm"),
         new Fact("derelict_utopis", "derelict", "c:derelict_utopis_lead", "derelict_utopis_lead"),
@@ -126,7 +128,7 @@ public final class ClueWeb {
         new Link("time", "aetherius", "never"),
         new Link("p3x", "elyndra", "c:p3x_elyndra_lead"),
         new Link("selvora", "elyndra", "f:selvora_storm"),
-        new Link("derelict", "vorani", "i:INTERGALACTIC_COORDINATES")
+        new Link("derelict", "vorani", "k:tal_vora_address|i:INTERGALACTIC_COORDINATES")
     };
 
     static {

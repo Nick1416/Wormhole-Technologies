@@ -55,7 +55,6 @@ public class GuiAncientTablet extends GuiScreen {
     private int layoutW = -1, layoutH = -1, layoutFontH = -1;
     private boolean layoutUnicode;
     private net.minecraft.client.gui.FontRenderer layoutFont;
-    private int lockedScroll, lockedMax;
     private static final boolean JEI = Loader.isModLoaded("jei");
 
     private NBTTagCompound data;
@@ -80,6 +79,8 @@ public class GuiAncientTablet extends GuiScreen {
         this.repoPanel = new RepositoryPanel(this.data);
         this.repoPanel.enableTabletLayout();
         this.mainTab = Math.max(0, Math.min(2, initialTab));
+        if (this.mainTab == 2 && !this.data.getBoolean("RepoLinked")) this.mainTab = 0;
+        markRepositoryViewed();
         this.clueWeb.setData(this.data);
         this.clueWeb.setActive(this.mainTab == 0);
         initGuidePages();
@@ -89,6 +90,11 @@ public class GuiAncientTablet extends GuiScreen {
         this.data = knowledgeData != null ? knowledgeData.copy() : new NBTTagCompound();
         this.repoPanel.setData(this.data);
         this.clueWeb.setData(this.data);
+        if (mainTab == 2 && !this.data.getBoolean("RepoLinked")) {
+            mainTab = 0;
+            clueWeb.setActive(true);
+        }
+        markRepositoryViewed();
         if (fontRenderer != null && !leaves.isEmpty()) repaginateKeepingPage();
     }
 
@@ -163,7 +169,8 @@ public class GuiAncientTablet extends GuiScreen {
                         TextFormatting.OBFUSCATED + "tttt uuuuu",
                         "",
                         "gui.wormholetech.tablet.p6.l1",
-                        "gui.wormholetech.tablet.p6.l2"
+                        "gui.wormholetech.tablet.p6.l2",
+                        "gui.wormholetech.tablet.p6.l3"
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.HIGH_ENERGY_REFINER),
@@ -188,7 +195,8 @@ public class GuiAncientTablet extends GuiScreen {
                 "gui.wormholetech.tablet.p8.title",
                 new String[] {
                         "gui.wormholetech.tablet.p8.l1",
-                        "gui.wormholetech.tablet.p8.l2"
+                        "gui.wormholetech.tablet.p8.l2",
+                        "gui.wormholetech.tablet.p8.l3"
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.NAQUADAH_CRYSTAL),
@@ -295,7 +303,18 @@ public class GuiAncientTablet extends GuiScreen {
     private int contentY() { return top() + CONTENT_Y; }
     private int contentW() { return tabletW() - 2 * PAD; }
     private int contentH() { return tabletH() - CONTENT_Y - PAD; }
-    private int tabW() { return (tabletW() - 2 * PAD - 2 * GAP) / 3; }
+    private int tabCount() { return data != null && data.getBoolean("RepoLinked") ? 3 : 2; }
+    private int tabW() {
+        int n = tabCount();
+        return (tabletW() - 2 * PAD - (n - 1) * GAP) / n;
+    }
+    private void markRepositoryViewed() {
+        if (mainTab == 2 && data.getBoolean("RepoNew")) {
+            data.removeTag("RepoNew");
+            com.nick1416.wormholetech.mode.ModeNetwork.CHANNEL.sendToServer(
+                new com.nick1416.wormholetech.knowledge.ClueViewMessage("@repository"));
+        }
+    }
     private int tabX(int i) { return left() + PAD + i * (tabW() + GAP); }
 
     private void clickSound() {
@@ -538,20 +557,21 @@ public class GuiAncientTablet extends GuiScreen {
         // Header title
         RepositoryPanel.fitCentered(fontRenderer, I18n.format("item.wormholetech.ancient_tablet.name"), x + tabletW() / 2, y + 6, inner, 0x7FF0E6);
 
-        // 3 Top Main Tabs
-        int ty = y + TAB_Y, tw = tabW();
-        boolean repoLinked = data.getBoolean("RepoLinked");
-        for (int i = 0; i < 3; i++) {
+        // Repository appears only after this player has unlocked it.
+        int ty = y + TAB_Y;
+        int tabs = tabCount();
+        for (int i = 0; i < tabs; i++) {
             int tx = tabX(i);
+            int tw = i == tabs - 1 ? x + tabletW() - PAD - tx : tabW();
             boolean sel = i == mainTab;
             boolean hover = !sel && mx >= tx && mx < tx + tw && my >= ty && my < ty + TAB_H;
             drawRect(tx, ty, tx + tw, ty + TAB_H, sel ? 0xFF46C8BE : 0xFF283440);
             drawRect(tx + 1, ty + 1, tx + tw - 1, ty + TAB_H - (sel ? 0 : 1),
                     sel ? 0xFF16343B : hover ? 0xFF2E3F4E : 0xFF18222C);
             String label = I18n.format("gui.wormholetech.tablet.tab." + MAIN_TABS[i]);
-            if (i == 2 && !repoLinked) label = label + " *";
             RepositoryPanel.fitCentered(fontRenderer, label, tx + tw / 2, ty + 5, tw - 6,
-                    sel ? 0x7FF0E6 : (i == 2 && !repoLinked ? 0x8A9AA6 : hover ? 0xFFFFFF : 0xB4C2CC));
+                    sel ? 0x7FF0E6 : (hover ? 0xFFFFFF : 0xB4C2CC));
+            if (i == 2 && data.getBoolean("RepoNew")) drawRect(tx + tw - 6, ty + 3, tx + tw - 3, ty + 6, 0xFFFFD45C);
             if (i == 0 && clueWeb.hasNew()) drawRect(tx + tw - 6, ty + 3, tx + tw - 3, ty + 6, 0xFFFFD45C);
         }
         drawRect(x + PAD, ty + TAB_H, x + tabletW() - PAD, ty + TAB_H + 1, 0xFF46C8BE);
@@ -657,44 +677,10 @@ public class GuiAncientTablet extends GuiScreen {
     }
 
     private void drawRepositoryTab(int cx, int cy, int cw, int ch, int mx, int my) {
-        if (data.getBoolean("RepoLinked")) {
-            // Keep the standalone Repository unchanged; inset the panel used inside the tablet.
-            drawRect(cx, cy, cx + cw, cy + ch, 0xFF0A1118);
-            repoPanel.draw(mc, fontRenderer, cx + 4, cy + 2, cw - 8, ch - 5, mx, my);
-            return;
-        }
+        if (!data.getBoolean("RepoLinked")) return;
+        // Keep the standalone Repository unchanged; inset the panel used inside the tablet.
         drawRect(cx, cy, cx + cw, cy + ch, 0xFF0A1118);
-        int inner = cw - 2 * TEXT_PAD;
-        List<String> title = TabletText.wrap(fontRenderer, I18n.format("gui.wormholetech.tablet.repo_locked.title"), inner);
-        List<String> desc = TabletText.wrap(fontRenderer, I18n.format("gui.wormholetech.tablet.repo_locked.desc"), inner);
-        List<String> hints = TabletText.wrap(fontRenderer, I18n.format("gui.wormholetech.tablet.repo_locked.hint"), inner - 12);
-        int top = cy + 4, bottom = cy + ch - 4;
-        int total = title.size()*10 + 12 + desc.size()*10 + 12 + hints.size()*10 + 10;
-        int initial = Math.max(0, Math.min(20, (bottom-top-total)/2));
-        lockedMax = Math.max(0, initial + total - (bottom-top));
-        lockedScroll = Math.max(0, Math.min(lockedScroll, lockedMax));
-        int y = top + initial - lockedScroll;
-        TabletText.clip(mc, cx+1, top, cw-2, bottom-top);
-        try {
-            for (String l : title) { drawCentered(l, cx + cw/2, y, 0xE0B860); y += 10; }
-            y += 12;
-            for (String l : desc) { drawCentered(l, cx + cw/2, y, 0xC0CFD8); y += 10; }
-            y += 12;
-            int h = hints.size()*10 + 10;
-            drawRect(cx+TEXT_PAD, y, cx+cw-TEXT_PAD, y+h, 0xFF13242E);
-            drawRect(cx+TEXT_PAD, y, cx+TEXT_PAD+2, y+h, 0xFF46C8BE);
-            y += 5;
-            for (String l : hints) {
-                fontRenderer.drawString(l, cx+TEXT_PAD+7, y, 0x7FF0E6);
-                y += 10;
-            }
-        } finally {
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
-        }
-    }
-
-    private void drawCentered(String s, int cx, int y, int color) {
-        fontRenderer.drawString(s, cx-fontRenderer.getStringWidth(s)/2, y, color);
+        repoPanel.draw(mc, fontRenderer, cx + 4, cy + 2, cw - 8, ch - 5, mx, my);
     }
 
     /** Separate method so JEI classes are only touched when JEI is present. */
@@ -713,12 +699,15 @@ public class GuiAncientTablet extends GuiScreen {
 
         // Top main tabs
         if (button == 0) {
-            int ty = top() + TAB_Y, tw = tabW();
-            for (int i = 0; i < 3; i++) {
+            int ty = top() + TAB_Y;
+            int tabs = tabCount();
+            for (int i = 0; i < tabs; i++) {
                 int tx = tabX(i);
+                int tw = i == tabs - 1 ? left() + tabletW() - PAD - tx : tabW();
                 if (mx >= tx && mx < tx + tw && my >= ty && my < ty + TAB_H && mainTab != i) {
                     clueWeb.cancel();
                     mainTab = i;
+                    markRepositoryViewed();
                     clueWeb.setActive(mainTab == 0);
                     ensureGuideLayout();
                     // Rebuild cached text for the selected tab's panel.
@@ -785,8 +774,6 @@ public class GuiAncientTablet extends GuiScreen {
             page = Math.max(0, Math.min(leaves.size() - 1, page + (d > 0 ? -1 : 1)));
         } else if (mainTab == 2 && data.getBoolean("RepoLinked")) {
             repoPanel.handleWheel(d);
-        } else if (mainTab == 2) {
-            lockedScroll = Math.max(0, Math.min(lockedMax, lockedScroll + (d > 0 ? -10 : 10)));
         }
     }
 

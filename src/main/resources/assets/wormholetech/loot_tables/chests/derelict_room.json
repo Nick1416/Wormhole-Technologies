@@ -134,23 +134,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "address",
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "random_chance",
-          "chance": 0.33
-        }
-      ],
-      "entries": [
-        {
-          "type": "item",
-          "name": "wormholetech:intergalactic_coordinates",
-          "weight": 1
-        }
-      ]
     }
   ]
 }

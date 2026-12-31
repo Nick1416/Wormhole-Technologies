@@ -19,7 +19,16 @@ public class ClueViewMessage implements IMessage {
 
     public static class Handler implements IMessageHandler<ClueViewMessage,IMessage> {
         @Override public IMessage onMessage(final ClueViewMessage m,MessageContext ctx) {
-            if(ctx.side!=Side.SERVER || ClueWeb.node(m.node)==null) return null;
+            if(ctx.side!=Side.SERVER) return null;
+            if("@repository".equals(m.node)) {
+                final EntityPlayerMP p=ctx.getServerHandler().player;
+                p.getServerWorld().addScheduledTask(()-> {
+                    KnowledgeData d=KnowledgeData.get(p.world);
+                    if(d.clearRepoNew(p.getUniqueID()))TabletTransmissions.sync(p,d);
+                });
+                return null;
+            }
+            if(ClueWeb.node(m.node)==null) return null;
             final EntityPlayerMP p=ctx.getServerHandler().player;
             p.getServerWorld().addScheduledTask(()-> {
                 KnowledgeData d=KnowledgeData.get(p.world);

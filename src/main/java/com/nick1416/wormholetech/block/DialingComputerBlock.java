@@ -34,6 +34,7 @@ public class DialingComputerBlock extends Block {
                                     EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
         if (world.isRemote) return true;
         if (!(world.getTileEntity(pos) instanceof DialingComputerTileEntity)) return false;
+        ((DialingComputerTileEntity) world.getTileEntity(pos)).returnLegacyAddress(player);
         player.openGui(WormholeTech.INSTANCE, WormholeTech.GUI_DIALING_COMPUTER, world, pos.getX(), pos.getY(), pos.getZ());
         return true;
     }
@@ -59,6 +60,8 @@ public class DialingComputerBlock extends Block {
         boolean toNetwork = old.hasUpgrade();
         old.close(true);
         int energy = old.getEnergyStored();
+        int selected = old.getSelected();
+        ItemStack legacyAddress = old.takeLegacyAddress();
         ItemStack[] items = new ItemStack[DialingComputerTileEntity.SLOTS];
         for (int i = 0; i < items.length; i++) items[i] = old.items().getStackInSlot(i).copy();
         java.util.List<EntityPlayer> viewers = new java.util.ArrayList<EntityPlayer>();
@@ -77,6 +80,8 @@ public class DialingComputerBlock extends Block {
         if (!(te instanceof DialingComputerTileEntity)) return;
         DialingComputerTileEntity dc = (DialingComputerTileEntity) te;
         dc.setEnergyStored(energy);
+        dc.select(selected);
+        dc.setLegacyAddress(legacyAddress);
         for (int i = 0; i < items.length; i++) {
             if (i == DialingComputerTileEntity.SLOT_AETHERIUS && !toNetwork) {
                 if (items[i].isEmpty()) continue;
@@ -100,6 +105,8 @@ public class DialingComputerBlock extends Block {
         if (!swapping && te instanceof DialingComputerTileEntity) {
             DialingComputerTileEntity dc = (DialingComputerTileEntity) te;
             dc.close(false);
+            ItemStack legacy = dc.takeLegacyAddress();
+            if (!legacy.isEmpty()) InventoryHelper.spawnItemStack(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, legacy);
             for (int i = 0; i < dc.items().getSlots(); i++) {
                 ItemStack s = dc.items().getStackInSlot(i);
                 if (!s.isEmpty()) InventoryHelper.spawnItemStack(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s.copy());

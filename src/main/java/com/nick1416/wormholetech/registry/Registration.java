@@ -127,11 +127,11 @@ public class Registration {
             new ItemBlock(TITANIUM_BLOCK).setRegistryName(TITANIUM_BLOCK.getRegistryName());
 
     // --- Derelict vessel ---
-    public static final Item DERELICT_COORDINATES = new Item().setMaxStackSize(1)
+    public static final Item DERELICT_COORDINATES = new com.nick1416.wormholetech.item.ItemLegacyCoordinates(1)
             .setRegistryName(WormholeTech.MODID, "derelict_coordinates")
             .setUnlocalizedName(WormholeTech.MODID + ".derelict_coordinates");
 
-    public static final Item INTERGALACTIC_COORDINATES = new Item().setMaxStackSize(1)
+    public static final Item INTERGALACTIC_COORDINATES = new com.nick1416.wormholetech.item.ItemLegacyCoordinates(3)
             .setRegistryName(WormholeTech.MODID, "intergalactic_coordinates")
             .setUnlocalizedName(WormholeTech.MODID + ".intergalactic_coordinates");
     public static final Item NANITE_CORE = new Item()
@@ -565,8 +565,6 @@ public class Registration {
         NAQUADAH_REACTOR.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
         for (Block blk : new Block[]{HULL_PLATING, HULL_BULKHEAD, HULL_LAMP, HULL_LAMP_GOLD, HULL_WINDOW, MODULATOR_CRADLE, XENOLITH, XENOLITH_TILES, XENO_LAMP}) blk.setCreativeTab(b);
         QUANTUM_FIELD_MODULATOR.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
-        DERELICT_COORDINATES.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
-        INTERGALACTIC_COORDINATES.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
         NANITE_CORE.setCreativeTab(m);
         TIME_DILATED_CHIP.setCreativeTab(net.minecraft.creativetab.CreativeTabs.REDSTONE);
         EMERALD_NUGGET.setCreativeTab(m);

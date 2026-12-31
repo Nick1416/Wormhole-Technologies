@@ -9,15 +9,17 @@ import net.minecraftforge.items.SlotItemHandler;
 
 public class ContainerDialingComputer extends SyncedIntsContainer {
 
-    public static final int GUI_HEIGHT = 184;
-    public static final int SLOT_X = 80, SLOT_Y = 30;
-    /** Upgrade slot (right) and the Gate Network Computer's Aetherius slot (left), same row as the address. */
+    public static final int GUI_HEIGHT = 240;
+    public static final int SLOT_Y = 29;
+    /** Upgrade slot (right) and the Gate Network Computer's Aetherius slot (left), between the power readout and the address list. */
     public static final int UPGRADE_X = 152, AETHERIUS_X = 8;
     public static final int PLAYER_INV_Y = GUI_HEIGHT - 82;   // 102
     public static final int HOTBAR_Y = PLAYER_INV_Y + 58;      // 160
     public static final int BUTTON_ID = 0;
+    public static final int SELECT_BASE = 10, CLEAR = 9;
 
-    private static final int ENERGY = 0, STATUS = 1, OPEN = 2;
+    private static final int ENERGY = 0, STATUS = 1, OPEN = 2, ADDRESSES = 3, SELECTED = 4;
+    private final EntityPlayer viewer;
 
     protected final DialingComputerTileEntity te;
     /** Machine slots before the player inventory. */
@@ -28,12 +30,12 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
     public ContainerDialingComputer(InventoryPlayer playerInv, DialingComputerTileEntity te) { this(playerInv, te, 0); }
 
     protected ContainerDialingComputer(InventoryPlayer playerInv, DialingComputerTileEntity te, int extraInts) {
-        super(3 + extraInts);
+        super(5 + extraInts);
         this.te = te;
-        addSlotToContainer(new SlotItemHandler(te.items(), DialingComputerTileEntity.SLOT_ADDRESS, SLOT_X, SLOT_Y));
+        this.viewer = playerInv.player;
         addSlotToContainer(new SlotItemHandler(te.items(), DialingComputerTileEntity.SLOT_UPGRADE, UPGRADE_X, SLOT_Y));
         if (te.isNetwork()) addSlotToContainer(new SlotItemHandler(te.items(), DialingComputerTileEntity.SLOT_AETHERIUS, AETHERIUS_X, SLOT_Y));
-        teSlots = te.isNetwork() ? 3 : 2;
+        teSlots = te.isNetwork() ? 2 : 1;
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++)
                 addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, PLAYER_INV_Y + r * 18));
@@ -43,12 +45,24 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
 
     @Override
     protected int[] readServerValues() {
-        return new int[] { te.getEnergyStored(), te.getStatus(), te.isOpen() ? 1 : 0 };
+        int known = 0;
+        if (viewer instanceof net.minecraft.entity.player.EntityPlayerMP && !te.getWorld().isRemote) {
+            com.nick1416.wormholetech.knowledge.KnowledgeData d =
+                    com.nick1416.wormholetech.knowledge.KnowledgeData.get(te.getWorld());
+            com.nick1416.wormholetech.knowledge.KnownAddresses.update(
+                    (net.minecraft.entity.player.EntityPlayerMP) viewer, d);
+            known = com.nick1416.wormholetech.knowledge.KnownAddresses.visible(d, viewer.getUniqueID(), te.isNetwork());
+        }
+        int selected = te.getSelected();
+        if (selected >= 0 && (known & (1 << selected)) == 0) selected = -1;
+        return new int[] { te.getEnergyStored(), te.getStatus(), te.isOpen() ? 1 : 0, known, selected };
     }
 
     public int getClientEnergy() { return synced(ENERGY); }
     public int getClientStatus() { return synced(STATUS); }
     public boolean isClientOpen() { return synced(OPEN) != 0; }
+    public int getClientAddresses() { return synced(ADDRESSES); }
+    public int getClientSelected() { return synced(SELECTED); }
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {
@@ -56,12 +70,31 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
                 && player.getDistanceSq(te.getPos().getX() + 0.5, te.getPos().getY() + 0.5, te.getPos().getZ() + 0.5) <= 64;
     }
 
-    /** Dial/Close button (sent with the vanilla enchant packet). */
+    /** Dial/Close and address selection (sent with the vanilla enchant packet). */
     @Override
     public boolean enchantItem(EntityPlayer player, int id) {
-        if (id != BUTTON_ID || !canInteractWith(player)) return false;
-        te.toggle(player);
-        return true;
+        if (!canInteractWith(player)) return false;
+        if (id == BUTTON_ID) {
+            te.toggle(player);
+            return true;
+        }
+        if (!(player instanceof net.minecraft.entity.player.EntityPlayerMP)) return false;
+        net.minecraft.entity.player.EntityPlayerMP mp = (net.minecraft.entity.player.EntityPlayerMP) player;
+        com.nick1416.wormholetech.knowledge.KnowledgeData d =
+                com.nick1416.wormholetech.knowledge.KnowledgeData.get(te.getWorld());
+        com.nick1416.wormholetech.knowledge.KnownAddresses.update(mp, d);
+        int known = com.nick1416.wormholetech.knowledge.KnownAddresses.visible(d, player.getUniqueID(), te.isNetwork());
+        if (id == CLEAR) {
+            int current = te.getSelected();
+            if (current >= 0 && (known & (1 << current)) != 0) te.select(-1);
+            return true;
+        }
+        int i = id - SELECT_BASE;
+        if (i >= 0 && i < com.nick1416.wormholetech.stargate.GateNetwork.count() && (known & (1 << i)) != 0) {
+            te.select(i);
+            return true;
+        }
+        return false;
     }
 
     @Override

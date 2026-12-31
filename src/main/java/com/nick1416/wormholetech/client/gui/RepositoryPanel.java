@@ -289,7 +289,7 @@ public class RepositoryPanel {
             ly += Math.max(labelH, valueH) + 3;
         }
         String nk = "gui.wormholetech.repository.info." + k + ".notes";
-        if (I18n.hasKey(nk)) ly += tabletWrap(fr, I18n.format(nk), x, ly + 2, drawW, 99, 0xE0C080) + 2;
+        if (I18n.hasKey(nk)) ly += tabletWrap(fr, com.nick1416.wormholetech.util.TextArgs.format(nk), x, ly + 2, drawW, 99, 0xE0C080) + 2;
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
         int content = ly + scroll - top, view = viewBottom - top;
