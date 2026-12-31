@@ -34,6 +34,20 @@ public class RepositoryPanel {
     private int info = -1;
     private final List<int[]> rows = new ArrayList<>();
     private int scroll, maxScroll, scrollFor = -1, listScroll, listMax;
+    private boolean tablet;
+    private int detailScroll, detailMax;
+
+    void enableTabletLayout() { tablet = true; }
+
+    private List<String> lines(FontRenderer fr, String s, int w) {
+        return tablet ? TabletText.wrap(fr, s, w) : fr.listFormattedStringToWidth(s, Math.max(10, w));
+    }
+    private void clip(Minecraft mc, int x, int y, int w, int h) {
+        if (tablet) { TabletText.clip(mc, x, y, w, h); return; }
+        int sf = new ScaledResolution(mc).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(x * sf, mc.displayHeight - (y + h) * sf, w * sf, Math.max(0, h * sf));
+    }
 
     public RepositoryPanel(NBTTagCompound d) {
         this.data = d != null ? d : new NBTTagCompound();
@@ -81,6 +95,8 @@ public class RepositoryPanel {
             if (mx >= tx && mx < tx + tw && my >= y && my < y + TAB_H && tab != i) {
                 tab = i;
                 info = -1;
+                detailScroll = 0;
+                detailMax = 0;
                 click(mc);
                 return;
             }
@@ -88,6 +104,10 @@ public class RepositoryPanel {
     }
 
     public void handleWheel(int d) {
+        if (d != 0 && tablet && tab != 0) {
+            detailScroll = Math.max(0, Math.min(detailMax, detailScroll + (d > 0 ? -10 : 10)));
+            return;
+        }
         if (d == 0 || tab != 0) return;
         if (info >= 0) scroll = Math.max(0, Math.min(maxScroll, scroll + (d > 0 ? -10 : 10)));
         else listScroll = Math.max(0, Math.min(listMax, listScroll + (d > 0 ? -11 : 11)));
@@ -117,7 +137,7 @@ public class RepositoryPanel {
             drawInfo(mc, fr, x, y, w, ly, inner, bottom, mx, my);
         } else if (tab == 0) {
             String hint = I18n.format("gui.wormholetech.repository.planets_hint");
-            int hintH = fr.listFormattedStringToWidth(hint, inner).size() * 10;
+            int hintH = lines(fr, hint, inner).size() * 10;
             int listEnd = Math.max(ly, bottom - hintH - 4), listTop = ly - 2;
             NBTTagCompound pl = data.getCompoundTag("Planets");
             boolean any = false;
@@ -126,10 +146,7 @@ public class RepositoryPanel {
             listMax = Math.max(0, count * 22 - (listEnd - listTop) + 2);
             if (listScroll > listMax) listScroll = listMax;
             ly -= listScroll;
-            ScaledResolution sr = new ScaledResolution(mc);
-            int sf = sr.getScaleFactor();
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
-            GL11.glScissor(x * sf, mc.displayHeight - listEnd * sf, w * sf, Math.max(0, (listEnd - listTop) * sf));
+            clip(mc, x, listTop, w, listEnd - listTop);
             int drawW = listMax > 0 ? inner - 6 : inner;
             for (int i = 0; i < Planets.KEYS.length; i++) {
                 String k = Planets.KEYS[i];
@@ -156,26 +173,72 @@ public class RepositoryPanel {
                 Gui.drawRect(sx, listTop, sx + 3, listEnd, 0xFF202A34);
                 Gui.drawRect(sx, tp, sx + 3, tp + th, 0xFF46C8BE);
             }
-            if (!any) wrap(fr, I18n.format("gui.wormholetech.repository.no_planets"), x, ly, inner, 2, 0xAAAAAA);
-            wrap(fr, hint, x, bottom - hintH, inner, 99, 0x888888);
-        } else if (tab == 1) {
-            NBTTagCompound t = data.getCompoundTag("Tech");
-            for (String k : KnowledgeEvents.TECH) {
-                boolean have = t.hasKey(k);
-                fr.drawString(trim(fr, have ? I18n.format("gui.wormholetech.repository.tech." + k) : "???", inner), x, ly, have ? 0xFFFFFF : 0x666666);
-                ly += 10;
-                ly += wrap(fr, I18n.format(have ? "gui.wormholetech.repository.tech." + k + ".desc" : "gui.wormholetech.repository.undiscovered"),
-                        x + 6, ly, inner - 6, 3, 0x999999) + 6;
-            }
-        } else if (data.getInteger("Ascension") > 0) {
-            int asc = Math.min(100, data.getInteger("Ascension"));
-            fitCentered(fr, I18n.format("gui.wormholetech.repository.ascension.level", asc), x + w / 2, ly + 4, inner, 0xE0B0FF);
-            int bw = inner - 20, bx = x + 10, byy = ly + 18;
-            Gui.drawRect(bx, byy, bx + bw, byy + 6, 0xFF202A34);
-            Gui.drawRect(bx, byy, bx + Math.max(1, bw * asc / 100), byy + 6, 0xFFC890FF);
-            wrap(fr, I18n.format("gui.wormholetech.repository.ascension.desc"), x, byy + 14, inner, 6, 0xAAAAAA);
+            if (!any) tabletWrap(fr, I18n.format("gui.wormholetech.repository.no_planets"), x, ly, inner, 2, 0xAAAAAA);
+            tabletWrap(fr, hint, x, bottom - hintH, inner, 99, 0x888888);
         } else {
-            fitCentered(fr, I18n.format("gui.wormholetech.repository.locked"), x + w / 2, (ly + bottom) / 2 - 4, inner, 0xFF7F7F);
+            int start = ly;
+            if (tablet) {
+                clip(mc, x, start, w - 3, Math.max(0, bottom - start));
+                inner -= 5;
+                ly -= detailScroll;
+            }
+            try {
+                if (tab == 1) {
+                    NBTTagCompound t = data.getCompoundTag("Tech");
+                    for (String k : KnowledgeEvents.TECH) {
+                        boolean have = t.hasKey(k);
+                        String name = have ? I18n.format("gui.wormholetech.repository.tech." + k) : "???";
+                        if (tablet) {
+                            for (String l : lines(fr, name, inner)) { fr.drawString(l, x, ly, have ? 0xFFFFFF : 0x666666); ly += 10; }
+                        } else {
+                            fr.drawString(trim(fr, name, inner), x, ly, have ? 0xFFFFFF : 0x666666);
+                            ly += 10;
+                        }
+                        ly += tabletWrap(fr, I18n.format(have ? "gui.wormholetech.repository.tech." + k + ".desc" : "gui.wormholetech.repository.undiscovered"),
+                                x + 6, ly, inner - 6, 3, 0x999999) + 6;
+                    }
+                } else if (data.getInteger("Ascension") > 0) {
+                    int asc = Math.min(100, data.getInteger("Ascension"));
+                    String level = I18n.format("gui.wormholetech.repository.ascension.level", asc);
+                    int byy;
+                    if (tablet) {
+                        ly += 4;
+                        for (String l : lines(fr, level, inner)) {
+                            fr.drawString(l, x + (inner - fr.getStringWidth(l)) / 2, ly, 0xE0B0FF);
+                            ly += 10;
+                        }
+                        byy = ly + 4;
+                    } else {
+                        fitCentered(fr, level, x + w / 2, ly + 4, inner, 0xE0B0FF);
+                        byy = ly + 18;
+                    }
+                    int bw = inner - 20, bx = x + 10;
+                    Gui.drawRect(bx, byy, bx + bw, byy + 6, 0xFF202A34);
+                    Gui.drawRect(bx, byy, bx + Math.max(1, bw * asc / 100), byy + 6, 0xFFC890FF);
+                    ly = byy + 14;
+                    ly += tabletWrap(fr, I18n.format("gui.wormholetech.repository.ascension.desc"), x, ly, inner, 6, 0xAAAAAA);
+                } else if (tablet) {
+                    for (String l : lines(fr, I18n.format("gui.wormholetech.repository.locked"), inner)) {
+                        fr.drawString(l, x + (inner - fr.getStringWidth(l)) / 2, ly, 0xFF7F7F);
+                        ly += 10;
+                    }
+                } else {
+                    fitCentered(fr, I18n.format("gui.wormholetech.repository.locked"), x + w / 2, (ly + bottom) / 2 - 4, inner, 0xFF7F7F);
+                }
+            } finally {
+                if (tablet) GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            }
+            if (tablet) {
+                int view = Math.max(0, bottom - start);
+                detailMax = Math.max(0, ly + detailScroll - start - view);
+                detailScroll = Math.max(0, Math.min(detailScroll, detailMax));
+                if (detailMax > 0 && view > 0) {
+                    int th = Math.max(10, view * view / (view + detailMax));
+                    th = Math.min(th, view);
+                    int tp = start + (view - th) * detailScroll / detailMax;
+                    Gui.drawRect(x + w - 3, tp, x + w, tp + th, 0xFF46C8BE);
+                }
+            }
         }
     }
 
@@ -188,31 +251,45 @@ public class RepositoryPanel {
         int bx = x + w - bw, by = ly - 2;
         Gui.drawRect(bx, by, bx + bw, by + 12, overBack(fr, x, panelY, w, mx, my) ? 0xFF3A4A58 : 0xFF202A34);
         fr.drawString(back, bx + 4, by + 2, 0xFFFFFF);
-        fr.drawString(trim(fr, I18n.format("dimension.wormholetech." + k) + "  " + pct + "%", inner - bw - 4), x, ly, 0x7FF0E6);
-        ly += 16;
+        String heading = I18n.format("dimension.wormholetech." + k) + "  " + pct + "%";
+        if (tablet) {
+            for (String l : lines(fr, heading, Math.max(1, inner - bw - 4))) {
+                fr.drawString(l, x, ly, 0x7FF0E6);
+                ly += 10;
+            }
+            ly += 6;
+        } else {
+            fr.drawString(trim(fr, heading, inner - bw - 4), x, ly, 0x7FF0E6);
+            ly += 16;
+        }
 
-        int top = ly, viewBottom = Math.max(top, bottom - (full ? 2 : 12));
+        List<String> more = tablet && !full
+                ? lines(fr, I18n.format("gui.wormholetech.repository.info.more"), inner)
+                : java.util.Collections.<String>emptyList();
+        int top = ly, viewBottom = Math.max(top, bottom - (full ? 2 : tablet ? more.size() * 10 + 2 : 12));
         if (info != scrollFor) { scroll = 0; scrollFor = info; }
         ly -= scroll;
-        ScaledResolution sr = new ScaledResolution(mc);
-        int sf = sr.getScaleFactor();
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(x * sf, mc.displayHeight - viewBottom * sf, w * sf, Math.max(0, (viewBottom - top) * sf));
+        clip(mc, x, top, w, viewBottom - top);
         int drawW = inner - 6;
         int labelW = 0;
         for (String f : FIELDS) labelW = Math.max(labelW, fr.getStringWidth(I18n.format("gui.wormholetech.repository.info." + f)));
         labelW += 6;
+        if (tablet) labelW = Math.min(labelW, Math.max(1, drawW / 2));
         for (int i = 0; i < FIELDS.length; i++) {
             String f = FIELDS[i];
             String v = full ? com.nick1416.wormholetech.util.TextArgs.format("gui.wormholetech.repository.info." + k + "." + f)
                     : !AT_HALF[i] ? "???"
                     : f.equals("ores") ? I18n.format("gui.wormholetech.repository.info." + k + ".ores_partial")
                     : com.nick1416.wormholetech.util.TextArgs.format("gui.wormholetech.repository.info." + k + "." + f);
-            fr.drawString(I18n.format("gui.wormholetech.repository.info." + f), x, ly, 0xAAAAAA);
-            ly += wrap(fr, v, x + labelW, ly, drawW - labelW, 99, "???".equals(v) ? 0x666666 : 0xFFFFFF) + 3;
+            String label = I18n.format("gui.wormholetech.repository.info." + f);
+            int labelH = 0;
+            if (tablet) labelH = tabletWrap(fr, label, x, ly, Math.max(1, labelW - 6), 99, 0xAAAAAA);
+            else fr.drawString(label, x, ly, 0xAAAAAA);
+            int valueH = tabletWrap(fr, v, x + labelW, ly, drawW - labelW, 99, "???".equals(v) ? 0x666666 : 0xFFFFFF);
+            ly += Math.max(labelH, valueH) + 3;
         }
         String nk = "gui.wormholetech.repository.info." + k + ".notes";
-        if (I18n.hasKey(nk)) ly += wrap(fr, I18n.format(nk), x, ly + 2, drawW, 99, 0xE0C080) + 2;
+        if (I18n.hasKey(nk)) ly += tabletWrap(fr, I18n.format(nk), x, ly + 2, drawW, 99, 0xE0C080) + 2;
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
         int content = ly + scroll - top, view = viewBottom - top;
@@ -223,7 +300,12 @@ public class RepositoryPanel {
             Gui.drawRect(sx, top, sx + 3, viewBottom, 0xFF202A34);
             Gui.drawRect(sx, tp, sx + 3, tp + th, 0xFF46C8BE);
         }
-        if (!full) wrap(fr, I18n.format("gui.wormholetech.repository.info.more"), x, bottom - 10, inner, 1, 0x888888);
+        if (!full) {
+            if (tablet) {
+                int my0 = bottom - more.size() * 10;
+                for (String l : more) { fr.drawString(l, x, my0, 0x888888); my0 += 10; }
+            } else wrap(fr, I18n.format("gui.wormholetech.repository.info.more"), x, bottom - 10, inner, 1, 0x888888);
+        }
     }
 
     static void fitCentered(FontRenderer fr, String s, int cx, int y, int max, int color) {
@@ -240,6 +322,13 @@ public class RepositoryPanel {
     static String trim(FontRenderer fr, String s, int max) {
         if (fr.getStringWidth(s) <= max) return s;
         return fr.trimStringToWidth(s, Math.max(0, max - fr.getStringWidth("..."))) + "...";
+    }
+
+    private int tabletWrap(FontRenderer fr, String s, int x, int y, int max, int maxLines, int color) {
+        if (!tablet) return wrap(fr, s, x, y, max, maxLines, color);
+        List<String> rows = TabletText.wrap(fr, s, max);
+        for (int i = 0; i < rows.size(); i++) fr.drawString(rows.get(i), x, y + i * 10, color);
+        return rows.size() * 10;
     }
 
     static int wrap(FontRenderer fr, String s, int x, int y, int max, int maxLines, int color) {

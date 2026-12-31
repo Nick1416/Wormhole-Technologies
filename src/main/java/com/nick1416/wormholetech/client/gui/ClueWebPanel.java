@@ -71,7 +71,7 @@ final class ClueWebPanel extends Gui {
     private static boolean inside(int mx,int my,int x,int y,int w,int h) {
         return mx>=x && my>=y && mx<x+w && my<y+h;
     }
-    private int panelW() { return selected==null?0:Math.max(112,Math.min(180,w*42/100)); }
+    private int panelW() { return selected==null?0:Math.min(Math.max(0,w-3),Math.max(112,Math.min(180,w*42/100))); }
     private int mapW() { return selected==null?w:w-panelW()-3; }
     private int mapH() { return h-FOOTER; }
     private int panelX() { return x+mapW()+3; }
@@ -154,9 +154,7 @@ final class ClueWebPanel extends Gui {
     private double py(double wy) { return y+mapH()/2.0+panY+wy*zoom; }
 
     private void clip(Minecraft mc,int cx,int cy,int cw,int ch) {
-        int sf=new ScaledResolution(mc).getScaleFactor();
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(cx*sf,mc.displayHeight-(cy+ch)*sf,Math.max(0,cw*sf),Math.max(0,ch*sf));
+        TabletText.clip(mc,cx,cy,cw,ch);
     }
 
     void draw(Minecraft mc,FontRenderer fr,int mx,int my) {
@@ -206,22 +204,19 @@ final class ClueWebPanel extends Gui {
             drawRect(0,0,CW,CH,sel?0xFF7FF0E6:hover?0xFF65AFA9:n.planet>0?0xFF6D5C9B:0xFF345563);
             drawRect(1,1,CW-1,CH-1,sel?0xFF1B4148:hover?0xFF1D303D:0xFF15212C);
             drawIcon(mc,icon(n),5,8);
-            List<String> rows=fr.listFormattedStringToWidth(title(n),CW-29);
-            if(rows.size()>2) {
-                // Long titles remain complete by fitting onto two smaller lines.
-                rows=fr.listFormattedStringToWidth(title(n),(int)((CW-29)/.8f));
+            int max=CW-25-8; // leave room for the unread dot and the card border
+            List<String> rows=TabletText.wrap(fr,title(n),max);
+            float textScale=1f;
+            if(rows.size()>3) {
+                textScale=3f/rows.size();
             }
-            int ty=CH/2-rows.size()*9/2;
-            for(int i=0;i<rows.size();i++) {
-                String row=rows.get(i);
-                int max=CW-29;
-                int width=fr.getStringWidth(row);
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(25,ty+i*9,0);
-                if(width>max) {float k=(float)max/width;GlStateManager.scale(k,k,1);}
-                fr.drawString(row,0,0,0xE0EAF0);
-                GlStateManager.popMatrix();
-            }
+            int rowH=Math.max(9,fr.FONT_HEIGHT);
+            if(rows.size()*rowH*textScale>CH-4) textScale=(CH-4f)/(rows.size()*rowH);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(25,(CH-rows.size()*rowH*textScale)/2f,0);
+            GlStateManager.scale(textScale,textScale,1);
+            for(int i=0;i<rows.size();i++) fr.drawString(rows.get(i),0,i*rowH,0xE0EAF0);
+            GlStateManager.popMatrix();
             if(ClueWeb.isNew(web,n.id)) drawRect(CW-7,3,CW-3,7,NEW);
             GlStateManager.popMatrix();
         }
@@ -237,6 +232,28 @@ final class ClueWebPanel extends Gui {
         RepositoryPanel.fitCentered(fr,center,bx+bw/2,y+mh+3,bw-4,0xB4C2CC);
 
         if(selected!=null && known(selected)) drawDetails(mc,fr,mx,my);
+        ClueWeb.Node hovered=at(mx,my);
+        if(hovered!=null && !dragged) drawNodeTooltip(mc,fr,hovered,mx,my);
+    }
+
+    private void drawNodeTooltip(Minecraft mc,FontRenderer fr,ClueWeb.Node n,int mx,int my) {
+        int max=Math.max(1,Math.min(140,mapW()-12));
+        List<String> rows=TabletText.wrap(fr,title(n),max);
+        int tw=0;
+        for(String row:rows)tw=Math.max(tw,fr.getStringWidth(row));
+        int lh=Math.max(9,fr.FONT_HEIGHT);
+        tw+=8;
+        int th=rows.size()*lh+6;
+        int tx=mx+10,ty=my+12;
+        if(tx+tw>x+mapW()-2)tx=mx-tw-6;
+        if(ty+th>y+mapH()-2)ty=my-th-6;
+        tx=Math.max(x+2,Math.min(tx,x+mapW()-tw-2));
+        ty=Math.max(y+2,Math.min(ty,y+mapH()-th-2));
+        GlStateManager.disableDepth();
+        drawRect(tx,ty,tx+tw,ty+th,0xFF46C8BE);
+        drawRect(tx+1,ty+1,tx+tw-1,ty+th-1,0xFF101B24);
+        for(int i=0;i<rows.size();i++)fr.drawString(rows.get(i),tx+4,ty+3+i*lh,0xE0EAF0);
+        GlStateManager.enableDepth();
     }
 
     private int centerW(FontRenderer fr) {
@@ -283,27 +300,40 @@ final class ClueWebPanel extends Gui {
         drawRect(dx,y,x+w,y+h,0xFF345563);
         drawRect(dx+1,y+1,x+w-1,y+h-1,0xFF111D27);
         drawIcon(mc,icon(n),dx+5,5+y);
-        List<String> heading=fr.listFormattedStringToWidth(title(n),dw-39);
+        List<String> heading=TabletText.wrap(fr,title(n),dw-25-18);
         for(int i=0;i<heading.size();i++) fr.drawString(heading.get(i),dx+25,y+5+i*9,0x7FF0E6);
         fr.drawString("x",x+w-11,y+5,inside(mx,my,x+w-16,y,16,16)?0xFFFFFF:0x8A9AA6);
         int top=y+Math.max(27,10+heading.size()*9);
         drawRect(dx+5,top-3,x+w-5,top-2,0xFF283D49);
 
-        int bottom=y+h-4,viewH=bottom-top;
+        int bottom=y+h-4,viewH=Math.max(0,bottom-top);
+        int lh=Math.max(9,fr.FONT_HEIGHT);
+        int textW=Math.max(1,dw-13-8);
+        int total=2;
+        List<String> facts=new ArrayList<>();
+        for(ClueWeb.Fact f:ClueWeb.FACTS) {
+            if(!f.node.equals(selected) || !web.getCompoundTag("Facts").getBoolean(f.id))continue;
+            facts.add(f.id);
+            total+=TabletText.wrap(fr,TextArgs.format("gui.wormholetech.tablet.web.fact."+f.id),textW).size()*lh+6;
+        }
+        factMax=Math.max(0,total-viewH);
+        factScroll=Math.max(0,Math.min(factScroll,factMax));
         clip(mc,dx+1,top,dw-2,viewH);
         int ly=top+2-factScroll;
         for(ClueWeb.Fact f:ClueWeb.FACTS) {
             if(!f.node.equals(selected) || !web.getCompoundTag("Facts").getBoolean(f.id)) continue;
             boolean fresh=recent.contains(f.id) || !web.getCompoundTag("ViewedFacts").getBoolean(f.id);
             drawRect(dx+6,ly+2,dx+9,ly+5,fresh?NEW:0xFF46C8BE);
-            List<String> rows=fr.listFormattedStringToWidth(TextArgs.format("gui.wormholetech.tablet.web.fact."+f.id),dw-19);
-            for(String row:rows) {fr.drawString(row,dx+13,ly,fresh?0xFFE7A6:0xD4E0E8);ly+=9;}
+            List<String> rows=TabletText.wrap(fr,TextArgs.format("gui.wormholetech.tablet.web.fact."+f.id),textW);
+            for(String row:rows) {fr.drawString(row,dx+13,ly,fresh?0xFFE7A6:0xD4E0E8);ly+=lh;}
             ly+=6;
         }
-        int total=ly+factScroll-(top+2);
-        factMax=Math.max(0,total-viewH);
-        factScroll=Math.max(0,Math.min(factScroll,factMax));
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        if(factMax>0 && viewH>0) {
+            int th=Math.min(viewH,Math.max(10,viewH*viewH/Math.max(1,total)));
+            int tp=top+(viewH-th)*factScroll/factMax;
+            drawRect(x+w-4,tp,x+w-2,tp+th,0xFF46C8BE);
+        }
     }
 
     private void view(String id) {
