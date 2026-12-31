@@ -42,14 +42,16 @@ public class DropHandler {
             return;
         }
 
-        // --- Synthetic Naquadah Ore: always drops itself when mined; blown up, 75% chance of Refined Naquadah ---
+        // --- Synthetic Naquadah Ore: mined or blown up, a config chance (75%) of 1 Refined Naquadah, else nothing.
+        //     Silk Touch drops the ore block itself. Fortune gives no bonus. ---
         if (state.getBlock() == Registration.NAQUADAH_ORE) {
             event.getDrops().clear();
             event.setDropChance(1.0f);
-            if (EXPLODED.remove(event.getPos().toImmutable())) {
-                if (event.getWorld().rand.nextFloat() < 0.75f) event.getDrops().add(new ItemStack(Registration.REFINED_NAQUADAH));
-            } else {
+            boolean exploded = EXPLODED.remove(event.getPos().toImmutable());
+            if (!exploded && event.isSilkTouching()) {
                 event.getDrops().add(new ItemStack(Registration.NAQUADAH_ORE));
+            } else if (event.getWorld().rand.nextInt(100) < com.nick1416.wormholetech.ModConfig.syntheticNaquadahRefineChance) {
+                event.getDrops().add(new ItemStack(Registration.REFINED_NAQUADAH));
             }
             return;
         }

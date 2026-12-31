@@ -35,6 +35,8 @@ public final class ModConfig {
     /** Ticks a full Aetherius lasts at quantum clock +1 (and takes to recover fully at -1). */
     public static int aetheriusDecayTicks = 36_000;
     public static int refinedNaquadahBlockDecayTicks = 12_000;
+    /** Percent chance a Synthetic Naquadah Ore block yields 1 Refined Naquadah when mined or blown up (Silk Touch: the ore itself). */
+    public static int syntheticNaquadahRefineChance = 75;
     public static int highEnergyRefinerBuffer = 1_000_000;
     public static int highEnergyRefinerMaxReceive = 10_000;
 
@@ -192,6 +194,9 @@ public final class ModConfig {
         refinedNaquadahBlockDecayTicks = cfg.getInt("refinedNaquadahBlockDecayTicks", "wormhole_connection", 12_000, 1,
                 Integer.MAX_VALUE, "Game ticks one Block of Refined Naquadah keeps a wormhole connection open "
                         + "(Duplicators, Energy Converter) before it becomes an Unstable Block of Naquadah (20 ticks = 1 s; 12000 = 10 min)");
+
+        syntheticNaquadahRefineChance = cfg.getInt("syntheticNaquadahRefineChance", "synthetic_naquadah", 75, 0, 100,
+                "Percent chance a Synthetic Naquadah Ore block drops 1 Refined Naquadah when mined or blown up (otherwise nothing; Silk Touch drops the ore itself)");
 
         final String sg = "stargate";
         stargateEnabled = cfg.getBoolean("stargateEnabled", sg, true,
