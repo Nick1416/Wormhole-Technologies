@@ -9,7 +9,7 @@ import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
 import mezz.jei.api.recipe.IRecipeCategory;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.init.Blocks;
+import com.nick1416.wormholetech.registry.Registration;
 import net.minecraft.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -23,7 +23,7 @@ public class ExplosionRefineCategory implements IRecipeCategory<ExplosionRefineW
 
     public ExplosionRefineCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createBlankDrawable(120, 40);
-        this.icon = guiHelper.createDrawableIngredient(new ItemStack(Blocks.TNT));
+        this.icon = guiHelper.createDrawableIngredient(new ItemStack(Registration.NAQUADAH_ORE));
     }
 
     @Override public String getUid() { return UID; }

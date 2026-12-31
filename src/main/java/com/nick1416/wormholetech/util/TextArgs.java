@@ -55,7 +55,7 @@ public final class TextArgs {
 
     public static Object[] args(String key) {
         switch (key) {
-            // Synthetic Naquadah Ore: chance to yield Refined Naquadah when mined or blown up
+            // Synthetic Naquadah Ore: chance to yield Refined Naquadah when mined
             case "tooltip.wormholetech.naquadah_ore.summary":
             case "tooltip.wormholetech.naquadah_ore.detail.1":
             case "jei.wormholetech.explosion_refine.hint":
@@ -70,7 +70,7 @@ public final class TextArgs {
             case "tooltip.wormholetech.naquadah_generator.detail.1":
                 return new Object[] { rf(ModConfig.naquadahGeneratorBuffer), rf(ModConfig.naquadahGeneratorMaxExtract) };
             case "tooltip.wormholetech.naquadah_generator.detail.2":
-                return new Object[] { num(ModConfig.naquadahGeneratorLifetimeTicks), duration(ModConfig.naquadahGeneratorLifetimeTicks) };
+                return new Object[] { duration(ModConfig.naquadahGeneratorLifetimeTicks) };
             // Naquadah Reactor
             case "tooltip.wormholetech.naquadah_reactor.summary":
                 return new Object[] { rf(ModConfig.naquadahReactorRfPerTick) };
@@ -120,8 +120,9 @@ public final class TextArgs {
             case "tooltip.wormholetech.hydrothermal_pressurizer.detail.1":
                 return new Object[] { PressurizerRecipe.WATER_PER_EMERALD / 1000, PressurizerRecipe.COAL_PER_EMERALD, duration(PressurizerRecipe.TICKS) };
             case "jei.wormholetech.pressurizer.hint":
-            case "gui.wormholetech.tablet.p9.l2":
                 return new Object[] { duration(PressurizerRecipe.TICKS) };
+            case "gui.wormholetech.tablet.p9.l2":
+                return new Object[] { PressurizerRecipe.WATER_PER_EMERALD / 1000, PressurizerRecipe.COAL_PER_EMERALD, duration(PressurizerRecipe.TICKS) };
             // Hydrothermal Fluid -> quartz
             case "jei.wormholetech.hydrothermal_fluid.info": {
                 RefinerRecipes.Recipe q = quartz();

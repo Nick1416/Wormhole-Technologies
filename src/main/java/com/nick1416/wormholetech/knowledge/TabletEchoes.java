@@ -1,0 +1,633 @@
+package com.nick1416.wormholetech.knowledge;
+
+import com.nick1416.wormholetech.ModConfig;
+import com.nick1416.wormholetech.WormholeTech;
+import com.nick1416.wormholetech.assembly.QuantumAssemblyTileEntity;
+import com.nick1416.wormholetech.pressurizer.PressurizerRecipe;
+import com.nick1416.wormholetech.registry.Registration;
+import com.nick1416.wormholetech.stargate.GateShape;
+import com.nick1416.wormholetech.stargate.StargateTravel;
+import com.nick1416.wormholetech.stargate.TitaniumFrame;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.network.play.server.SPacketSoundEffect;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.PlayerEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Echoes emitted by a player's own machines and by existing structures on other worlds. */
+@Mod.EventBusSubscriber(modid = WormholeTech.MODID)
+public final class TabletEchoes {
+    private TabletEchoes() {}
+
+    public static NBTTagCompound clientData = new NBTTagCompound();
+    private static final Map<UUID, Scan> SERVER_SCANS = new HashMap<UUID, Scan>();
+    public static Scan clientScan;
+    private static final Map<UUID, NBTTagCompound> LAST_SYNC = new HashMap<UUID, NBTTagCompound>();
+    private static final int MAX_SOURCES = 32;
+
+    public static final class Target {
+        public final String fragment;
+        public final BlockPos pos;
+        public final int dim;
+        Target(String fragment, BlockPos pos, int dim) {
+            this.fragment = fragment;
+            this.pos = pos.toImmutable();
+            this.dim = dim;
+        }
+    }
+
+    public static final class Scan {
+        public final Target target;
+        public final EnumHand hand;
+        public final int duration;
+        public int ticks;
+        public boolean done;
+        Scan(Target target, EnumHand hand, int duration) {
+            this.target = target;
+            this.hand = hand;
+            this.duration = duration;
+        }
+    }
+
+    private static String builtFragment(Block b) {
+        if (b == Registration.NAQUADAH_ORE || b == Registration.REFINED_NAQUADAH_BLOCK) return "p3";
+        if (b == Registration.NAQUADAH_GENERATOR) return "p4";
+        if (b == Registration.QUANTUM_ASSEMBLY_CONTROLLER) return "p6";
+        if (b == Registration.HIGH_ENERGY_REFINER) return "p7";
+        if (b == Registration.DIALING_COMPUTER || b == Registration.GATE_NETWORK_COMPUTER) return "p0";
+        if (b == Registration.NAQUADAH_REACTOR) return "p9";
+        if (b == Registration.PRESSURIZER) return "p11";
+        if (b == Registration.RELATIVISTIC_COMPUTER) return "p10";
+        return null;
+    }
+
+    public static boolean audible(NBTTagCompound data, String fragment) {
+        if (data == null || data.getCompoundTag("Transmissions").getBoolean(fragment)) return false;
+        NBTTagList list = data.getTagList("EchoSources", 10);
+        for (int i = 0; i < list.tagCount(); i++)
+            if (fragment.equals(list.getCompoundTagAt(i).getString("Fragment"))) return true;
+        return data.getCompoundTag("EchoPlanets").getBoolean(fragment);
+    }
+
+    private static boolean hidden(String fragment) {
+        return "p9".equals(fragment) && !PressurizerRecipe.hasAluminum();
+    }
+
+    static void writeClient(KnowledgeData d, UUID id, NBTTagCompound out) {
+        NBTTagCompound e = d.echoData(id);
+        NBTTagCompound decoded = d.transmissions(id);
+        NBTTagList list = e.getTagList("Sources", 10), active = new NBTTagList();
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound s = list.getCompoundTagAt(i);
+            String f = s.getString("Fragment");
+            if (s.getBoolean("Active") && !decoded.getBoolean(f) && !hidden(f)) active.appendTag(s.copy());
+        }
+        out.setTag("EchoSources", active);
+        NBTTagCompound planets = new NBTTagCompound();
+        for (String f : new String[] {"p8", "p9", "p11", "p10"}) {
+            if (!decoded.getBoolean(f) && !hidden(f) && planetReady(d, id, f)) planets.setBoolean(f, true);
+        }
+        out.setTag("EchoPlanets", planets);
+        NBTTagCompound dims = new NBTTagCompound();
+        dims.setInteger("p3x", ModConfig.p3xDimensionId);
+        dims.setInteger("derelict", ModConfig.derelictDimensionId);
+        dims.setInteger("talvora", ModConfig.talVoraDimensionId);
+        dims.setInteger("selvora", ModConfig.selVoraDimensionId);
+        dims.setInteger("utopis", ModConfig.utopisDimensionId);
+        dims.setInteger("elyndra", ModConfig.elyndraDimensionId);
+        out.setTag("EchoDims", dims);
+        out.setInteger("EchoScanTicks", ModConfig.echoScanTicks);
+        out.setInteger("EchoScanRange", ModConfig.echoScanRange);
+    }
+
+    /** Planet Echoes require an earlier step: reaching gate technology, and for distant worlds, visiting P3X-1416 or reaching that step. */
+    private static boolean planetReady(KnowledgeData d, UUID id, String fragment) {
+        NBTTagCompound e = d.echoData(id);
+        NBTTagCompound t = d.transmissions(id);
+        boolean gateway = e.getBoolean("Gateway") || t.getBoolean("p7") || t.getBoolean("p0");
+        if ("p8".equals(fragment)) return gateway;
+        return gateway || e.getBoolean("VisitedP3X") || t.getBoolean("p8");
+    }
+
+    /** Fragment carried by an existing planetary structure, regardless of whether the player can hear it yet. */
+    public static String planetFragment(int dim, IBlockState state, NBTTagCompound data) {
+        if (dim == 0 || data == null || !data.hasKey("EchoDims")) return null;
+        NBTTagCompound ds = data.getCompoundTag("EchoDims");
+        Block b = state.getBlock();
+        if (b == Blocks.AIR) return null;
+        if (dim == ds.getInteger("p3x")) {
+            if (b == Registration.ANCIENT_GATE_FRAME || b == Registration.ANCIENT_STONE) return "p8";
+        } else if (dim == ds.getInteger("derelict")) {
+            if (b == Registration.MODULATOR_CRADLE || b == Registration.QUANTUM_FIELD_MODULATOR
+                    || b == Registration.ANCIENT_GATE_FRAME) return "p9";
+        } else if (dim == ds.getInteger("talvora")) {
+            if (b == Registration.NEUTRONIUM_REACTOR || b == Registration.VORANI_MODULATOR
+                    || b == Registration.XENO_LAMP) return "p11";
+        } else if (dim == ds.getInteger("selvora")) {
+            if (b == Registration.NEUTRONIUM_REACTOR || b == Registration.NEUTRONIUM_ORE
+                    || b == Registration.RESEARCH_CONSOLE) return "p11";
+        } else if (dim == ds.getInteger("utopis")) {
+            if (b == Registration.UTOPIS_CONSOLE) return "p10";
+        } else if (dim == ds.getInteger("elyndra")) {
+            if (b == Registration.ANCIENT_GATE_FRAME || b == Blocks.QUARTZ_BLOCK) return "p10";
+        }
+        return null;
+    }
+
+    private static String name(Block b) {
+        ResourceLocation r = b.getRegistryName();
+        return r == null ? "" : r.toString();
+    }
+
+    private static boolean sameBlock(NBTTagCompound s, Block current) {
+        String stored = s.getString("Block");
+        if (stored.equals(name(current))) return true;
+        return stored.equals(name(Registration.DIALING_COMPUTER)) && current == Registration.GATE_NETWORK_COMPUTER;
+    }
+
+    private static boolean structureComplete(World w, BlockPos pos) {
+        Block b = w.getBlockState(pos).getBlock();
+        if (b == Registration.QUANTUM_ASSEMBLY_CONTROLLER) {
+            if (!w.isAreaLoaded(pos, 3)) return false;
+            TileEntity te = w.getTileEntity(pos);
+            return te instanceof QuantumAssemblyTileEntity && ((QuantumAssemblyTileEntity) te).validateStructure();
+        }
+        if (b == Registration.DIALING_COMPUTER || b == Registration.GATE_NETWORK_COMPUTER) {
+            for (EnumFacing f : EnumFacing.VALUES) {
+                BlockPos n = pos.offset(f);
+                if (!w.isAreaLoaded(n, 1)) continue;
+                if (TitaniumFrame.isTitanium(w.getBlockState(n))) {
+                    GateShape g = GateShape.findFromFrameBlock(w, n, TitaniumFrame::isTitanium);
+                    if (g != null) return true;
+                }
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private static NBTTagCompound view(EntityPlayer p) {
+        if (p.world.isRemote) return clientData;
+        return KnowledgeData.get(p.world).clientView(p.getUniqueID());
+    }
+
+    public static String fragmentAt(World w, BlockPos pos, NBTTagCompound data) {
+        if (data == null || pos == null || !w.isBlockLoaded(pos)) return null;
+        int dim = w.provider.getDimension();
+        IBlockState state = w.getBlockState(pos);
+        Block b = state.getBlock();
+        if (b == Blocks.AIR) return null;
+        NBTTagList list = data.getTagList("EchoSources", 10);
+        long packed = pos.toLong();
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound s = list.getCompoundTagAt(i);
+            if (s.getInteger("Dim") == dim && s.getLong("Pos") == packed && sameBlock(s, b)) {
+                String f = s.getString("Fragment");
+                if (data.getCompoundTag("Transmissions").getBoolean(f)) continue;
+                if (w.isRemote) return f;
+                if (structureComplete(w, pos)) return f;
+            }
+        }
+        String planet = planetFragment(dim, state, data);
+        if (planet != null && data.getCompoundTag("EchoPlanets").getBoolean(planet)
+                && !data.getCompoundTag("Transmissions").getBoolean(planet)) return planet;
+        return null;
+    }
+
+    private static int range(NBTTagCompound data) {
+        return data != null && data.hasKey("EchoScanRange") ? Math.max(1, data.getInteger("EchoScanRange")) : ModConfig.echoScanRange;
+    }
+
+    private static double boxDistSq(double x, double y, double z, BlockPos b) {
+        double dx = Math.max(b.getX() - x, Math.max(0, x - (b.getX() + 1)));
+        double dy = Math.max(b.getY() - y, Math.max(0, y - (b.getY() + 1)));
+        double dz = Math.max(b.getZ() - z, Math.max(0, z - (b.getZ() + 1)));
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    public static double distanceSq(EntityPlayer p, BlockPos b) {
+        return Math.min(boxDistSq(p.posX, p.posY, p.posZ, b),
+                boxDistSq(p.posX, p.posY + p.getEyeHeight(), p.posZ, b));
+    }
+
+    public static boolean inRange(EntityPlayer p, BlockPos b, NBTTagCompound data) {
+        int r = range(data);
+        return distanceSq(p, b) <= (double) r * r;
+    }
+
+    public static BlockPos lookingAt(EntityPlayer p) {
+        RayTraceResult hit = p.rayTrace(6.0D, 1.0F);
+        return hit != null && hit.typeOfHit == RayTraceResult.Type.BLOCK ? hit.getBlockPos() : null;
+    }
+
+    /** Nearest audible Echo, preferring the block under the crosshair. */
+    public static Target find(EntityPlayer p, NBTTagCompound data) {
+        World w = p.world;
+        int dim = w.provider.getDimension();
+        BlockPos look = lookingAt(p);
+        if (look != null) {
+            String f = fragmentAt(w, look, data);
+            if (f != null && (inRange(p, look, data) || p.getPositionEyes(1.0F).squareDistanceTo(
+                    new Vec3d(look.getX() + 0.5, look.getY() + 0.5, look.getZ() + 0.5)) <= 49.0D))
+                return new Target(f, look, dim);
+        }
+        Target best = null;
+        double bestD = Double.MAX_VALUE;
+        for (Target t : nearby(p, data, range(data) + 2)) {
+            if (!inRange(p, t.pos, data)) continue;
+            double d = distanceSq(p, t.pos);
+            if (d < bestD) { bestD = d; best = t; }
+        }
+        return best;
+    }
+
+    public static List<Target> nearby(EntityPlayer p, NBTTagCompound data, int radius) {
+        List<Target> out = new ArrayList<Target>();
+        if (data == null) return out;
+        World w = p.world;
+        int dim = w.provider.getDimension();
+        NBTTagList list = data.getTagList("EchoSources", 10);
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound s = list.getCompoundTagAt(i);
+            if (s.getInteger("Dim") != dim) continue;
+            BlockPos pos = BlockPos.fromLong(s.getLong("Pos"));
+            if (distanceSq(p, pos) > (double) radius * radius) continue;
+            String f = fragmentAt(w, pos, data);
+            if (f != null) out.add(new Target(f, pos, dim));
+        }
+        if (!data.getCompoundTag("EchoPlanets").hasNoTags() && dim != 0) {
+            BlockPos c = p.getPosition();
+            Target planet = null;
+            double best = Double.MAX_VALUE;
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (int x = -radius; x <= radius; x++)
+                for (int y = -radius; y <= radius; y++)
+                    for (int z = -radius; z <= radius; z++) {
+                        m.setPos(c.getX() + x, c.getY() + y, c.getZ() + z);
+                        double d = distanceSq(p, m);
+                        if (d >= best || d > (double) radius * radius || !w.isBlockLoaded(m)) continue;
+                        String f = planetFragment(dim, w.getBlockState(m), data);
+                        if (f != null && data.getCompoundTag("EchoPlanets").getBoolean(f)
+                                && !data.getCompoundTag("Transmissions").getBoolean(f)) {
+                            best = d;
+                            planet = new Target(f, m.toImmutable(), dim);
+                        }
+                    }
+            if (planet != null) out.add(planet);
+        }
+        return out;
+    }
+
+    private static void sound(EntityPlayerMP p, BlockPos pos, SoundEvent sound, float volume, float pitch) {
+        if (p.connection != null)
+            p.connection.sendPacket(new SPacketSoundEffect(sound, SoundCategory.BLOCKS,
+                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, volume, pitch));
+    }
+
+    /** Starts a scan if an audible Echo is within reach. */
+    public static boolean start(EntityPlayer p, EnumHand hand) {
+        if (p.isSpectator()) return false;
+        if (!p.world.isRemote && p instanceof EntityPlayerMP) {
+            EntityPlayerMP mp = (EntityPlayerMP) p;
+            KnowledgeData d = KnowledgeData.get(p.world);
+            if (!d.transmissionsInitialized(p.getUniqueID())) {
+                KnowledgeEvents.scanPlayer(mp, d);
+                syncIfChanged(mp, d);
+            }
+        }
+        NBTTagCompound data = view(p);
+        Target target = find(p, data);
+        if (target == null) return false;
+        int duration = data.hasKey("EchoScanTicks") ? Math.max(1, data.getInteger("EchoScanTicks")) : ModConfig.echoScanTicks;
+        Scan scan = new Scan(target, hand, duration);
+        if (p.world.isRemote) clientScan = scan;
+        else SERVER_SCANS.put(p.getUniqueID(), scan);
+        p.setActiveHand(hand);
+        return true;
+    }
+
+    public static void stop(EntityPlayer p) {
+        if (p.world.isRemote) clientScan = null;
+        else SERVER_SCANS.remove(p.getUniqueID());
+    }
+
+    /** Show a faint-Echo message when directly clicking an as-yet inaudible planetary source. */
+    public static void faint(EntityPlayer p, BlockPos pos) {
+        if (p.world.isRemote || pos == null || !p.world.isBlockLoaded(pos)) return;
+        NBTTagCompound data = view(p);
+        String f = planetFragment(p.world.provider.getDimension(), p.world.getBlockState(pos), data);
+        if (f != null && !hidden(f) && !data.getCompoundTag("Transmissions").getBoolean(f)
+                && !data.getCompoundTag("EchoPlanets").getBoolean(f)) {
+            p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.echo.faint"), true);
+        }
+    }
+
+    private static void complete(EntityPlayerMP p, Scan scan) {
+        KnowledgeData d = KnowledgeData.get(p.world);
+        UUID id = p.getUniqueID();
+        String f = scan.target.fragment;
+        NBTTagCompound t = d.transmissions(id);
+        if (t.getBoolean(f)) return;
+        t.setBoolean(f, true);
+        NBTTagCompound e = d.echoData(id);
+        NBTTagList old = e.getTagList("Sources", 10), keep = new NBTTagList();
+        for (int i = 0; i < old.tagCount(); i++)
+            if (!f.equals(old.getCompoundTagAt(i).getString("Fragment"))) keep.appendTag(old.getCompoundTagAt(i));
+        e.setTag("Sources", keep);
+        String clue = clue(f, p.world.provider.getDimension());
+        if (clue != null) d.unlockClue(id, clue);
+        d.markDirty();
+        StargateTravel.grant(p, new ResourceLocation(WormholeTech.MODID, "first_echo"));
+        TabletTransmissions.sync(p, d);
+        p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.echo.decoded",
+                new TextComponentTranslation("gui.wormholetech.tablet." + f + ".title")), true);
+        sound(p, scan.target.pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, 0.7F, 1.2F);
+        particles(p, scan.target.pos, 20);
+    }
+
+    private static String clue(String f, int dim) {
+        switch (f) {
+            case "p3": return "ow_naquadah";
+            case "p4": return "ow_chamber";
+            case "p6": return "ow_aetherius";
+            case "p7": return "ow_aetherius";
+            case "p0": return "ow_aetherius";
+            case "p8": return "p3x_hydrothermal";
+            case "p9": return "p3x_hydrothermal";
+            case "p11": return dim == ModConfig.selVoraDimensionId ? "selvora_superconductor" : "talvora_arrival";
+            case "p10": return dim == ModConfig.elyndraDimensionId ? "elyndra_arrival" : "utopis_console";
+            default: return null;
+        }
+    }
+
+    private static void particles(EntityPlayerMP p, BlockPos pos, int count) {
+        if (p.world instanceof WorldServer)
+            ((WorldServer) p.world).spawnParticle(p, EnumParticleTypes.END_ROD, false,
+                    pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, count, 0.35, 0.3, 0.35, 0.01);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlace(BlockEvent.PlaceEvent event) {
+        World w = event.getWorld();
+        if (w.isRemote || !(event.getPlayer() instanceof EntityPlayerMP) || event.getPlayer() instanceof FakePlayer) return;
+        EntityPlayerMP p = (EntityPlayerMP) event.getPlayer();
+        BlockPos pos = event.getPos().toImmutable();
+        // Read the actual world block; a cancelled placement never reaches this LOWEST-priority handler.
+        Block b = w.getBlockState(pos).getBlock();
+        if (b == Blocks.AIR) b = event.getPlacedBlock().getBlock();
+        KnowledgeData d = KnowledgeData.get(w);
+        UUID id = p.getUniqueID();
+        if (!d.transmissionsInitialized(id)) KnowledgeEvents.scanPlayer(p, d);
+        String f = builtFragment(b);
+        NBTTagCompound e = d.echoData(id);
+        if (b == Registration.HIGH_ENERGY_REFINER) {
+            e.setBoolean("Gateway", true);
+            d.markDirty();
+        }
+        NBTTagList list = e.getTagList("Sources", 10);
+        if (f != null && !d.transmissions(id).getBoolean(f) && !hidden(f)) {
+            int dim = w.provider.getDimension();
+            boolean exists = false;
+            for (int i = 0; i < list.tagCount(); i++) {
+                NBTTagCompound s = list.getCompoundTagAt(i);
+                if (s.getInteger("Dim") == dim && s.getLong("Pos") == pos.toLong()) { exists = true; break; }
+            }
+            if (!exists) {
+                // The first source for each fragment is the one that emits.
+                boolean firstExists = false;
+                for (int i = 0; i < list.tagCount(); i++) {
+                    NBTTagCompound s = list.getCompoundTagAt(i);
+                    if (f.equals(s.getString("Fragment")) && s.getBoolean("Active")) firstExists = true;
+                }
+                NBTTagCompound s = new NBTTagCompound();
+                s.setString("Fragment", f);
+                s.setInteger("Dim", dim);
+                s.setLong("Pos", pos.toLong());
+                s.setString("Block", name(b));
+                s.setBoolean("Active", false);
+                if (!firstExists || f.equals("p6") || f.equals("p0")) {
+                    if (list.tagCount() >= MAX_SOURCES) removeExcess(list, f);
+                    list.appendTag(s);
+                }
+                e.setTag("Sources", list);
+                d.markDirty();
+            }
+        }
+        refresh(p, d, true);
+    }
+
+    private static void removeExcess(NBTTagList list, String fragment) {
+        for (int i = 0; i < list.tagCount(); i++) {
+            if (!list.getCompoundTagAt(i).getBoolean("Active")) { list.removeTag(i); return; }
+        }
+        list.removeTag(0);
+    }
+
+    /** Remove destroyed sources and activate completed structures. */
+    static void refresh(EntityPlayerMP p, KnowledgeData d, boolean notify) {
+        World w = p.world;
+        UUID id = p.getUniqueID();
+        int dim = w.provider.getDimension();
+        NBTTagCompound e = d.echoData(id);
+        NBTTagList list = e.getTagList("Sources", 10);
+        NBTTagList keep = new NBTTagList();
+        NBTTagCompound active = new NBTTagCompound();
+        boolean changed = list.tagCount() > 0;
+
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound s = list.getCompoundTagAt(i);
+            String f = s.getString("Fragment");
+            if (d.transmissions(id).getBoolean(f)) continue;
+            if (s.getInteger("Dim") == dim) {
+                BlockPos pos = BlockPos.fromLong(s.getLong("Pos"));
+                if (w.isBlockLoaded(pos)) {
+                    Block b = w.getBlockState(pos).getBlock();
+                    if (!sameBlock(s, b)) continue;
+                    boolean complete = true;
+                    if (b == Registration.QUANTUM_ASSEMBLY_CONTROLLER || b == Registration.DIALING_COMPUTER
+                            || b == Registration.GATE_NETWORK_COMPUTER) {
+                        // Avoid repeatedly loading or checking distant gates.
+                        if (p.getDistanceSq(pos) <= 64 * 64) complete = structureComplete(w, pos);
+                        else complete = s.getBoolean("Active");
+                    }
+                    if (b == Registration.DIALING_COMPUTER || b == Registration.GATE_NETWORK_COMPUTER) {
+                        if (complete && !e.getBoolean("Gateway")) e.setBoolean("Gateway", true);
+                    }
+                    if (!complete) s.setBoolean("Active", false);
+                    else if (!active.getBoolean(f) && !hasLoadedPrimary(list, s, w, p)) {
+                        if (!s.getBoolean("Active") && notify && !e.getCompoundTag("Announced").getBoolean(f)) {
+                            NBTTagCompound ann = e.getCompoundTag("Announced");
+                            ann.setBoolean(f, true);
+                            e.setTag("Announced", ann);
+                            p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.echo.found"), true);
+                        }
+                        s.setBoolean("Active", true);
+                    } else if (!s.getBoolean("Active")) {
+                        // Promote only one source per fragment.
+                    }
+                    if (b == Registration.DIALING_COMPUTER && s.getBoolean("Active")) {
+                        // Keep the stored type current if the computer was upgraded.
+                    }
+                    if (b == Registration.GATE_NETWORK_COMPUTER) s.setString("Block", name(b));
+                }
+            }
+            if (s.getBoolean("Active")) {
+                if (active.getBoolean(f)) s.setBoolean("Active", false);
+                else active.setBoolean(f, true);
+            }
+            keep.appendTag(s);
+        }
+        if (changed) {
+            if (!keep.equals(list)) d.markDirty();
+            e.setTag("Sources", keep);
+        }
+        // NB: individual tag mutations above are saved with the world; mark dirty to persist activation changes.
+        if (changed) d.markDirty();
+        if (notify) syncIfChanged(p, d);
+    }
+
+    /** Prefer an already active primary source over an earlier inactive candidate. */
+    private static boolean hasLoadedPrimary(NBTTagList list, NBTTagCompound candidate, World w, EntityPlayerMP p) {
+        String f = candidate.getString("Fragment");
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound other = list.getCompoundTagAt(i);
+            if (other == candidate || !f.equals(other.getString("Fragment")) || !other.getBoolean("Active")) continue;
+            if (other.getInteger("Dim") != w.provider.getDimension()) return true;
+            BlockPos pos = BlockPos.fromLong(other.getLong("Pos"));
+            if (!w.isBlockLoaded(pos)) return true;
+            if (sameBlock(other, w.getBlockState(pos).getBlock())) return true;
+        }
+        return false;
+    }
+
+    static void rememberSync(EntityPlayerMP p, NBTTagCompound data) {
+        LAST_SYNC.put(p.getUniqueID(), data.copy());
+    }
+
+    public static void syncIfChanged(EntityPlayerMP p, KnowledgeData d) {
+        if (p instanceof FakePlayer) return;
+        NBTTagCompound now = d.clientView(p.getUniqueID());
+        NBTTagCompound last = LAST_SYNC.get(p.getUniqueID());
+        if (last == null || !echoRelevant(last).equals(echoRelevant(now))) TabletTransmissions.sync(p, d);
+    }
+
+    private static NBTTagCompound echoRelevant(NBTTagCompound d) {
+        NBTTagCompound out = new NBTTagCompound();
+        for (String k : new String[] {"Transmissions", "EchoSources", "EchoPlanets"}) {
+            if (d.hasKey(k)) out.setTag(k, d.getTag(k));
+        }
+        return out;
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (!(e.player instanceof EntityPlayerMP) || e.player instanceof FakePlayer) return;
+        EntityPlayerMP p = (EntityPlayerMP) e.player;
+        LAST_SYNC.remove(p.getUniqueID());
+        KnowledgeData d = KnowledgeData.get(p.world);
+        KnowledgeEvents.scanPlayer(p, d);
+        refresh(p, d, false);
+        TabletTransmissions.sync(p, d);
+    }
+
+    @SubscribeEvent
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (!(e.player instanceof EntityPlayerMP) || e.player instanceof FakePlayer) return;
+        EntityPlayerMP p = (EntityPlayerMP) e.player;
+        SERVER_SCANS.remove(p.getUniqueID());
+        KnowledgeData d = KnowledgeData.get(p.world);
+        KnowledgeEvents.scanPlayer(p, d);
+        refresh(p, d, false);
+        TabletTransmissions.sync(p, d);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
+        SERVER_SCANS.remove(e.player.getUniqueID());
+        LAST_SYNC.remove(e.player.getUniqueID());
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        EntityPlayer p = e.player;
+        if (p.world.isRemote) return;
+        if (!(p instanceof EntityPlayerMP) || p instanceof FakePlayer) return;
+        EntityPlayerMP mp = (EntityPlayerMP) p;
+        Scan scan = SERVER_SCANS.get(p.getUniqueID());
+        if (scan != null) tickScan(p, scan);
+        if (p.ticksExisted % 20 == 0 && (!(KnowledgeData.get(p.world).echoData(p.getUniqueID()).getTagList("Sources", 10).tagCount() == 0))) {
+            KnowledgeData d = KnowledgeData.get(p.world);
+            NBTTagCompound before = d.clientView(p.getUniqueID());
+            refresh(mp, d, true);
+        }
+    }
+
+    public static void tickClient(EntityPlayer p) {
+        if (clientScan != null) tickScan(p, clientScan);
+    }
+
+    private static void tickScan(EntityPlayer p, Scan scan) {
+        ItemStack active = p.getActiveItemStack();
+        if (!p.isEntityAlive() || !p.isHandActive() || active.isEmpty() || active.getItem() != Registration.ANCIENT_TABLET) {
+            stop(p);
+            return;
+        }
+        if (scan.done) return;
+        NBTTagCompound data = view(p);
+        Target t = scan.target;
+        boolean valid = p.world.provider.getDimension() == t.dim
+                && t.fragment.equals(fragmentAt(p.world, t.pos, data))
+                && (inRange(p, t.pos, data)
+                    || (t.pos.equals(lookingAt(p)) && p.getPositionEyes(1.0F).squareDistanceTo(
+                        new Vec3d(t.pos.getX() + 0.5, t.pos.getY() + 0.5, t.pos.getZ() + 0.5)) <= 49.0D));
+        if (!valid) {
+            stop(p);
+            p.resetActiveHand();
+            return;
+        }
+        scan.ticks++;
+        if (!p.world.isRemote) {
+            EntityPlayerMP mp = (EntityPlayerMP) p;
+            if (scan.ticks % 5 == 1) particles(mp, t.pos, 3);
+            if (scan.ticks % 10 == 1)
+                sound(mp, t.pos, SoundEvents.BLOCK_NOTE_CHIME, 0.35F, 0.8F + 0.8F * scan.ticks / (float) scan.duration);
+        }
+        if (scan.ticks >= scan.duration) {
+            scan.done = true;
+            if (!p.world.isRemote) complete((EntityPlayerMP) p, scan);
+            // Remain in use until the button is released, so holding it neither rescans nor opens the tablet.
+        }
+    }
+}

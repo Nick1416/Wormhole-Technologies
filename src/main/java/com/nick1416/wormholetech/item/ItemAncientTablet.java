@@ -2,6 +2,11 @@ package com.nick1416.wormholetech.item;
 
 import com.nick1416.wormholetech.WormholeTech;
 import com.nick1416.wormholetech.knowledge.KnowledgeData;
+import com.nick1416.wormholetech.knowledge.TabletEchoes;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.EnumAction;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.BlockPos;
 import com.nick1416.wormholetech.knowledge.KnowledgeEvents;
 import com.nick1416.wormholetech.knowledge.KnowledgeMessage;
 import com.nick1416.wormholetech.mode.ModeNetwork;
@@ -26,6 +31,37 @@ public class ItemAncientTablet extends Item {
 
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
+        ItemStack stack = player.getHeldItem(hand);
+        if (!player.isSneaking() && TabletEchoes.start(player, hand)) {
+            return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
+        }
+        return open(world, player, hand);
+    }
+
+    @Override
+    public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side,
+                                           float hitX, float hitY, float hitZ, EnumHand hand) {
+        // Preserve linking and opening the Repository of Knowledge.
+        if (world.getBlockState(pos).getBlock() == com.nick1416.wormholetech.registry.Registration.REPOSITORY && !player.isSneaking())
+            return EnumActionResult.PASS;
+        if (player.isSneaking()) {
+            open(world, player, hand);
+            return EnumActionResult.SUCCESS;
+        }
+        if (TabletEchoes.start(player, hand)) return EnumActionResult.SUCCESS;
+        TabletEchoes.faint(player, pos);
+        return EnumActionResult.PASS;
+    }
+
+    @Override public int getMaxItemUseDuration(ItemStack stack) { return 72000; }
+    @Override public EnumAction getItemUseAction(ItemStack stack) { return EnumAction.NONE; }
+
+    @Override
+    public void onPlayerStoppedUsing(ItemStack stack, World world, EntityLivingBase entity, int timeLeft) {
+        if (entity instanceof EntityPlayer) TabletEchoes.stop((EntityPlayer) entity);
+    }
+
+    private ActionResult<ItemStack> open(World world, EntityPlayer player, EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
         if (!world.isRemote && player instanceof EntityPlayerMP) {
             EntityPlayerMP mp = (EntityPlayerMP) player;

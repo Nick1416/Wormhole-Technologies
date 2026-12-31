@@ -12,7 +12,11 @@ public class NaquadahOreBlock extends Block {
         setSoundType(SoundType.STONE);
     }
 
-    /** Any tool (or a bare hand) harvests it. Mined or blown up, it has a chance to drop Refined Naquadah; Silk Touch drops the ore itself (see DropHandler). */
+    /** Explosions destroy the ore without dropping anything. */
+    @Override
+    public boolean canDropFromExplosion(net.minecraft.world.Explosion explosion) { return false; }
+
+    /** Any tool (or a bare hand) harvests it. Mining gives a chance to drop Refined Naquadah; Silk Touch drops the ore itself (see DropHandler). */
     @Override
     public boolean canHarvestBlock(net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos, net.minecraft.entity.player.EntityPlayer player) { return true; }
 }

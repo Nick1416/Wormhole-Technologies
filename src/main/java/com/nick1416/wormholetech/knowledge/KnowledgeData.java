@@ -122,6 +122,16 @@ public class KnowledgeData extends WorldSavedData {
         return true;
     }
 
+    public NBTTagCompound transmissions(UUID id) { return sub(id, "Transmissions"); }
+    public NBTTagCompound echoData(UUID id) { return sub(id, "Echoes"); }
+    public boolean transmissionsInitialized(UUID id) { return of(id).getBoolean("TransmissionsInitialized"); }
+    public void setTransmissionsInitialized(UUID id) {
+        if (!of(id).getBoolean("TransmissionsInitialized")) {
+            of(id).setBoolean("TransmissionsInitialized", true);
+            markDirty();
+        }
+    }
+
     /** Snapshot for the client GUI: Planets {key: percent}, Tech {key}, Clues {key}, Ascension, RepoLinked. */
     public NBTTagCompound clientView(UUID id) {
         NBTTagCompound out = new NBTTagCompound(), pl = new NBTTagCompound();
@@ -132,6 +142,8 @@ public class KnowledgeData extends WorldSavedData {
         out.setTag("Clues", sub(id, "Clues").copy());
         out.setInteger("Ascension", ascension(id));
         out.setBoolean("RepoLinked", isRepoLinked(id));
+        out.setTag("Transmissions", transmissions(id).copy());
+        TabletEchoes.writeClient(this, id, out);
         return out;
     }
 

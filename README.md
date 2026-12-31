@@ -59,7 +59,7 @@ The Wormhole Duplicator, Unstable Wormhole Duplicator and Wormhole Energy Conver
 - **Getting home**: the return gate (Ancient Gate Frame and its portal) is unbreakable like bedrock: it survives explosions, pistons, withers and dragons, and it never drops an item, so the frame block can't be obtained in survival. It still repairs itself on every arrival as a safety net. Dying on P3X-1416 respawns you in the Overworld, at your bed/spawn point if it is valid there, otherwise at world spawn.
 - **Gate Locator** (compass + iron + Refined Naquadah + Quantum Circuit; crafted only, never given automatically): works like a compass. On P3X-1416 it points to the return gate; in other dimensions it points to the origin gate you last left from, and spins if there is none in that dimension. Right-click shows the distance and direction, e.g. "Return gate: 132 blocks NE".
 - **P3X-1416** (`p3xDimensionId`, default -1416): an alien world with one biome, Naquadah Wastes. Steep hills of dark blue-violet **Naquadric Stone** under pale **Cinder Soil**, a violet sky with rose-amber fog and teal sunsets, teal water, rock spires, the occasional floating rock, glowing **Naquadah Crystals** on the surface and in caves, **Ancient Stone** obelisks and ruins, and small temples everywhere in newly generated chunks, about 1 in 60 chunks (open shrine, closed sanctum or stepped pyramid, each with bookcases inside; about half hold a chest with modest loot). Vanilla hostile mobs spawn at night and in caves as usual, plus the occasional **Emerald Drone**: a small hostile robot that spawns only on the open surface (day or night, alone or in pairs), fights in melee and drops 0-2 emeralds (Looting adds more). There is a spawn egg. Terrain and features near (0, 0) are kept clear so the return gate platform stays safe. Changes only apply to newly generated chunks: chunks that already exist keep the old look.
-- **Naquadah Ore** (natural, oredict `oreNaquadah`): generates only on P3X-1416 (about 11 veins of 4-8 per chunk, y 5-80, plus small exposed clusters on the surface). Needs an iron pickaxe or better. It drops itself; smelt it in a vanilla furnace for Refined Naquadah (shown in JEI). This is separate from the craftable **Synthetic Naquadah Ore**, which yields Refined Naquadah 75% of the time (config `syntheticNaquadahRefineChance`) when mined or blown up, or drops itself with Silk Touch. Vanilla ores do not generate on P3X-1416. Naquadah Crystals drop nothing unless mined with Silk Touch; they are needed for Wormhole Teleport Pads.
+- **Naquadah Ore** (natural, oredict `oreNaquadah`): generates only on P3X-1416 (about 11 veins of 4-8 per chunk, y 5-80, plus small exposed clusters on the surface). Needs an iron pickaxe or better. It drops itself; smelt it in a vanilla furnace for Refined Naquadah (shown in JEI). This is separate from the craftable **Synthetic Naquadah Ore**, which yields Refined Naquadah 75% of the time (config `syntheticNaquadahRefineChance`) when mined, or drops itself with Silk Touch. Vanilla ores do not generate on P3X-1416. Naquadah Crystals drop nothing unless mined with Silk Touch; they are needed for Wormhole Teleport Pads.
 - **P3X-1416 hazards** (newly generated chunks for the worldgen parts):
   - **Dust storms**: P3X has its own weather and never rains (overworld rain no longer reaches it). Roughly every 1.5 days (18000-54000 ticks of clear sky) a storm blows for 3000-9000 ticks: dense rose-amber haze closes visibility to about 28 blocks and dust drifts on the wind. During a storm Emerald Drones see farther (follow range 24 to 40) and move 20% faster.
   - **Crystal caves**: about 1 in 80 chunks hide a sealed pocket (Y 14-38) lined with Naquadric Stone and floored with Naquadah Crystals.
@@ -106,6 +106,27 @@ Intended for Compact Claustrophobia–style and similar 1.12.2 modpacks:
 1. Install Forge 1.12.2
 2. Drop `WormholeTechnologies-0.1.0.jar` into `mods/`
 3. Optionally install Immersive Engineering (tuners) and JEI
+
+## Digital Tablet Echoes
+
+The Digital Tablet's **Echoes** tab carries an ancient broadcast from the Builders. The introduction and Fragment I (Matter) are available from the start. Other fragments appear as **[echo degraded]** until their Echo can be heard, then as **Unidentified Echo**.
+
+Place the corresponding block to make it resonate for you, with subtle particles and a faint hum. Hold right-click with the Digital Tablet while looking at it or standing nearby for about 3 seconds (config \`echoScanTicks\`, default 60; \`echoScanRange\`, default 5 blocks). Sneak + right-click opens the tablet instead. Decoded fragments are saved per player. Players in existing worlds retain the fragments they had already earned. Operators can use \`/wormholetech decodeall [player]\`.
+
+| Fragment | Echo source |
+| --- | --- |
+| I — Matter | Available from the start |
+| II — Power | Place Synthetic Naquadah Ore (or a Block of Refined Naquadah if the ore was mined before scanning) |
+| III — Assembly | Place a Naquadah Generator |
+| IV — Trajectories | Complete a Quantum Assembly Chamber |
+| V — The Gate | Place a High Energy Refiner |
+| VI — Discovery | Complete a gate frame with an adjacent Dialing Computer |
+| VII — Folded Paths | P3X-1416: return gate or Ancient Stone ruins |
+| VIII — Pressure | Place a Naquadah Reactor; or Derelict Vessel: Modulator Cradle, Quantum Field Modulator or return gate |
+| IX — Moon Miners | Tal'Vora: Xeno Lamps, Neutronium Reactor or Sacred Quantum Field Modulator; Sel'Vora: mining sites or Vorani Research Consoles; or place a Hydrothermal Pressurizer |
+| X — Bent Time | Utopis: Archive Console; Elyndra: dead gate or quartz shrines; or place a Chrono Field Generator |
+
+Planet Echoes become audible there after the player has placed a High Energy Refiner, completed a gate, or obtained Aetherius or a Dialing Computer. Later planets also respond if the player has previously visited P3X-1416.
 
 ## Configuration
 
