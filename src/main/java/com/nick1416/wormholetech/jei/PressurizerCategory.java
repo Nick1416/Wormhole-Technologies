@@ -53,7 +53,9 @@ public class PressurizerCategory implements IRecipeCategory<PressurizerCategory.
         s.set(5, ing.getOutputs(VanillaTypes.ITEM).get(0));
     }
 
-    public static List<Wrapper> recipes() { return Collections.singletonList(new Wrapper()); }
+    public static List<Wrapper> recipes() {
+        return PressurizerRecipe.hasAluminum() ? Collections.singletonList(new Wrapper()) : Collections.<Wrapper>emptyList();
+    }
 
     private static List<ItemStack> withCount(List<ItemStack> l, int n) {
         for (ItemStack s : l) s.setCount(n);

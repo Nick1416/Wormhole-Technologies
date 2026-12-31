@@ -35,8 +35,10 @@ public final class ModConfig {
     /** Ticks a full Aetherius lasts at quantum clock +1 (and takes to recover fully at -1). */
     public static int aetheriusDecayTicks = 36_000;
     public static int refinedNaquadahBlockDecayTicks = 12_000;
-    /** Percent chance a Synthetic Naquadah Ore block yields 1 Refined Naquadah when mined or blown up (Silk Touch: the ore itself). */
+    /** Percent chance a Synthetic Naquadah Ore block yields 1 Refined Naquadah when mined (Silk Touch: the ore itself). */
     public static int syntheticNaquadahRefineChance = 75;
+    public static int echoScanTicks = 60;
+    public static int echoScanRange = 5;
     public static int highEnergyRefinerBuffer = 1_000_000;
     public static int highEnergyRefinerMaxReceive = 10_000;
 
@@ -195,8 +197,23 @@ public final class ModConfig {
                 Integer.MAX_VALUE, "Game ticks one Block of Refined Naquadah keeps a wormhole connection open "
                         + "(Duplicators, Energy Converter) before it becomes an Unstable Block of Naquadah (20 ticks = 1 s; 12000 = 10 min)");
 
+        // Forge does not mark a config as changed when only a comment changes; refresh the old wording.
+        boolean refreshSyntheticComment = false;
+        try {
+            if (file.isFile()) {
+                String raw = new String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                refreshSyntheticComment = raw.contains("drops 1 Refined Naquadah when mined or blown up");
+            }
+        } catch (java.io.IOException ignored) {
+            // The normal Forge config handling still applies.
+        }
         syntheticNaquadahRefineChance = cfg.getInt("syntheticNaquadahRefineChance", "synthetic_naquadah", 75, 0, 100,
-                "Percent chance a Synthetic Naquadah Ore block drops 1 Refined Naquadah when mined or blown up (otherwise nothing; Silk Touch drops the ore itself)");
+                "Percent chance a Synthetic Naquadah Ore block drops 1 Refined Naquadah when mined (otherwise nothing; Silk Touch drops the ore itself)");
+
+        echoScanTicks = cfg.getInt("echoScanTicks", "echoes", 60, 1, 1200,
+                "Ticks the player must hold right-click with the Digital Tablet to decode an Echo (20 ticks = 1 second)");
+        echoScanRange = cfg.getInt("echoScanRange", "echoes", 5, 1, 16,
+                "Distance in blocks from an Echo source within which the Digital Tablet can scan it");
 
         final String sg = "stargate";
         stargateEnabled = cfg.getBoolean("stargateEnabled", sg, true,
@@ -350,7 +367,7 @@ public final class ModConfig {
         wormholePadTeleportCooldownTicks = cfg.getInt("wormholePadTeleportCooldownTicks", pads, 60, 0, Integer.MAX_VALUE,
                 "Cooldown after a pad teleport in ticks");
 
-        if (cfg.hasChanged()) {
+        if (cfg.hasChanged() || refreshSyntheticComment) {
             cfg.save();
         }
     }

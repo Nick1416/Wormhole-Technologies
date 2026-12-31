@@ -126,6 +126,11 @@ public final class KnowledgeEvents {
                 anyNew |= d.unlockClue(id, "p3x_hydrothermal");
             }
         }
+        if (planet == Planets.P3X && !d.echoData(id).getBoolean("VisitedP3X")) {
+            d.echoData(id).setBoolean("VisitedP3X", true);
+            d.markDirty();
+        }
+        TabletTransmissions.update(p, d);
         return anyNew;
     }
 
@@ -145,5 +150,6 @@ public final class KnowledgeEvents {
         if (anyNew) {
             notifyNewNote(mp, d);
         }
+        TabletEchoes.syncIfChanged(mp, d);
     }
 }

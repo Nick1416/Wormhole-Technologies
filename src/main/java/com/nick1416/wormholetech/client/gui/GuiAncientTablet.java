@@ -1,6 +1,8 @@
 package com.nick1416.wormholetech.client.gui;
 
 import com.nick1416.wormholetech.knowledge.TabletClues;
+import com.nick1416.wormholetech.knowledge.TabletEchoes;
+import com.nick1416.wormholetech.knowledge.TabletTransmissions;
 import com.nick1416.wormholetech.registry.Registration;
 import com.nick1416.wormholetech.util.TextArgs;
 import net.minecraft.client.audio.PositionedSoundRecord;
@@ -12,6 +14,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
@@ -27,7 +30,7 @@ import java.util.List;
 /**
  * Digital Tablet GUI with 3 tabs:
  *  0 — Notes & Clues (discovery-driven field log)
- *  1 — Guide (all translated technology fragments with JEI hover/click support)
+ *  1 — Echoes (decoded fragments of the Builders' broadcast with JEI hover/click support)
  *  2 — Repository (portable Repository of Knowledge once linked to a Repository block)
  */
 @SideOnly(Side.CLIENT)
@@ -68,9 +71,31 @@ public class GuiAncientTablet extends GuiScreen {
     public void setData(NBTTagCompound knowledgeData) {
         this.data = knowledgeData != null ? knowledgeData.copy() : new NBTTagCompound();
         this.repoPanel.setData(this.data);
+        if (fontRenderer != null && !leaves.isEmpty()) {
+            int current = page < leaves.size() ? leaves.get(page).page : 0;
+            int part = page < leaves.size() ? leaves.get(page).part : 0;
+            paginate();
+            int selected = -1;
+            for (int i = 0; i < leaves.size(); i++) {
+                if (leaves.get(i).page == current) {
+                    if (selected < 0) selected = i;
+                    if (leaves.get(i).part == part) { selected = i; break; }
+                }
+            }
+            if (selected >= 0) page = selected;
+        }
     }
 
     private void initGuidePages() {
+        pages.add(new Page(
+                "gui.wormholetech.tablet.intro.title",
+                new String[] {
+                        "gui.wormholetech.tablet.intro.l1",
+                        "gui.wormholetech.tablet.intro.l2",
+                        "gui.wormholetech.tablet.intro.l3",
+                        "gui.wormholetech.tablet.intro.l4"
+                },
+                null));
         pages.add(new Page(
                 "gui.wormholetech.tablet.p0.title",
                 new String[] {
@@ -78,8 +103,7 @@ public class GuiAncientTablet extends GuiScreen {
                         TextFormatting.OBFUSCATED + "yyyyyyyyyyyyyyyy",
                         "",
                         "gui.wormholetech.tablet.p0.l1",
-                        "gui.wormholetech.tablet.p0.l2",
-                        "gui.wormholetech.tablet.p0.l3"
+                        "gui.wormholetech.tablet.p0.l2"
                 },
                 null));
         pages.add(new Page(
@@ -92,7 +116,6 @@ public class GuiAncientTablet extends GuiScreen {
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.NAQUADAH_ORE),
-                        new ItemStack(net.minecraft.init.Blocks.TNT),
                         new ItemStack(Registration.REFINED_NAQUADAH)
                 }));
         pages.add(new Page(
@@ -191,6 +214,62 @@ public class GuiAncientTablet extends GuiScreen {
                         new ItemStack(Registration.NEUTRONIUM_INGOT),
                         new ItemStack(Registration.RAW_XENOLITH)
                 }));
+        if (!com.nick1416.wormholetech.pressurizer.PressurizerRecipe.hasAluminum()) {
+            pages.removeIf(p -> "gui.wormholetech.tablet.p9.title".equals(p.titleKey));
+        }
+        List<Page> ordered = new ArrayList<Page>();
+        ordered.add(pages.get(0));
+        for (String id : TabletTransmissions.IDS)
+            for (Page candidate : pages)
+                if (id.equals(TabletTransmissions.idOf(candidate.titleKey))) ordered.add(candidate);
+        pages.clear();
+        pages.addAll(ordered);
+    }
+
+    private Page visiblePage(Page p) {
+        String id = TabletTransmissions.idOf(p.titleKey);
+        if ("intro".equals(id)) {
+            List<String> lines = new ArrayList<String>(java.util.Arrays.asList(p.lines));
+            for (String f : TabletTransmissions.IDS) {
+                if (!TabletEchoes.audible(data, f)) continue;
+                lines.add(TextFormatting.AQUA + I18n.format("gui.wormholetech.tablet.echo.unidentified")
+                        + TextFormatting.RESET + " — " + echoHint(f));
+            }
+            return new Page(p.titleKey, lines.toArray(new String[0]), null);
+        }
+        if (TabletTransmissions.isUnlocked(data, p.titleKey)) return p;
+        if (TabletEchoes.audible(data, id)) {
+            return new Page(p.titleKey, new String[] {
+                TextFormatting.AQUA + I18n.format("gui.wormholetech.tablet.echo.unidentified") + TextFormatting.RESET,
+                echoHint(id),
+                echoScanInstruction()
+            }, null);
+        }
+        return new Page(p.titleKey, new String[] {
+            TextFormatting.DARK_GRAY + I18n.format("gui.wormholetech.tablet.echo.degraded")
+        }, null);
+    }
+
+    private String echoHint(String f) {
+        NBTTagList sources = data.getTagList("EchoSources", 10);
+        boolean built = false;
+        for (int i = 0; i < sources.tagCount(); i++)
+            if (f.equals(sources.getCompoundTagAt(i).getString("Fragment"))) built = true;
+        if (built) return I18n.format("gui.wormholetech.tablet.echo.built");
+        if ("p11".equals(f) && mc != null && mc.player != null
+                && mc.player.world.provider.getDimension() == data.getCompoundTag("EchoDims").getInteger("selvora"))
+            return I18n.format("gui.wormholetech.tablet.echo.hint.selvora");
+        if ("p9".equals(f)) return I18n.format("gui.wormholetech.tablet.echo.hint.derelict");
+        if ("p10".equals(f) && mc != null && mc.player != null
+                && mc.player.world.provider.getDimension() == data.getCompoundTag("EchoDims").getInteger("elyndra"))
+            return I18n.format("gui.wormholetech.tablet.echo.hint.elyndra");
+        return I18n.format("gui.wormholetech.tablet.echo.hint." + f);
+    }
+
+    private String echoScanInstruction() {
+        int ticks = data.hasKey("EchoScanTicks") ? data.getInteger("EchoScanTicks") : com.nick1416.wormholetech.ModConfig.echoScanTicks;
+        int range = data.hasKey("EchoScanRange") ? data.getInteger("EchoScanRange") : com.nick1416.wormholetech.ModConfig.echoScanRange;
+        return I18n.format("gui.wormholetech.tablet.echo.scan", TextArgs.duration(ticks), range);
     }
 
     /** Any oredict blockTitanium (including this mod's Titanium Block), else the Ancient Gate Frame. */
@@ -222,7 +301,7 @@ public class GuiAncientTablet extends GuiScreen {
         int wrapW = contentW() - 8;
         int full = contentH() - 16 - 18 - 4; // below title, above footer
         for (int pi = 0; pi < pages.size(); pi++) {
-            Page p = pages.get(pi);
+            Page p = visiblePage(pages.get(pi));
             List<String> rows = new ArrayList<String>();
             for (int i = 0; i < p.lines.length; i++) {
                 String line = p.lines[i];
@@ -419,11 +498,11 @@ public class GuiAncientTablet extends GuiScreen {
     private void drawGuideTab(int cx, int cy, int cw, int ch, int mx, int my) {
         if (leaves.isEmpty()) paginate();
         Leaf leaf = leaves.get(page);
-        Page p = pages.get(leaf.page);
+        Page p = visiblePage(pages.get(leaf.page));
 
         drawRect(cx, cy, cx + cw, cy + ch - 18, 0xFF0A1118);
 
-        String head = title(p, leaf.page) + (leaf.parts > 1 ? " (" + (leaf.part + 1) + "/" + leaf.parts + ")" : "");
+        String head = title(p, leaf.page - 1) + (leaf.parts > 1 ? " (" + (leaf.part + 1) + "/" + leaf.parts + ")" : "");
         fontRenderer.drawString(RepositoryPanel.trim(fontRenderer, head, cw - 8), cx + 4, cy + 4, 0x7FF0E6);
 
         int y = cy + 16;
@@ -610,10 +689,16 @@ public class GuiAncientTablet extends GuiScreen {
 
     private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
 
-    private static String title(Page p, int index) {
+    private String title(Page p, int index) {
         String t = I18n.format(p.titleKey);
         int dash = t.indexOf(" \u2014 ");
-        if (!t.startsWith("Fragment ") || dash < 0 || index >= ROMAN.length) return t;
+        if (!t.startsWith("Fragment ") || dash < 0 || index < 0 || index >= ROMAN.length) return t;
+        if (!TabletTransmissions.isUnlocked(data, p.titleKey)) {
+            String id = TabletTransmissions.idOf(p.titleKey);
+            String hidden = I18n.format(TabletEchoes.audible(data, id)
+                    ? "gui.wormholetech.tablet.echo.unidentified" : "gui.wormholetech.tablet.echo.degraded");
+            return "Fragment " + ROMAN[index] + " \u2014 " + hidden;
+        }
         return "Fragment " + ROMAN[index] + t.substring(dash);
     }
 

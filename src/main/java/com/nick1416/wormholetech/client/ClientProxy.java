@@ -198,6 +198,7 @@ public class ClientProxy extends com.nick1416.wormholetech.common.CommonProxy {
 	    Minecraft mc = Minecraft.getMinecraft();
 	    mc.addScheduledTask(() -> {
 	        lastKnowledge = data != null ? data.copy() : new net.minecraft.nbt.NBTTagCompound();
+	        com.nick1416.wormholetech.knowledge.TabletEchoes.clientData = lastKnowledge;
 	        if (mode == com.nick1416.wormholetech.knowledge.KnowledgeMessage.MODE_SYNC_ONLY) {
 	            if (mc.currentScreen instanceof com.nick1416.wormholetech.client.gui.GuiRepository)
 	                ((com.nick1416.wormholetech.client.gui.GuiRepository) mc.currentScreen).setData(lastKnowledge);

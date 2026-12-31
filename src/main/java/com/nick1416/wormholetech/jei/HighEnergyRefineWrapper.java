@@ -46,7 +46,7 @@ public class HighEnergyRefineWrapper implements IRecipeWrapper {
             int ticks = recipe.recipe.ticks();
             return Arrays.asList(
                     I18n.format("jei.wormholetech.high_energy_refine.tooltip"),
-                    I18n.format("jei.wormholetech.high_energy_refine.time", String.format("%,d", ticks), formatTime(ticks)),
+                    I18n.format("jei.wormholetech.high_energy_refine.time", formatTime(ticks)),
                     I18n.format("jei.wormholetech.high_energy_refine.energy",
                             String.format("%,d", (long) ticks * ModConfig.highEnergyRefinerRfPerTick)));
         }

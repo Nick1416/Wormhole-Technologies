@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "wormholetech:ancient_tablet"
+    },
+    "title": {
+      "translate": "advancements.wormholetech.first_echo.title"
+    },
+    "description": {
+      "translate": "advancements.wormholetech.first_echo.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "parent": "wormholetech:discovery",
+  "criteria": {
+    "decoded": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

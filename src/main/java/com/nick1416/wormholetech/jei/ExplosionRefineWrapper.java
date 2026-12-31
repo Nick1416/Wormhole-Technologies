@@ -4,7 +4,6 @@ import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.I18n;
 
 import java.util.Collections;
 import java.util.List;
@@ -24,13 +23,13 @@ public class ExplosionRefineWrapper implements IRecipeWrapper {
 
     @Override
     public void drawInfo(Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) {
-        minecraft.fontRenderer.drawString(I18n.format("jei.wormholetech.explosion_refine.hint"), 2, 2, 0x444444);
+        minecraft.fontRenderer.drawString(com.nick1416.wormholetech.util.TextArgs.format("jei.wormholetech.explosion_refine.hint"), 2, 2, 0x444444);
     }
 
     @Override
     public List<String> getTooltipStrings(int mouseX, int mouseY) {
         if (mouseY < 14) {
-            return Collections.singletonList(I18n.format("jei.wormholetech.explosion_refine.tooltip"));
+            return Collections.singletonList(com.nick1416.wormholetech.util.TextArgs.format("jei.wormholetech.explosion_refine.tooltip"));
         }
         return Collections.emptyList();
     }
