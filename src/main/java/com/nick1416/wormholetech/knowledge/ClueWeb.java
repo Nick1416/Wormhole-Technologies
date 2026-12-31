@@ -1,0 +1,319 @@
+package com.nick1416.wormholetech.knowledge;
+
+import com.nick1416.wormholetech.stargate.GateNetwork;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ResourceLocation;
+
+import java.util.*;
+
+/** Per-player clue web. Definitions stay common; KnowledgeData saves each player's discoveries. */
+public final class ClueWeb {
+    private ClueWeb() {}
+
+    public static final class Node {
+        public final String id, icon, advancement, legacyVisit;
+        public final int x, y, planet, gateBit;
+        Node(String id, int x, int y, String icon, int planet, String advancement, int gateBit, String legacyVisit) {
+            this.id=id; this.x=x; this.y=y; this.icon=icon; this.planet=planet;
+            this.advancement=advancement; this.gateBit=gateBit; this.legacyVisit=legacyVisit;
+        }
+    }
+    public static final class Fact {
+        public final String id, node, when;
+        final String[] legacy;
+        Fact(String id, String node, String when, String legacy) {
+            this.id=id; this.node=node; this.when=when;
+            this.legacy=legacy.isEmpty()?new String[0]:legacy.split(",");
+        }
+    }
+    private static final class Link {
+        final String a,b,when;
+        Link(String a,String b,String when){this.a=a;this.b=b;this.when=when;}
+    }
+    public static final Node[] NODES = {
+        new Node("matter", 0, 0, "ITEM_NAQUADAH_ORE", 0, "", -1, ""),
+        new Node("power", 150, -58, "ITEM_NAQUADAH_GENERATOR", 0, "", -1, ""),
+        new Node("refining", 150, 58, "ITEM_HIGH_ENERGY_REFINER", 0, "", -1, ""),
+        new Node("assembly", 300, -58, "ITEM_QUANTUM_ASSEMBLY_CONTROLLER", 0, "", -1, ""),
+        new Node("aetherius", 300, 58, "AETHERIUS", 0, "", -1, ""),
+        new Node("gate", 450, 0, "ITEM_DIALING_COMPUTER", 0, "", -1, ""),
+        new Node("p3x", 600, -65, "ITEM_ANCIENT_STONE", 1, "p3x_1416", 0, "p3x_arrival"),
+        new Node("hydro", 600, -195, "ITEM_ASHEN_REGOLITH", 1, "p3x_1416", 0, "p3x_arrival"),
+        new Node("derelict", 600, 65, "ITEM_HULL_PLATING", 2, "derelict_vessel", 1, "derelict_arrival"),
+        new Node("vorani", 750, -125, "RAW_XENOLITH", 3, "tal_vora", 3, ""),
+        new Node("selvora", 900, -65, "NEUTRONIUM_SUPERCONDUCTOR", 4, "sel_vora", 4, ""),
+        new Node("utopis", 750, 65, "ITEM_UTOPIS_CONSOLE", 6, "utopis", 6, "utopis_arrival"),
+        new Node("time", 900, 125, "TIME_DILATED_CHIP", 0, "", -1, ""),
+        new Node("elyndra", 1050, 0, "ITEM_ELYNDRA_NAQUADAH_ORE", 5, "leap_of_faith", 5, "elyndra_arrival")
+    };
+    public static final Fact[] FACTS = {
+        new Fact("matter_craft", "matter", "start", "ow_synthetic"),
+        new Fact("matter_mine", "matter", "start", "ow_synthetic"),
+        new Fact("matter_more", "matter", "t:p3", "ow_naquadah"),
+        new Fact("matter_compress", "matter", "i:ITEM_COMPRESSED_NAQUADAH|i:GEM|i:PICKAXE|t:p6|i:AETHERIUS", "ow_chamber"),
+        new Fact("power_generator", "power", "c:ow_naquadah|t:p3|i:ITEM_NAQUADAH_GENERATOR", "ow_synthetic"),
+        new Fact("power_fade", "power", "t:p3", "ow_refiner"),
+        new Fact("power_refiner", "power", "i:ITEM_NAQUADAH_GENERATOR|i:ITEM_HIGH_ENERGY_REFINER|a:high_energy_refiner", "ow_refiner"),
+        new Fact("power_reactor", "power", "i:ITEM_NAQUADAH_REACTOR|a:naquadah_reactor|t:p4", "ow_naquadah"),
+        new Fact("refine_silicon", "refining", "t:p3|i:ITEM_HIGH_ENERGY_REFINER|a:high_energy_refiner", "ow_refiner"),
+        new Fact("refine_diamond", "refining", "t:p4|i:GEM", "ow_refiner"),
+        new Fact("refine_circuits", "refining", "c:ow_chamber", "ow_chamber"),
+        new Fact("refine_quartz", "refining", "v:p3x&c:p3x_hydrothermal", "p3x_hydrothermal"),
+        new Fact("assembly_build", "assembly", "i:ITEM_NAQUADAH_GENERATOR|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber|t:p4", "ow_assembly"),
+        new Fact("assembly_frame", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_FRAME|a:quantum_assembly_chamber", "ow_assembly"),
+        new Fact("assembly_control", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber", "ow_assembly"),
+        new Fact("assembly_diamond", "assembly", "i:GEM|i:PICKAXE|t:p6", "ow_chamber"),
+        new Fact("aetherius_make", "aetherius", "i:AETHERIUS|a:aetherius|t:p6", "ow_aetherius"),
+        new Fact("aetherius_time", "aetherius", "i:AETHERIUS|a:aetherius|t:p7", "ow_aetherius"),
+        new Fact("gate_build", "gate", "t:p7|anyv", "p3x_arrival,derelict_arrival,talvora_arrival,utopis_arrival,elyndra_arrival"),
+        new Fact("gate_dial", "gate", "t:p7|i:ITEM_DIALING_COMPUTER|anyv", ""),
+        new Fact("gate_return", "gate", "t:p0|i:GATE_LOCATOR", "p3x_arrival"),
+        new Fact("gate_pads", "gate", "v:p3x&t:p8|i:ITEM_WORMHOLE_PAD", ""),
+        new Fact("p3x_builders", "p3x", "v:p3x", "p3x_arrival"),
+        new Fact("p3x_materials", "p3x", "i:ITEM_NAQUADAH_CRYSTAL|i:ITEM_NATURAL_NAQUADAH_ORE|a:naquadah_crystal|t:p8", "p3x_arrival"),
+        new Fact("p3x_research", "p3x", "t:p8|r:1", "p3x_arrival"),
+        new Fact("p3x_elyndra", "p3x", "c:p3x_elyndra_lead", "p3x_elyndra_lead"),
+        new Fact("hydro_pools", "hydro", "c:p3x_hydrothermal", "p3x_hydrothermal"),
+        new Fact("hydro_refine", "hydro", "t:p8|t:p9", "p3x_hydrothermal"),
+        new Fact("derelict_search", "derelict", "v:derelict", "derelict_arrival"),
+        new Fact("derelict_logs", "derelict", "t:p9|r:2", "derelict_arrival"),
+        new Fact("derelict_modulator", "derelict", "c:derelict_qfm", "derelict_qfm"),
+        new Fact("derelict_utopis", "derelict", "c:derelict_utopis_lead", "derelict_utopis_lead"),
+        new Fact("vorani_home", "vorani", "v:vorani", "talvora_arrival"),
+        new Fact("vorani_research", "vorani", "r:3|t:p11", "talvora_arrival"),
+        new Fact("vorani_moon", "vorani", "k:sel_vora_address", ""),
+        new Fact("vorani_miners", "vorani", "t:p11", "selvora_arrival"),
+        new Fact("selvora_pits", "selvora", "v:selvora", "selvora_arrival"),
+        new Fact("selvora_peace", "selvora", "t:p11|r:4|a:miner_drone", "selvora_arrival"),
+        new Fact("selvora_super", "selvora", "c:selvora_superconductor", "selvora_superconductor"),
+        new Fact("selvora_storm", "selvora", "i:NEUTRONIUM_SUPERCONDUCTOR|r:4", "selvora_superconductor"),
+        new Fact("utopis_gravity", "utopis", "v:utopis", "utopis_arrival"),
+        new Fact("utopis_towers", "utopis", "r:6|t:p10", "utopis_arrival"),
+        new Fact("utopis_archives", "utopis", "c:utopis_console", "utopis_console"),
+        new Fact("utopis_droids", "utopis", "c:utopis_console|c:utopis_dilation", "utopis_arrival,utopis_console"),
+        new Fact("time_chip", "time", "v:utopis&c:utopis_dilation|v:utopis&c:utopis_console|v:elyndra&c:utopis_dilation", "utopis_dilation"),
+        new Fact("time_network", "time", "i:TIME_DILATED_CHIP|i:ITEM_GATE_NETWORK_COMPUTER|t:p10", ""),
+        new Fact("time_chrono", "time", "t:p10|a:chrono_field_generator", ""),
+        new Fact("elyndra_arrival", "elyndra", "v:elyndra", "elyndra_arrival"),
+        new Fact("elyndra_sanctuary", "elyndra", "r:5|t:p10|a:ascended_guide", "elyndra_arrival"),
+        new Fact("elyndra_echo", "elyndra", "t:p10", "")
+    };
+    private static final Link[] LINKS = {
+        new Link("matter", "power", ""),
+        new Link("matter", "refining", ""),
+        new Link("power", "refining", "f:power_refiner"),
+        new Link("power", "assembly", ""),
+        new Link("refining", "aetherius", "f:refine_circuits"),
+        new Link("assembly", "aetherius", "f:assembly_control"),
+        new Link("assembly", "gate", "f:aetherius_make"),
+        new Link("aetherius", "gate", ""),
+        new Link("gate", "p3x", ""),
+        new Link("gate", "derelict", "v:p3x"),
+        new Link("p3x", "hydro", "c:p3x_hydrothermal"),
+        new Link("p3x", "vorani", "never"),
+        new Link("vorani", "selvora", "k:sel_vora_address"),
+        new Link("derelict", "utopis", "c:derelict_utopis_lead"),
+        new Link("utopis", "time", "c:utopis_console|c:utopis_dilation"),
+        new Link("time", "aetherius", "never"),
+        new Link("p3x", "elyndra", "c:p3x_elyndra_lead"),
+        new Link("selvora", "elyndra", "f:selvora_storm"),
+        new Link("derelict", "vorani", "i:INTERGALACTIC_COORDINATES")
+    };
+
+    public static Node node(String id) {
+        for (Node n:NODES) if(n.id.equals(id)) return n;
+        return null;
+    }
+    private static NBTTagCompound child(NBTTagCompound p,String k) {
+        if(!p.hasKey(k,10)) p.setTag(k,new NBTTagCompound());
+        return p.getCompoundTag(k);
+    }
+    /** Initialize a player's web, converting the old clue unlocks once. */
+    static boolean initialize(NBTTagCompound player, boolean existing) {
+        if(player.hasKey("ClueWeb",10)) return false;
+        NBTTagCompound w=new NBTTagCompound();
+        player.setTag("ClueWeb",w);
+        for(String k:new String[]{"Nodes","Facts","ViewedNodes","ViewedFacts","Visits","PendingLegacy","Legacy"})
+            w.setTag(k,new NBTTagCompound());
+        NBTTagCompound old=player.getCompoundTag("Clues");
+        if(existing) {
+            NBTTagCompound legacy=old.copy();
+            for(TabletClues.Category cat:TabletClues.CATEGORIES)
+                for(String c:cat.clues) if(TabletClues.isStarter(c)) legacy.setBoolean(c,true);
+            w.setTag("Legacy",legacy.copy());
+            // Before this update, Moon Miners could also grant the Vorani clue outside Tal'Vora.
+            if(legacy.getBoolean("talvora_arrival") && !player.getCompoundTag("Transmissions").getBoolean("p11"))
+                w.getCompoundTag("Visits").setBoolean(Planets.KEYS[Planets.TAL_VORA],true);
+            for(Fact f:FACTS) for(String c:f.legacy)
+                if(legacy.getBoolean(c)) w.getCompoundTag("PendingLegacy").setBoolean(f.id,true);
+            for(Node n:NODES) if(n.planet>0 && !n.legacyVisit.isEmpty() && legacy.getBoolean(n.legacyVisit))
+                w.getCompoundTag("Visits").setBoolean(Planets.KEYS[n.planet],true);
+        }
+        applyLegacy(w);
+        for(Fact f:FACTS) if("start".equals(f.when)) unlock(w,f);
+        return true;
+    }
+
+    private static boolean allowed(NBTTagCompound w,Node n) {
+        if(n.planet>0) return w.getCompoundTag("Visits").getBoolean(Planets.KEYS[n.planet]);
+        if("time".equals(n.id)) {
+            NBTTagCompound v=w.getCompoundTag("Visits");
+            return v.getBoolean(Planets.KEYS[Planets.UTOPIS]) || v.getBoolean(Planets.KEYS[Planets.ELYNDRA]);
+        }
+        return true;
+    }
+    private static boolean unlock(NBTTagCompound w,Fact f) {
+        Node n=node(f.node);
+        if(n==null || !allowed(w,n)) return false;
+        NBTTagCompound fs=w.getCompoundTag("Facts");
+        if(fs.getBoolean(f.id)) return false;
+        // Secondary time facts should not reveal the topic before its first fact.
+        if("time".equals(n.id) && !"time_chip".equals(f.id) && !fs.getBoolean("time_chip")) return false;
+        fs.setBoolean(f.id,true);
+        w.getCompoundTag("Nodes").setBoolean(n.id,true);
+        return true;
+    }
+    private static boolean applyLegacy(NBTTagCompound w) {
+        NBTTagCompound pending=w.getCompoundTag("PendingLegacy");
+        boolean changed=false;
+        for(Fact f:FACTS) if(pending.getBoolean(f.id) && allowed(w,node(f.node))) {
+            unlock(w,f);
+            w.getCompoundTag("ViewedFacts").setBoolean(f.id,true);
+            w.getCompoundTag("ViewedNodes").setBoolean(f.node,true);
+            pending.removeTag(f.id);
+            changed=true;
+        }
+        return changed;
+    }
+
+    private static final Map<String,Item> ITEMS=new HashMap<>();
+    public static Item item(String field) {
+        if(ITEMS.containsKey(field)) return ITEMS.get(field);
+        Item found=null;
+        for(Class<?> c:new Class<?>[]{com.nick1416.wormholetech.registry.Registration.class,com.nick1416.wormholetech.item.HardDiamond.class}) {
+            try {
+                Object o=c.getField(field).get(null);
+                if(o instanceof Item) {found=(Item)o;break;}
+            } catch(ReflectiveOperationException ignored) {}
+        }
+        if(found!=null) ITEMS.put(field,found);
+        return found;
+    }
+
+    private static final class Context {
+        final EntityPlayerMP p; final KnowledgeData d; final UUID id; final NBTTagCompound w;
+        final Set<Item> inv=new HashSet<>();
+        Context(EntityPlayerMP p,KnowledgeData d) {
+            this.p=p;this.d=d;this.id=p.getUniqueID();this.w=d.clueWeb(id);
+            for(int i=0;i<p.inventory.getSizeInventory();i++) {
+                ItemStack s=p.inventory.getStackInSlot(i);
+                if(!s.isEmpty()) inv.add(s.getItem());
+            }
+        }
+        boolean adv(String a) {
+            if(p.mcServer==null || a.isEmpty()) return false;
+            Advancement adv=p.mcServer.getAdvancementManager().getAdvancement(new ResourceLocation("wormholetech",a));
+            return adv!=null && p.getAdvancements().getProgress(adv).isDone();
+        }
+        boolean test(String expr) {
+            if(expr==null || expr.isEmpty() || "start".equals(expr)) return true;
+            for(String alt:expr.split("\\|")) {
+                boolean all=true;
+                for(String term:alt.split("&")) if(!term(term)){all=false;break;}
+                if(all) return true;
+            }
+            return false;
+        }
+        boolean term(String t) {
+            if("never".equals(t)) return false;
+            if("anyv".equals(t)) return !w.getCompoundTag("Visits").hasNoTags();
+            int colon=t.indexOf(':');
+            if(colon<0) throw new IllegalArgumentException("Unknown clue condition: "+t);
+            String k=t.substring(0,colon),v=t.substring(colon+1);
+            switch(k) {
+                case "c": return d.hasClue(id,v);
+                case "t": return d.transmissions(id).getBoolean(v);
+                case "a": return adv(v);
+                case "i": return inv.contains(item(v));
+                case "k": return d.hasTech(id,v);
+                case "r": return d.percent(id,Integer.parseInt(v))>0;
+                case "f": return w.getCompoundTag("Facts").getBoolean(v);
+                case "v": {Node n=node(v);return n!=null && w.getCompoundTag("Visits").getBoolean(Planets.KEYS[n.planet]);}
+                default: throw new IllegalArgumentException("Unknown clue condition: "+t);
+            }
+        }
+    }
+
+    public static boolean update(EntityPlayer player,KnowledgeData d) {
+        if(!(player instanceof EntityPlayerMP) || player.world.isRemote) return false;
+        EntityPlayerMP p=(EntityPlayerMP)player;
+        Context c=new Context(p,d);
+        NBTTagCompound w=c.w, visits=w.getCompoundTag("Visits");
+        int here=Planets.indexOf(p.world.provider.getDimension());
+        int mask=p.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG).getInteger(GateNetwork.VISITED_TAG);
+        boolean changed=false;
+        NBTTagCompound legacy=w.getCompoundTag("Legacy");
+        for(Node n:NODES) if(n.planet>0) {
+            boolean visited=here==n.planet || (mask & (1<<n.gateBit))!=0 || c.adv(n.advancement)
+                || (!n.legacyVisit.isEmpty() && legacy.getBoolean(n.legacyVisit));
+            String key=Planets.KEYS[n.planet];
+            if(visited && !visits.getBoolean(key)){visits.setBoolean(key,true);changed=true;}
+        }
+        if(applyLegacy(w)) changed=true;
+
+        boolean fresh=false;
+        // Two passes allow facts that depend on another fact to settle.
+        for(int pass=0;pass<2;pass++) for(Fact f:FACTS) {
+            if(!w.getCompoundTag("Facts").getBoolean(f.id) && allowed(w,node(f.node)) && c.test(f.when))
+                fresh |= unlock(w,f);
+        }
+        NBTTagList links=new NBTTagList();
+        NBTTagCompound nodes=w.getCompoundTag("Nodes");
+        for(Link l:LINKS) {
+            boolean a=nodes.getBoolean(l.a),b=nodes.getBoolean(l.b);
+            if(a && b) {
+                NBTTagCompound e=new NBTTagCompound();
+                e.setString("From",l.a);e.setString("To",l.b);links.appendTag(e);
+            } else if(a && !b && c.test(l.when)) {
+                Node from=node(l.a),to=node(l.b);
+                // Only a direction is sent for an undiscovered destination.
+                double dx=to.x-from.x,dy=to.y-from.y,len=Math.sqrt(dx*dx+dy*dy);
+                NBTTagCompound e=new NBTTagCompound();
+                e.setString("From",l.a);
+                e.setInteger("DX",(int)Math.round(dx/len*100));
+                e.setInteger("DY",(int)Math.round(dy/len*100));
+                links.appendTag(e);
+            }
+        }
+        if(!links.equals(w.getTagList("Links",10))) {w.setTag("Links",links);changed=true;}
+        if(changed || fresh) d.markDirty();
+        return fresh;
+    }
+
+    public static boolean isNew(NBTTagCompound w,String node) {
+        if(!w.getCompoundTag("Nodes").getBoolean(node)) return false;
+        if(!w.getCompoundTag("ViewedNodes").getBoolean(node)) return true;
+        for(Fact f:FACTS) if(f.node.equals(node) && w.getCompoundTag("Facts").getBoolean(f.id)
+                && !w.getCompoundTag("ViewedFacts").getBoolean(f.id)) return true;
+        return false;
+    }
+    public static void markViewed(NBTTagCompound w,String node) {
+        if(node(node)==null || !w.getCompoundTag("Nodes").getBoolean(node)) return;
+        child(w,"ViewedNodes").setBoolean(node,true);
+        NBTTagCompound v=child(w,"ViewedFacts");
+        for(Fact f:FACTS) if(f.node.equals(node) && w.getCompoundTag("Facts").getBoolean(f.id))
+            v.setBoolean(f.id,true);
+    }
+    static NBTTagCompound client(NBTTagCompound w) {
+        NBTTagCompound out=new NBTTagCompound();
+        for(String k:new String[]{"Nodes","Facts","ViewedNodes","ViewedFacts","Links"})
+            if(w.hasKey(k)) out.setTag(k,w.getTag(k).copy());
+        return out;
+    }
+}

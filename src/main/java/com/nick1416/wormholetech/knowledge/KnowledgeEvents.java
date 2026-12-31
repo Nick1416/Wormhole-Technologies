@@ -35,6 +35,7 @@ public final class KnowledgeEvents {
         if (p == null || p.world.isRemote || !(p instanceof EntityPlayerMP)) return;
         KnowledgeData d = KnowledgeData.get(p.world);
         if (d.unlockClue(p.getUniqueID(), clueId)) {
+            ClueWeb.update(p, d);
             notifyNewNote((EntityPlayerMP) p, d);
         }
     }
@@ -67,6 +68,7 @@ public final class KnowledgeEvents {
             grant(p, "utopis_address");
         }
         if (newClue && p instanceof EntityPlayerMP) {
+            ClueWeb.update(p, d);
             notifyNewNote((EntityPlayerMP) p, d);
         }
     }
@@ -131,6 +133,7 @@ public final class KnowledgeEvents {
             d.markDirty();
         }
         TabletTransmissions.update(p, d);
+        anyNew |= ClueWeb.update(p, d);
         return anyNew;
     }
 
