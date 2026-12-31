@@ -161,6 +161,7 @@ public class KnowledgeData extends WorldSavedData {
         out.setTag("Planets", pl);
         out.setTag("Tech", sub(id, "Tech").copy());
         out.setTag("Clues", sub(id, "Clues").copy());
+        ClueWeb.migrateAcquisitionMethods(this, id);
         out.setTag("ClueWeb", ClueWeb.client(clueWeb(id)));
         out.setInteger("Ascension", ascension(id));
         out.setBoolean("RepoLinked", isRepoLinked(id));

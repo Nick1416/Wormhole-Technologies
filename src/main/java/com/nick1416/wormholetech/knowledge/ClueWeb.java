@@ -162,12 +162,68 @@ public final class ClueWeb {
         }
     }
 
-    public static boolean acquire(KnowledgeData d,UUID id,Node n,String how) {
-        NBTTagCompound a=child(d.clueWeb(id),"Acquired");
-        if(a.hasKey(n.id))return false;
-        a.setString(n.id,how);
+    /** Fallback only when the original way of acquiring a node was not recorded. */
+    public static String defaultAcquisition(Node n) {
+        switch(n.id) {
+            case "matter": case "time": return "crafted";
+            case "power": case "refining": case "assembly": case "gate": return "built";
+            case "aetherius": return "refined";
+            case "hydro": return "found";
+            default: return n.planet>0 ? "visited" : "found";
+        }
+    }
+
+    private static boolean validMethod(String how) {
+        return java.util.Arrays.asList("crafted","built","visited","encountered","found","refined").contains(how);
+    }
+
+    /** Older versions labelled most inventory-based and migrated acquisitions as "found". */
+    static boolean migrateAcquisitionMethods(KnowledgeData d,UUID id) {
+        NBTTagCompound w=d.clueWeb(id);
+        if(w.getInteger("AcquisitionMethodVersion")>=1)return false;
+        NBTTagCompound a=child(w,"Acquired");
+        for(Node n:NODES) if(a.hasKey(n.id)) {
+            String how=a.getString(n.id);
+            if(!validMethod(how))how=defaultAcquisition(n);
+            else if("found".equals(how) && !"hydro".equals(n.id)) {
+                boolean discoveredStructure=
+                    ("gate".equals(n.id) && w.getCompoundTag("AcquisitionFlags").getBoolean("found:gate"))
+                    || ("utopis".equals(n.id) && w.getCompoundTag("AcquisitionFlags").getBoolean("found:utopis")
+                        && !w.getCompoundTag("Visits").getBoolean(Planets.KEYS[Planets.UTOPIS]));
+                how=discoveredStructure?"found":defaultAcquisition(n);
+            }
+            a.setString(n.id,how);
+            NBTTagCompound details=new NBTTagCompound();
+            details.setBoolean("Acquired",true);
+            details.setString("Method",how);
+            child(w,"AcquisitionDetails").setTag(n.id,details);
+        }
+        w.setInteger("AcquisitionMethodVersion",1);
         d.markDirty();
         return true;
+    }
+
+    public static boolean acquire(KnowledgeData d,UUID id,Node n,String how) {
+        migrateAcquisitionMethods(d,id);
+        NBTTagCompound w=d.clueWeb(id);
+        NBTTagCompound a=child(w,"Acquired");
+        if(a.hasKey(n.id))return false;
+        if(!validMethod(how))how=defaultAcquisition(n);
+        a.setString(n.id,how);
+        NBTTagCompound details=new NBTTagCompound();
+        details.setBoolean("Acquired",true);
+        details.setString("Method",how);
+        child(w,"AcquisitionDetails").setTag(n.id,details);
+        d.markDirty();
+        return true;
+    }
+
+    /** Classify an item whose origin is unknown, using the nature of that item. */
+    static String inferredItem(Node n,Item i) {
+        if(n.planet>0)return "found";
+        if("gate".equals(n.id) && i==com.nick1416.wormholetech.registry.Registration.ITEM_ANCIENT_GATE_FRAME)return "found";
+        if("matter".equals(n.id) && i==com.nick1416.wormholetech.registry.Registration.REFINED_NAQUADAH)return "found";
+        return defaultAcquisition(n);
     }
 
     public static boolean acquireItem(EntityPlayerMP p,ItemStack stack,String how) {
@@ -178,7 +234,12 @@ public final class ClueWeb {
         for(Node n:NODES) {
             boolean match=n.acquired.matches(stack.getItem())
                 || ("hydro".equals(n.id) && com.nick1416.wormholetech.fluid.HydrothermalFluid.is(fs));
-            if(match)changed|=acquire(d,p.getUniqueID(),n,how);
+            if(match) {
+                String method=how;
+                if("unknown".equals(how))method=inferredItem(n,stack.getItem());
+                if("hydro".equals(n.id) && "built".equals(how))method="found";
+                changed|=acquire(d,p.getUniqueID(),n,method);
+            }
         }
         return changed;
     }
@@ -311,6 +372,7 @@ public final class ClueWeb {
     public static boolean update(EntityPlayer player,KnowledgeData d) {
         if(!(player instanceof EntityPlayerMP) || player.world.isRemote) return false;
         EntityPlayerMP p=(EntityPlayerMP)player;
+        migrateAcquisitionMethods(d,p.getUniqueID());
         Context c=new Context(p,d);
         NBTTagCompound w=c.w, visits=w.getCompoundTag("Visits");
         int here=Planets.indexOf(p.world.provider.getDimension());
@@ -331,11 +393,28 @@ public final class ClueWeb {
             if(!w.getCompoundTag("Facts").getBoolean(f.id) && allowed(w,node(f.node)) && c.test(f.when))
                 fresh |= unlock(w,f);
         }
-        // Existing worlds are backfilled on their first update, including the first tablet opening.
+        // Backfill existing progress without replacing any method already recorded.
         for(Node n:NODES) {
             if(w.getCompoundTag("Acquired").hasKey(n.id))continue;
             String how=null;
-            for(Item i:c.inv)if(n.acquired.matches(i)){how="found";break;}
+            // Prefer a recorded visit for a planet node discovered by passive scanning.
+            if(n.planet>0 && !"hydro".equals(n.id) && c.test("v:"+n.id))how="visited";
+            if(how==null && !n.acquired.advancements.isEmpty())
+                for(String a:n.acquired.advancements.split(","))if(c.adv(a)) {
+                    if(java.util.Arrays.asList("craft_synthetic_ore","naquadah_reactor","high_energy_refiner",
+                        "quantum_assembly_chamber","relativistic_computer","chrono_field_generator").contains(a))how="crafted";
+                    else if("aetherius".equals(a))how="refined";
+                    else if("ascended_guide".equals(a))how="encountered";
+                    else if("miner_drone".equals(a))how="crafted";
+                    else how="found";
+                    break;
+                }
+            if(how==null)for(Item i:c.inv)if(n.acquired.matches(i)){
+                how=inferredItem(n,i);
+                // Passive discovery of a node's associated item without an event: use the node's default.
+                if(n.planet<0 || n.planet==0)how=defaultAcquisition(n);
+                break;
+            }
             if(how==null && "hydro".equals(n.id)) {
                 for(int s=0;s<p.inventory.getSizeInventory();s++) {
                     ItemStack stack=p.inventory.getStackInSlot(s);
@@ -345,22 +424,20 @@ public final class ClueWeb {
                 }
                 if(how==null && here==Planets.P3X && nearHydrothermal(p))how="found";
             }
-            if(how==null && !n.acquired.advancements.isEmpty())
-                for(String a:n.acquired.advancements.split(","))if(c.adv(a)) {
-                    how=java.util.Arrays.asList("craft_synthetic_ore","naquadah_reactor","high_energy_refiner",
-                        "quantum_assembly_chamber","relativistic_computer","chrono_field_generator").contains(a)?"crafted":"found";
-                    break;
-                }
             if(how==null && "derelict".equals(n.id) && d.hasTech(c.id,"quantum_field_modulator"))how="found";
             if(how==null && "utopis".equals(n.id) && d.hasClue(c.id,"utopis_console"))how="found";
             if(how==null && !n.acquired.conditions.isEmpty()) {
                 for(String alt:n.acquired.conditions.split("\\|")) {
                     if(c.test(alt)) {
                         how=alt.startsWith("v:")?"visited":alt.startsWith("built:")?"built":
-                            alt.equals("anyv")?"found":"found";
+                            alt.startsWith("found:")?"found":defaultAcquisition(n);
                         break;
                     }
                 }
+            }
+            if(how==null) {
+                // Nearby creatures count as encounters, including creatures seen outside their home world.
+                how=ClueAcquisitionEvents.nearbyEncounter(p,n);
             }
             if(how!=null)changed|=acquire(d,c.id,n,how);
         }
@@ -405,6 +482,7 @@ public final class ClueWeb {
 
     public static void recordFlag(EntityPlayerMP p,String type,String node) {
         KnowledgeData d=KnowledgeData.get(p.world);
+        migrateAcquisitionMethods(d,p.getUniqueID());
         NBTTagCompound flags=child(d.clueWeb(p.getUniqueID()),"AcquisitionFlags");
         String key=type+":"+node;
         if(!flags.getBoolean(key)){flags.setBoolean(key,true);d.markDirty();}
@@ -433,8 +511,12 @@ public final class ClueWeb {
     static NBTTagCompound client(NBTTagCompound w) {
         NBTTagCompound out=new NBTTagCompound();
         NBTTagCompound acquired=new NBTTagCompound();
-        for(Node n:NODES)if(w.getCompoundTag("Nodes").getBoolean(n.id) && w.getCompoundTag("Acquired").hasKey(n.id))
-            acquired.setString(n.id,w.getCompoundTag("Acquired").getString(n.id));
+        for(Node n:NODES)if(w.getCompoundTag("Nodes").getBoolean(n.id) && w.getCompoundTag("Acquired").hasKey(n.id)) {
+            String how=w.getCompoundTag("Acquired").getString(n.id);
+            if(w.getInteger("AcquisitionMethodVersion")<1 && (!validMethod(how) || "found".equals(how)))
+                how="hydro".equals(n.id)?"found":defaultAcquisition(n);
+            acquired.setString(n.id,how);
+        }
         out.setTag("Acquired",acquired);
         for(String k:new String[]{"Nodes","Facts","ViewedNodes","ViewedFacts","Links"})
             if(w.hasKey(k)) out.setTag(k,w.getTag(k).copy());

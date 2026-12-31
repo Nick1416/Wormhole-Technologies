@@ -807,3 +807,5 @@ gui.wormholetech.repository.info.derelict_vessel.notes=Tal'Vora's address is rev
 gui.wormholetech.tablet.web.fact.p3x_vessel=Defeat an Emerald Sentinel in a guardian temple to decode the Ancient Vessel's address.
 gui.wormholetech.tablet.web.fact.derelict_talvora=Research this vessel to %s%% or take a Quantum Field Modulator to learn Tal'Vora's address.
 gui.wormholetech.tablet.p6.l3=[Decoded] The refiner turns Sand into Silicon in %s, Silicon into Titanium in %s, and Compressed Naquadah into Aetherius in %s.
+gui.wormholetech.tablet.web.acquired.encountered=Encountered
+gui.wormholetech.tablet.web.acquired.refined=Refined
