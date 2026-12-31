@@ -91,7 +91,6 @@ public class GuiDialingComputer extends GuiContainer {
         GlStateManager.color(1f, 1f, 1f, 1f);
         drawTexturedModalRect(guiLeft, guiTop + ySize - 96, 0, 88, PANEL_W, 96);
         slotFrame(ContainerDialingComputer.UPGRADE_X, ContainerDialingComputer.SLOT_Y, 0xFF7A5FB0);
-        if (container.getTe().isNetwork()) slotFrame(ContainerDialingComputer.AETHERIUS_X, ContainerDialingComputer.SLOT_Y, 0xFF5FA8B0);
     }
 
     /** Vanilla-style 18x18 slot box around an item position, with a thin coloured accent. */
@@ -190,7 +189,7 @@ public class GuiDialingComputer extends GuiContainer {
         // empty-slot hints
         net.minecraft.inventory.Slot h = getSlotUnderMouse();
         if (h != null && !h.getHasStack() && h.slotNumber >= 0 && h.slotNumber < container.teSlots) {
-            String key = h.slotNumber == 0 ? "gui.wormholetech.dialing.slot.upgrade" : "gui.wormholetech.dialing.slot.aetherius";
+            String key = "gui.wormholetech.dialing.slot.upgrade";
             drawHoveringText(java.util.Collections.singletonList(I18n.format(key)), mouseX, mouseY);
         }
         int i = addressAt(mouseX, mouseY);

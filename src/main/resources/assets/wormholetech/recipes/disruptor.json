@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TNT",
+    "CEC",
+    "QPQ"
+  ],
+  "key": {
+    "T": {
+      "type": "forge:ore_dict",
+      "ore": "ingotTitanium"
+    },
+    "N": {
+      "item": "wormholetech:naquadah_crystal"
+    },
+    "C": {
+      "type": "forge:ore_dict",
+      "ore": "ingotChromium"
+    },
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "Q": {
+      "item": "wormholetech:quantum_circuit"
+    },
+    "P": {
+      "type": "forge:ore_dict",
+      "ore": "gemPrysmian"
+    }
+  },
+  "result": {
+    "item": "wormholetech:disruptor"
+  }
+}

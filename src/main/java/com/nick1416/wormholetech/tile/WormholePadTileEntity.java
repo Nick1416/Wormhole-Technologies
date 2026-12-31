@@ -151,7 +151,7 @@ public class WormholePadTileEntity extends TileEntity implements ITickable {
     }
 
     /**
-     * True if a Gate Network Computer with Aetherius sits beside {@code pos} (cross-dimension pad
+     * True if a Gate Network Computer sits beside {@code pos} (cross-dimension pad
      * links are disabled; kept for older saves). Works in any dimension and loads the chunks if needed.
      */
     public static boolean hasActiveComputer(World world, BlockPos pos, boolean areaWasLoaded) {
@@ -161,7 +161,7 @@ public class WormholePadTileEntity extends TileEntity implements ITickable {
             ensureLoaded(world, cp);
             if (!world.isBlockLoaded(cp)) continue;
             TileEntity te = world.getTileEntity(cp);
-            if (te instanceof GateNetworkComputerTileEntity && ((GateNetworkComputerTileEntity) te).hasAetherius()) return true;
+            if (te instanceof GateNetworkComputerTileEntity) return true;
         }
         return false;
     }

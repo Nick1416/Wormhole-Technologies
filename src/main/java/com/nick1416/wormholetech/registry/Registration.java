@@ -263,6 +263,8 @@ public class Registration {
     // -- Ancient Tablet --
     public static final Item ANCIENT_TABLET = new ItemAncientTablet();
 
+    public static final Item DISRUPTOR = new com.nick1416.wormholetech.item.ItemDisruptor();
+
     public static final Item GATE_LOCATOR = new com.nick1416.wormholetech.item.ItemGateLocator();
 
     // -- Wormhole Teleport Pad --
@@ -656,7 +658,7 @@ public class Registration {
                 ITEM_TITANIUM_BLOCK,
                 ITEM_MOON_REGOLITH, ITEM_TITANIUM_ORE, ITEM_NEUTRONIUM_ORE, NEUTRONIUM_INGOT, NEUTRONIUM_SUPERCONDUCTOR, ITEM_QUANTUM_ASSEMBLY_FRAME, ITEM_QUANTUM_ASSEMBLY_CONTROLLER,
                 TITANIUM_INGOT,
-                GATE_LOCATOR,
+                GATE_LOCATOR, DISRUPTOR,
                 ITEM_NATURAL_NAQUADAH_ORE, ITEM_ELYNDRA_NAQUADAH_ORE, ITEM_UTOPIS_CONSOLE,
                 ITEM_PRYSMIAN_ORE,
                 ITEM_NAQUADRIC_STONE,

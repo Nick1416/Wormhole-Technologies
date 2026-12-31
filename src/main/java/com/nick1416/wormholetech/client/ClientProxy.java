@@ -112,6 +112,9 @@ public class ClientProxy extends com.nick1416.wormholetech.common.CommonProxy {
 	    ModelLoader.setCustomModelResourceLocation(
 	    		padItem, 0, new ModelResourceLocation(padItem.getRegistryName(), "inventory"));
 
+	    ModelLoader.setCustomModelResourceLocation(Registration.DISRUPTOR, 0,
+	            new ModelResourceLocation(Registration.DISRUPTOR.getRegistryName(), "inventory"));
+
 	    Item linker = Registration.WORMHOLE_LINKER;
 	    ModelLoader.setCustomModelResourceLocation(
 	    		linker, 0, new ModelResourceLocation(linker.getRegistryName(), "inventory"));

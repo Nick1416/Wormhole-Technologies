@@ -51,8 +51,7 @@ public class DialingComputerBlock extends Block {
     /**
      * Turns a Dialing Computer with a Time Dilated Chip into a Gate Network Computer, or a Gate Network
      * Computer without one back into a Dialing Computer, keeping RF and slot contents, and reopens the
-     * GUI for anyone who had it open. Aetherius has no slot in a plain Dialing Computer: it goes to the
-     * player who took the chip out (or drops).
+     * GUI for anyone who had it open.
      */
     public static void swap(DialingComputerTileEntity old) {
         World world = old.getWorld();
@@ -83,7 +82,7 @@ public class DialingComputerBlock extends Block {
         dc.select(selected);
         dc.setLegacyAddress(legacyAddress);
         for (int i = 0; i < items.length; i++) {
-            if (i == DialingComputerTileEntity.SLOT_AETHERIUS && !toNetwork) {
+            if (i == DialingComputerTileEntity.SLOT_AETHERIUS) {
                 if (items[i].isEmpty()) continue;
                 EntityPlayer to = viewers.isEmpty() ? null : viewers.get(0);
                 if (to == null || !to.inventory.addItemStackToInventory(items[i]))

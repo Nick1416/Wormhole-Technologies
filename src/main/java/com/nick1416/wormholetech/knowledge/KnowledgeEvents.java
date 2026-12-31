@@ -133,8 +133,11 @@ public final class KnowledgeEvents {
             d.markDirty();
         }
         TabletTransmissions.update(p, d);
+        if (!(p instanceof net.minecraftforge.common.util.FakePlayer)) {
+            KnownAddresses.update(p, d);
+            TabletEchoes.progression(p, d);
+        }
         anyNew |= ClueWeb.update(p, d);
-        if (!(p instanceof net.minecraftforge.common.util.FakePlayer)) KnownAddresses.update(p, d);
         return anyNew;
     }
 

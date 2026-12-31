@@ -1,5 +1,5 @@
 {
-  "parent": "wormholetech:high_energy_refiner",
+  "parent": "wormholetech:relativistic_computer",
   "display": {
     "icon": {
       "item": "wormholetech:aetherius"
@@ -13,7 +13,7 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": true
   },
   "criteria": {
     "item": {

@@ -12,5 +12,6 @@ public final class GuardianRewards {
      * Coordinates are guaranteed in the guardian temple chest instead of dropped here.
      */
     public static void onSentinelDefeated(EntityPlayer player, EntityEmeraldSentinel sentinel) {
+        com.nick1416.wormholetech.knowledge.TabletEchoes.sentinelDefeated(player, sentinel);
     }
 }

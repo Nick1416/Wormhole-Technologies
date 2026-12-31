@@ -74,8 +74,16 @@ public class WormholeJeiPlugin implements IModPlugin {
         registry.addRecipeCatalyst(new ItemStack(Registration.QUANTUM_ASSEMBLY_FRAME), QuantumAssemblyCategory.UID);
         registry.addRecipeClickArea(com.nick1416.wormholetech.assembly.GuiQuantumAssembly.class, 72, 46, 52, 10,
                 QuantumAssemblyCategory.UID);
-        info(registry, Registration.ITEM_QUANTUM_ASSEMBLY_CONTROLLER, "quantum_assembly_controller", 2);
-        info(registry, Registration.ITEM_QUANTUM_ASSEMBLY_FRAME, "quantum_assembly_frame", 1);
+        for (Item item : new Item[] { Registration.ITEM_QUANTUM_ASSEMBLY_CONTROLLER, Registration.ITEM_QUANTUM_ASSEMBLY_FRAME }) {
+            addInfo(registry, new ItemStack(item), VanillaTypes.ITEM,
+                    "jei.wormholetech.quantum_assembly.build",
+                    "tooltip.wormholetech.quantum_assembly_controller.detail.2",
+                    "tooltip.wormholetech.quantum_assembly_controller.detail.3",
+                    "tooltip.wormholetech.quantum_assembly_controller.detail.4",
+                    "jei.wormholetech.quantum_assembly.glass",
+                    "tooltip.wormholetech.quantum_assembly_controller.detail.5",
+                    "tooltip.wormholetech.quantum_assembly_controller.detail.6");
+        }
         // Clicking the progress arrow in the refiner GUI opens this category.
         registry.addRecipeClickArea(com.nick1416.wormholetech.gui.GuiHighEnergyRefiner.class, 79, 36, 24, 16,
                 HighEnergyRefineCategory.UID);
@@ -108,13 +116,20 @@ public class WormholeJeiPlugin implements IModPlugin {
                 "jei.wormholetech.hydrothermal_fluid.info");
         addInfo(registry, net.minecraftforge.fluids.FluidUtil.getFilledBucket(com.nick1416.wormholetech.fluid.HydrothermalFluid.bucket()), VanillaTypes.ITEM,
                 "jei.wormholetech.hydrothermal_fluid.info");
-        info(registry, Registration.ITEM_QUANTUM_FIELD_MODULATOR, "quantum_field_modulator", 2);
+        info(registry, Registration.ITEM_QUANTUM_FIELD_MODULATOR, "quantum_field_modulator", 3);
         info(registry, Registration.NANITE_CORE, "nanite_core", 3);
         ItemStack droneEgg = new ItemStack(net.minecraft.init.Items.SPAWN_EGG);
         net.minecraft.item.ItemMonsterPlacer.applyEntityIdToItemStack(droneEgg, new net.minecraft.util.ResourceLocation(com.nick1416.wormholetech.WormholeTech.MODID, "xenolith_drone"));
         addInfo(registry, droneEgg, VanillaTypes.ITEM, "tooltip.wormholetech.xenolith_drone.summary", "tooltip.wormholetech.xenolith_drone.detail.1");
         info(registry, Registration.ITEM_XENOLITH_ORE, "xenolith_ore", 1);
         info(registry, Registration.ITEM_TITANIUM_ORE, "titanium_ore", 1);
+        info(registry, Registration.ITEM_CHROMIUM_ORE, "chromium_ore", 1);
+        if (com.nick1416.wormholetech.ModConfig.aluminumOreGenerationEnabled) {
+            net.minecraft.block.state.IBlockState aluminum = com.nick1416.wormholetech.world.AluminumOreGenerator.aluminumState();
+            if (aluminum != null) addInfo(registry,
+                    new ItemStack(aluminum.getBlock(), 1, aluminum.getBlock().getMetaFromState(aluminum)),
+                    VanillaTypes.ITEM, "jei.wormholetech.aluminum_ore");
+        }
         info(registry, Registration.RAW_XENOLITH, "raw_xenolith", 1);
         info(registry, Registration.INACTIVE_DRONE, "inactive_xenolith_drone", 1);
         ItemStack miningEgg = new ItemStack(net.minecraft.init.Items.SPAWN_EGG);
@@ -140,6 +155,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.ITEM_XENO_LAMP, "xeno_lamp", 1);
         info(registry, Registration.ITEM_ANCIENT_GATE_FRAME, "ancient_gate_frame", 0);
         info(registry, Registration.GATE_LOCATOR, "gate_locator", 0);
+        info(registry, Registration.DISRUPTOR, "disruptor", 2);
         info(registry, Registration.ITEM_NATURAL_NAQUADAH_ORE, "naquadah_ore_natural", 0);
         info(registry, Registration.ITEM_NAQUADAH_CRYSTAL, "naquadah_crystal", 1);
         addInfo(registry, new ItemStack(net.minecraft.init.Blocks.BEDROCK), VanillaTypes.ITEM,

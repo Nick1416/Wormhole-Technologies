@@ -26,21 +26,20 @@ import net.minecraftforge.items.ItemStackHandler;
 /**
  * Opens a wormhole in an adjacent titanium gate frame. Needs RF and a destination selected by a player.
  * Slot 1 is the upgrade slot: a Time Dilated Chip there turns the block into a Gate Network Computer
- * (and taking it out turns it back). The Gate Network Computer also needs Aetherius in slot 2, which
- * wears down while a wormhole is open and recovers while closed. Conditions are re-checked every 20
+ * (and taking it out turns it back). Conditions are re-checked every 20
  * ticks and on neighbour changes; any failure collapses the wormhole and the player has to dial again.
  */
 public class DialingComputerTileEntity extends TileEntity implements ITickable {
 
-    // Index 0 is reserved so saved upgrade and Aetherius slots retain their original positions.
+    // Index 0 and index 2 preserve saved legacy items until they can be returned.
     private static final int SLOT_LEGACY_ADDRESS = 0;
     public static final int SLOT_UPGRADE = 1, SLOT_AETHERIUS = 2, SLOTS = 3;
-    public static final int STATUS_DISABLED = 0, STATUS_NO_ADDRESS = 1, STATUS_NEED_AETHERIUS = 2,
+    public static final int STATUS_DISABLED = 0, STATUS_NO_ADDRESS = 1,
             STATUS_NO_FRAME = 3, STATUS_NEED_POWER = 4, STATUS_READY = 5, STATUS_OPEN = 6, STATUS_NEED_CLOCK = 7,
             STATUS_NEED_MODULATOR = 8, STATUS_UNREACHABLE = 9, STATUS_HERE = 10,
             STATUS_NEED_NEUTRONIUM = 11, STATUS_NEED_SUPERCONDUCTORS = 12;
     public static final String[] STATUS_KEYS = {
-            "disabled", "no_address", "need_aetherius", "no_frame", "need_power", "ready", "open", "need_clock",
+            "disabled", "no_address", "no_address", "no_frame", "need_power", "ready", "open", "need_clock",
             "need_modulator", "unreachable", "here", "need_neutronium", "need_superconductors" };
 
     private final Energy energy = new Energy(ModConfig.dialingComputerBuffer, ModConfig.dialingComputerMaxReceive);
@@ -54,11 +53,10 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         }
     };
 
-    /** What each slot takes: the Time Dilated Chip, and (Gate Network Computer only) Aetherius. */
+    /** The upgrade slot takes a Time Dilated Chip. */
     public boolean valid(int slot, ItemStack s) {
         if (s.isEmpty()) return false;
         if (slot == SLOT_UPGRADE) return s.getItem() == Registration.TIME_DILATED_CHIP;
-        if (slot == SLOT_AETHERIUS) return isNetwork() && s.getItem() == Registration.AETHERIUS;
         return false;
     }
 
@@ -66,8 +64,6 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
     public boolean isNetwork() { return this instanceof GateNetworkComputerTileEntity; }
 
     public boolean hasUpgrade() { return inv.getStackInSlot(SLOT_UPGRADE).getItem() == Registration.TIME_DILATED_CHIP; }
-
-    public boolean hasAetherius() { return inv.getStackInSlot(SLOT_AETHERIUS).getItem() == Registration.AETHERIUS; }
 
     private boolean open;
     private int selected = -1;
@@ -153,8 +149,14 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
     @Override
     public void update() {
         if (world == null || world.isRemote) return;
+        ItemStack legacyFuel = inv.getStackInSlot(SLOT_AETHERIUS);
+        if (!legacyFuel.isEmpty()) {
+            inv.setStackInSlot(SLOT_AETHERIUS, ItemStack.EMPTY);
+            net.minecraft.inventory.InventoryHelper.spawnItemStack(world, pos.getX() + 0.5, pos.getY() + 1.0,
+                    pos.getZ() + 0.5, legacyFuel.copy());
+            markDirty();
+        }
         if (isNetwork() != hasUpgrade()) { com.nick1416.wormholetech.block.DialingComputerBlock.swap(this); return; }
-        if (isNetwork()) wearAetherius();
         if (open) {
             int cost = ModConfig.dialingComputerRfPerTick();
             if (energy.getEnergyStored() < cost) {
@@ -172,25 +174,6 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         }
     }
 
-    /** Gate Network Computer: the Aetherius wears while a wormhole is open (lost at zero) and recovers while closed. */
-    private void wearAetherius() {
-        ItemStack a = inv.getStackInSlot(SLOT_AETHERIUS);
-        if (a.isEmpty() || a.getItem() != Registration.AETHERIUS) return;
-        int wear = com.nick1416.wormholetech.item.ItemAetherius.getWear(a);
-        if (open) {
-            if (wear + 1 >= com.nick1416.wormholetech.item.ItemAetherius.maxWear()) {
-                inv.setStackInSlot(SLOT_AETHERIUS, ItemStack.EMPTY); // worn out: lost, the wormhole collapses
-                world.playSound(null, pos, SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.BLOCKS, 0.8F, 0.6F);
-            } else {
-                com.nick1416.wormholetech.item.ItemAetherius.setWear(a, wear + 1);
-            }
-            markDirty();
-        } else if (wear > 0) {
-            com.nick1416.wormholetech.item.ItemAetherius.setWear(a, wear - 1);
-            markDirty();
-        }
-    }
-
     /** Recompute status; collapses the wormhole if a condition failed. */
     public void evaluate() {
         GateShape found = null;
@@ -200,7 +183,6 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         else if (!hasAddress()) s = STATUS_NO_ADDRESS;
         else if (!destinationAvailable()) s = STATUS_DISABLED;
         else if (destination() == world.provider.getDimension()) s = STATUS_HERE;
-        else if (isNetwork() && !hasAetherius()) s = STATUS_NEED_AETHERIUS;
         else if ((found = findGate()) == null) s = STATUS_NO_FRAME;
         else if (needsModulator() && !modulatorAtGate(found)) s = STATUS_NEED_MODULATOR;
         else if (ModDimensions.isElyndra(destination()) && !ModDimensions.isNeutroniumWorld(world.provider.getDimension())) s = STATUS_NEED_NEUTRONIUM;
@@ -352,13 +334,13 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         if (gate == null) open = false;
     }
 
-    /** Automation sees only the upgrade slot and, on a network computer, the Aetherius slot. */
+    /** Automation sees only the upgrade slot. */
     private final net.minecraftforge.items.IItemHandler automation = new net.minecraftforge.items.IItemHandler() {
         private int map(int slot) {
             if (slot < 0 || slot >= getSlots()) throw new RuntimeException("Invalid slot: " + slot);
-            return slot == 0 ? SLOT_UPGRADE : SLOT_AETHERIUS;
+            return SLOT_UPGRADE;
         }
-        public int getSlots() { return isNetwork() ? 2 : 1; }
+        public int getSlots() { return 1; }
         public ItemStack getStackInSlot(int slot) { return inv.getStackInSlot(map(slot)); }
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return inv.insertItem(map(slot), stack, simulate); }
         public ItemStack extractItem(int slot, int amount, boolean simulate) { return inv.extractItem(map(slot), amount, simulate); }

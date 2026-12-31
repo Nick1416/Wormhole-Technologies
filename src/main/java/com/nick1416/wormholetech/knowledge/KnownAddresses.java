@@ -16,6 +16,8 @@ import java.util.UUID;
 /** Persistent, per-player gate addresses. Indices are those of GateNetwork. */
 public final class KnownAddresses {
     private KnownAddresses() {}
+    /** Preserve a customized threshold from older configs for the one-time migration only. */
+    public static int legacyTalVoraResearch = 25;
 
     public static int legacyIndex(ItemStack s) {
         if (s == null || s.isEmpty()) return -1;
@@ -74,6 +76,7 @@ public final class KnownAddresses {
         NBTTagCompound a = d.addresses(id);
         int known = GateNetwork.visitedMask(p);
         boolean migrated = d.addressesMigrated(id);
+        boolean echoMigrated = d.echoData(id).getBoolean("AddressEchoMigration");
         if (!migrated) {
             NBTTagCompound visits = d.clueWeb(id).getCompoundTag("Visits");
             for (int i = 0; i < GateNetwork.count(); i++) {
@@ -88,10 +91,21 @@ public final class KnownAddresses {
         }
 
         if (d.hasTech(id, "p3x_address")) known |= 1;
-        if (d.hasTech(id, "derelict_address") || adv(p, "guardian_sentinel")) known |= 1 << 1;
-        if (d.hasTech(id, "tal_vora_address") || d.percent(id, Planets.DERELICT) >= ModConfig.talVoraAddressResearch
-                || adv(p, "quantum_field_modulator") || d.hasTech(id, "quantum_field_modulator"))
-            known |= 1 << GateNetwork.TAL_VORA;
+        if (d.hasTech(id, "derelict_address")) known |= 1 << 1;
+        if (d.hasTech(id, "tal_vora_address")) known |= 1 << GateNetwork.TAL_VORA;
+
+        // Preserve addresses earned under the previous rules, once. New discoveries require an Echo.
+        NBTTagCompound echoes = d.echoData(id);
+        if (!echoes.getBoolean("AddressEchoMigration")) {
+            if (adv(p, "guardian_sentinel")) known |= 1 << 1;
+            boolean qfm = d.hasTech(id, "quantum_field_modulator") || adv(p, "quantum_field_modulator");
+            for (int slot = 0; slot < p.inventory.getSizeInventory() && !qfm; slot++)
+                qfm = p.inventory.getStackInSlot(slot).getItem() == Registration.ITEM_QUANTUM_FIELD_MODULATOR;
+            if (d.percent(id, Planets.DERELICT) >= legacyTalVoraResearch || qfm)
+                known |= 1 << GateNetwork.TAL_VORA;
+            echoes.setBoolean("AddressEchoMigration", true);
+            d.markDirty();
+        }
         if (d.hasTech(id, "sel_vora_address")) known |= 1 << GateNetwork.SEL_VORA;
         if (d.hasTech(id, "elyndra_address")) known |= 1 << GateNetwork.ELYNDRA;
         if (d.hasTech(id, "utopis_address")) known |= 1 << GateNetwork.UTOPIS;
@@ -99,7 +113,7 @@ public final class KnownAddresses {
         for (int i = 0; i < GateNetwork.count(); i++) {
             if ((known & (1 << i)) != 0 && unlock(d, id, i)) {
                 // The old coordinate items are gone; announce newly learned addresses that replaced them.
-                if (migrated && (i == 1 || i == GateNetwork.TAL_VORA)) {
+                if (migrated && echoMigrated && (i == 1 || i == GateNetwork.TAL_VORA)) {
                     announce(p, i);
                 }
             }

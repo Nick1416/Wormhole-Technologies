@@ -1,32 +1,32 @@
 {
   "variants": {
-    "facing=north,active=false": {
+    "active=false,facing=north": {
       "model": "wormholetech:quantum_assembly_controller"
     },
-    "facing=south,active=false": {
+    "active=false,facing=south": {
       "model": "wormholetech:quantum_assembly_controller",
       "y": 180
     },
-    "facing=west,active=false": {
+    "active=false,facing=west": {
       "model": "wormholetech:quantum_assembly_controller",
       "y": 270
     },
-    "facing=east,active=false": {
+    "active=false,facing=east": {
       "model": "wormholetech:quantum_assembly_controller",
       "y": 90
     },
-    "facing=north,active=true": {
+    "active=true,facing=north": {
       "model": "wormholetech:quantum_assembly_controller_active"
     },
-    "facing=south,active=true": {
+    "active=true,facing=south": {
       "model": "wormholetech:quantum_assembly_controller_active",
       "y": 180
     },
-    "facing=west,active=true": {
+    "active=true,facing=west": {
       "model": "wormholetech:quantum_assembly_controller_active",
       "y": 270
     },
-    "facing=east,active=true": {
+    "active=true,facing=east": {
       "model": "wormholetech:quantum_assembly_controller_active",
       "y": 90
     }

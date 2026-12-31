@@ -101,6 +101,17 @@ public class EntityEmeraldSentinel extends EntityEmeraldDrone {
         if (!world.isRemote) { bossInfo.setPercent(0F); clearBar(); }
         if (!world.isRemote && cause.getTrueSource() instanceof EntityPlayer && !(this instanceof EntityGiantEmeraldSentinel)) {
             GuardianRewards.onSentinelDefeated((EntityPlayer) cause.getTrueSource(), this);
+        } else if (!world.isRemote && !(this instanceof EntityGiantEmeraldSentinel)) {
+            EntityPlayer credited = getAttackingEntity() instanceof EntityPlayer ? (EntityPlayer) getAttackingEntity() : null;
+            if (credited == null) {
+                for (net.minecraft.entity.player.EntityPlayer near : world.playerEntities) {
+                    if (near instanceof EntityPlayerMP && !(near instanceof net.minecraftforge.common.util.FakePlayer)
+                            && near.isEntityAlive() && near.getDistanceSq(this) <= 32 * 32
+                            && (credited == null || near.getDistanceSq(this) < credited.getDistanceSq(this)))
+                        credited = near;
+                }
+            }
+            if (credited != null) GuardianRewards.onSentinelDefeated(credited, this);
         }
     }
 }

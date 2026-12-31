@@ -12,7 +12,7 @@ import net.minecraft.world.IBlockAccess;
 
 import java.util.Random;
 
-/** Overworld ore with gold's distribution. Drops itself; smelt it into Chromium. */
+/** Configurable Overworld ore with additional veins in mesas. Drops itself; smelt it into Chromium. */
 public class ChromiumOreBlock extends Block {
     public ChromiumOreBlock() {
         super(Material.ROCK);

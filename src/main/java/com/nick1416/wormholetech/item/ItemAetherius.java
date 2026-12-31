@@ -6,8 +6,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * Aetherius. Wears down in a Gate Network Computer while a wormhole is open and recovers at the
- * same rate while it is closed. The wear is shown like tool durability; fresh Aetherius has no
+ * Aetherius. Wears down in a Chrono Field Generator while it accelerates machines. The wear is shown like tool durability; fresh Aetherius has no
  * NBT so it still stacks.
  */
 public class ItemAetherius extends Item {

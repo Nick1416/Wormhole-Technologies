@@ -75,6 +75,34 @@ public class HydrothermalSprings implements IWorldGenerator {
                     IBlockState sb = world.getBlockState(below);
                     if (sb.getBlock() != fluid.getBlock() && !sb.getMaterial().isSolid()) world.setBlockState(below, rim, 2);
                 }
+        // Weathered rim and small mineral vents above the sealed basin.
+        RuinDecor spring = new RuinDecor(world, cx, cz);
+        for (int dx = -r - 1; dx <= r + 1; dx++) for (int dz = -r - 1; dz <= r + 1; dz++) {
+            BlockPos col = new BlockPos(cx + dx, y, cz + dz);
+            if (world.getBlockState(col).getBlock() != Registration.NAQUADRIC_STONE) continue;
+            int n = spring.next(100);
+            if (n < 30) world.setBlockState(col, Registration.ANCIENT_STONE.getDefaultState(), 2);
+            else if (n < 45) world.setBlockState(col, Blocks.STONEBRICK.getStateFromMeta(2), 2);
+            else if (n < 55) world.setBlockState(col, Blocks.STONEBRICK.getStateFromMeta(1), 2);
+            boolean outer = Math.abs(dx) == r + 1 || Math.abs(dz) == r + 1;
+            if (outer && r >= 2 && (dx == dz || dx == -dz) && world.isAirBlock(col.up())) {
+                world.setBlockState(col.up(), Blocks.STONE_SLAB.getStateFromMeta(5), 2);
+            } else if (outer && n >= 55 && n < 70 && world.isAirBlock(col.up())) {
+                net.minecraft.util.EnumFacing f = Math.abs(dx) > Math.abs(dz)
+                        ? (dx > 0 ? net.minecraft.util.EnumFacing.WEST : net.minecraft.util.EnumFacing.EAST)
+                        : (dz > 0 ? net.minecraft.util.EnumFacing.NORTH : net.minecraft.util.EnumFacing.SOUTH);
+                world.setBlockState(col.up(), Blocks.STONE_BRICK_STAIRS.getDefaultState()
+                        .withProperty(net.minecraft.block.BlockStairs.FACING, f), 2);
+            }
+        }
+    }
+
+    private static final class RuinDecor {
+        final Random random;
+        RuinDecor(World w, int x, int z) {
+            random = new Random(w.getSeed() ^ x * 341873128712L ^ z * 132897987541L);
+        }
+        int next(int n) { return random.nextInt(n); }
     }
 
     private static boolean surface(IBlockState s) {
