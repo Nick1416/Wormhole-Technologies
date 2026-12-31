@@ -110,7 +110,7 @@ public final class QuantumAssemblyRecipes {
                 new ItemStack(Registration.QUANTUM_CIRCUIT, 16),
                 200, 1));
 
-        // 2. Prysmian Logic Frame x2 (high-efficiency chamber assembly; crafting table still makes 1)
+        // 2. Prysmian Logic Frame x2 (chamber-exclusive)
         list.add(new Recipe(
                 Arrays.asList(
                         Ingredient.item(Registration.QUANTUM_CIRCUIT, 4),
@@ -119,7 +119,7 @@ public final class QuantumAssemblyRecipes {
                 new ItemStack(Registration.PRYSMIAN_LOGIC_FRAME, 2),
                 200, 1));
 
-        // 3. Nanite Core x2 (high-efficiency chamber assembly; crafting table still makes 1)
+        // 3. Nanite Core x2 (chamber-exclusive)
         list.add(new Recipe(
                 Arrays.asList(
                         Ingredient.item(Registration.NANITE_CLUSTER, 4),
@@ -128,7 +128,7 @@ public final class QuantumAssemblyRecipes {
                 new ItemStack(Registration.NANITE_CORE, 2),
                 300, 1));
 
-        // 4. Time Dilated Chip x1 (high-efficiency chamber assembly; uses half the naquadah & clocks)
+        // 4. Time Dilated Chip x1 (chamber-exclusive)
         list.add(new Recipe(
                 Arrays.asList(
                         Ingredient.item(Registration.NANITE_CORE, 1),

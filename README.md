@@ -73,7 +73,7 @@ The Wormhole Duplicator, Unstable Wormhole Duplicator and Wormhole Energy Conver
 | Tier | Block | Recipe | Used by |
 |---|---|---|---|
 | Base | Block of Prysmian | 4 Prysmian (2x2) | Unstable Naquadah Reactor |
-| Advanced | Prysmian Logic Frame | 4 Prysmian + 5 Quantum Circuit | Naquadah Reactor |
+| Advanced | Prysmian Logic Frame | Quantum Assembly Chamber: 4 Prysmian + 4 Quantum Circuit + 1 Refined Naquadah -> 2 | Naquadah Reactor, Dialing Computer |
 
 The Unstable Block of Prysmian is no longer craftable or used by any recipe; it stays registered so existing blocks don't vanish from worlds.
 
