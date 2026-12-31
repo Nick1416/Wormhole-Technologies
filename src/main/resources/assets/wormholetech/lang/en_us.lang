@@ -63,9 +63,9 @@ tooltip.wormholetech.unstable_naquadah_reactor.summary=Unstable crafting part fo
 
 
 
-jei.wormholetech.explosion_refine=Explosion Refining
-jei.wormholetech.explosion_refine.hint=Explosion: 75%% chance per block
-jei.wormholetech.explosion_refine.tooltip=Blow up placed Synthetic Naquadah Ore (TNT, creeper...). Each block: 75%% Refined Naquadah.
+jei.wormholetech.explosion_refine=Synthetic Naquadah Refining
+jei.wormholetech.explosion_refine.hint=Mine or explode: %s%% chance per block
+jei.wormholetech.explosion_refine.tooltip=Mine or blow up placed Synthetic Naquadah Ore. Each block: %s%% Refined Naquadah. Silk Touch keeps the ore.
 jei.wormholetech.high_energy_refine=High Energy Refining
 jei.wormholetech.high_energy_refine.hint=%s RF/t · %s
 jei.wormholetech.high_energy_refine.tooltip=Process in a High Energy Refiner while powered.
@@ -104,8 +104,8 @@ gui.wormholetech.tablet.p0.l3=[Translation] Whatever can be automated, automate.
 
 
 gui.wormholetech.tablet.p2.title=Fragment II — Matter
-gui.wormholetech.tablet.p2.l1=[Translation] Matter path: craft the ore, place it, then blow it up.
-gui.wormholetech.tablet.p2.l2=[Translation] Synthetic Ore + explosion -> Refined Naquadah (75%% per block). Mining just returns the ore.
+gui.wormholetech.tablet.p2.l1=[Translation] Matter path: craft the ore, place it, then mine it or blow it up.
+gui.wormholetech.tablet.p2.l2=[Translation] Synthetic Ore, mined or exploded -> Refined Naquadah (%s%% per block). Silk Touch returns the ore.
 
 gui.wormholetech.tablet.p3.title=Fragment III — Power
 gui.wormholetech.tablet.p3.l1=[Translation] Power path — each step borrows more of the wormhole:
@@ -619,9 +619,9 @@ tooltip.wormholetech.nanite_cluster.detail.2=4 make a Nanite Core (with emerald 
 tooltip.wormholetech.nanite_core.detail.3=Craftable from Nanite Clusters found on Utopis.
 entity.wormholetech.emerald_droid.name=Emerald Droid
 gui.wormholetech.repository.tech.nanite_core.desc=A self-repairing machine core. Utopis' labs hold the nanites to build your own.
-tooltip.wormholetech.naquadah_ore.summary=Blow it up to refine
-tooltip.wormholetech.naquadah_ore.detail.1=Mining returns the ore (any tool).
-tooltip.wormholetech.naquadah_ore.detail.2=Explosions: 75%% chance per block to drop Refined Naquadah.
+tooltip.wormholetech.naquadah_ore.summary=Mine or blow it up: %s%% Refined Naquadah
+tooltip.wormholetech.naquadah_ore.detail.1=Any tool works. Silk Touch drops the ore itself.
+tooltip.wormholetech.naquadah_ore.detail.2=Otherwise nothing drops. Fortune gives no bonus.
 gui.wormholetech.tablet.jei_hint=Click/R: recipe · Right-click/U: uses
 tile.wormholetech.hydrothermal_pressurizer.name=Hydrothermal Pressurizer
 tile.wormholetech.chromium_ore.name=Chromium Ore
@@ -712,7 +712,7 @@ gui.wormholetech.tablet.cat.vorani=Vorani
 gui.wormholetech.tablet.cat.utopis_elyndra=Deep Space
 
 gui.wormholetech.tablet.clue.ow_synthetic.title=Synthetic Naquadah
-gui.wormholetech.tablet.clue.ow_synthetic.body=Nether Quartz, Iron, and Redstone can be fused into Synthetic Naquadah Ore. Ordinary tools cannot crack it—only a high-energy detonation frees Refined Naquadah.
+gui.wormholetech.tablet.clue.ow_synthetic.body=Nether Quartz, Iron, and Redstone can be fused into Synthetic Naquadah Ore. Mining or detonating it frees Refined Naquadah, though not every block yields.
 gui.wormholetech.tablet.clue.ow_refiner.title=High Energy Refining
 gui.wormholetech.tablet.clue.ow_refiner.body=A disposable Naquadah Generator supplies early RF power. Feed it into a High Energy Refiner to process Sand into Silicon, Diamonds into Hard Diamond, and more.
 gui.wormholetech.tablet.clue.ow_assembly.title=Quantum Assembly

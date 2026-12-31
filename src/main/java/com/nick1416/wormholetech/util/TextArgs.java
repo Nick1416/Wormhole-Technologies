@@ -55,6 +55,14 @@ public final class TextArgs {
 
     public static Object[] args(String key) {
         switch (key) {
+            // Synthetic Naquadah Ore: chance to yield Refined Naquadah when mined or blown up
+            case "tooltip.wormholetech.naquadah_ore.summary":
+            case "tooltip.wormholetech.naquadah_ore.detail.1":
+            case "jei.wormholetech.explosion_refine.hint":
+            case "jei.wormholetech.explosion_refine.tooltip":
+            case "gui.wormholetech.tablet.p2.l2":
+            case "gui.wormholetech.tablet.clue.ow_synthetic.body":
+                return new Object[] { ModConfig.syntheticNaquadahRefineChance };
             // Naquadah Generator
             case "tooltip.wormholetech.naquadah_generator.summary":
             case "jei.wormholetech.naquadah_generator.info":
