@@ -42,10 +42,45 @@ public final class ClueAcquisitionEvents {
     public static void crafted(PlayerEvent.ItemCraftedEvent e) {item(e.player,e.crafting,"crafted");}
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
-    public static void smelted(PlayerEvent.ItemSmeltedEvent e) {item(e.player,e.smelting,"found");}
+    public static void smelted(PlayerEvent.ItemSmeltedEvent e) {item(e.player,e.smelting,"refined");}
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void pickedUp(PlayerEvent.ItemPickupEvent e) {item(e.player,e.pickedUp.getItem(),"found");}
+
+    public static void machineOutput(net.minecraft.entity.player.EntityPlayer p,ItemStack stack,String how) {
+        item(p,stack,how);
+    }
+
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void mined(BlockEvent.BreakEvent e) {
+        EntityPlayerMP p=player(e.getPlayer());
+        if(p==null)return;
+        Block b=e.getState().getBlock();
+        if(b==NAQUADAH_ORE) {
+            item(p,new ItemStack(REFINED_NAQUADAH),"found");
+            return;
+        }
+        if(b==XENOLITH_ORE) {
+            item(p,new ItemStack(RAW_XENOLITH),"found");
+            return;
+        }
+        Item it=Item.getItemFromBlock(b);
+        if(it!=net.minecraft.init.Items.AIR)item(p,new ItemStack(it),"unknown");
+    }
+
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e) {
+        EntityPlayerMP p=player(e.player);
+        if(p==null)return;
+        KnowledgeData d=KnowledgeData.get(p.world);
+        int here=Planets.indexOf(e.toDim);
+        boolean changed=false;
+        for(ClueWeb.Node n:ClueWeb.NODES) {
+            if(n.planet>0 && !"hydro".equals(n.id) && n.planet==here)
+                changed|=ClueWeb.acquire(d,p.getUniqueID(),n,"visited");
+        }
+        if(changed)ClueWeb.syncAcquired(p,d);
+    }
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void placed(BlockEvent.PlaceEvent e) {
@@ -113,7 +148,7 @@ public final class ClueAcquisitionEvents {
                     || it==ITEM_QUANTUM_ASSEMBLY_CONTROLLER || it==ITEM_DIALING_COMPUTER
                     || it==ITEM_GATE_NETWORK_COMPUTER || it==ITEM_RELATIVISTIC_COMPUTER
                     || it==ITEM_QUANTUM_FIELD_MODULATOR)
-                item(p,new ItemStack(it),"found");
+                item(p,new ItemStack(it),it==ITEM_QUANTUM_FIELD_MODULATOR?"found":"built");
         }
     }
 
@@ -131,8 +166,17 @@ public final class ClueAcquisitionEvents {
         String n=planetPart(target);
         if(n==null)return;
         KnowledgeData d=KnowledgeData.get(p.world);
-        if(ClueWeb.acquire(d,p.getUniqueID(),ClueWeb.node(n),"found"))ClueWeb.syncAcquired(p,d);
+        if(ClueWeb.acquire(d,p.getUniqueID(),ClueWeb.node(n),"encountered"))ClueWeb.syncAcquired(p,d);
     }
+    static String nearbyEncounter(EntityPlayerMP p,ClueWeb.Node n) {
+        if(!"vorani".equals(n.id) && !"selvora".equals(n.id) && !"utopis".equals(n.id) && !"elyndra".equals(n.id))return null;
+        for(net.minecraft.entity.EntityLivingBase e:p.world.getEntitiesWithinAABB(net.minecraft.entity.EntityLivingBase.class,
+                p.getEntityBoundingBox().grow(6.0D))) {
+            if(n.id.equals(planetPart(e)) && e.isEntityAlive() && p.canEntityBeSeen(e))return "encountered";
+        }
+        return null;
+    }
+
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void interactEntity(PlayerInteractEvent.EntityInteract e) {creature(e.getEntityPlayer(),e.getTarget());}
     @SubscribeEvent(priority=EventPriority.LOWEST)

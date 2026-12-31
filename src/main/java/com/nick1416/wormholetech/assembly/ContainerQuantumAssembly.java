@@ -113,4 +113,16 @@ public class ContainerQuantumAssembly extends Container {
         else slot.onSlotChanged();
         return copy;
     }
+
+    @Override
+    public ItemStack slotClick(int slotId, int dragType, net.minecraft.inventory.ClickType clickType, EntityPlayer player) {
+        int output = 4;
+        ItemStack before = getSlot(output).getStack().copy();
+        ItemStack result = super.slotClick(slotId, dragType, clickType, player);
+        ItemStack after = getSlot(output).getStack();
+        if (!player.world.isRemote && !before.isEmpty()
+                && (after.getItem() != before.getItem() || after.getCount() < before.getCount()))
+            com.nick1416.wormholetech.knowledge.ClueAcquisitionEvents.machineOutput(player, before, "crafted");
+        return result;
+    }
 }

@@ -104,4 +104,16 @@ public class ContainerHighEnergyRefiner extends SyncedIntsContainer {
         slot.onTake(player, in);
         return ret;
     }
+
+    @Override
+    public ItemStack slotClick(int slotId, int dragType, net.minecraft.inventory.ClickType clickType, EntityPlayer player) {
+        int output = 1;
+        ItemStack before = getSlot(output).getStack().copy();
+        ItemStack result = super.slotClick(slotId, dragType, clickType, player);
+        ItemStack after = getSlot(output).getStack();
+        if (!player.world.isRemote && !before.isEmpty()
+                && (after.getItem() != before.getItem() || after.getCount() < before.getCount()))
+            com.nick1416.wormholetech.knowledge.ClueAcquisitionEvents.machineOutput(player, before, "refined");
+        return result;
+    }
 }
