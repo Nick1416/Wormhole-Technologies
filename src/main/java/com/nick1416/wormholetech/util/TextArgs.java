@@ -83,8 +83,7 @@ public final class TextArgs {
                 return new Object[] { rf(ModConfig.quantumAssemblyRfPerTick) };
             case "gui.wormholetech.tablet.p3.l2":
                 return new Object[] { rf(ModConfig.naquadahGeneratorRfPerTick), duration(ModConfig.naquadahGeneratorLifetimeTicks),
-                        rf(ModConfig.naquadahReactorRfPerTick), duration(ModConfig.naquadahReactorBurnTicks),
-                        rf(ModConfig.stableConverterRfPerTick) };
+                        rf(ModConfig.naquadahReactorRfPerTick), duration(ModConfig.naquadahReactorBurnTicks) };
             case "gui.wormholetech.tablet.p4.l2":
                 return new Object[] { rf(ModConfig.quantumAssemblyRfPerTick) };
             // Wormhole Energy Converter

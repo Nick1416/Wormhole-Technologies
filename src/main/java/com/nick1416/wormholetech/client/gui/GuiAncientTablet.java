@@ -126,8 +126,7 @@ public class GuiAncientTablet extends GuiScreen {
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.ITEM_NAQUADAH_GENERATOR),
-                        new ItemStack(Registration.ITEM_NAQUADAH_REACTOR),
-                        new ItemStack(Registration.ITEM_RF_GENERATOR)
+                        new ItemStack(Registration.ITEM_NAQUADAH_REACTOR)
                 }));
         pages.add(new Page(
                 "gui.wormholetech.tablet.p4.title",
@@ -230,24 +229,20 @@ public class GuiAncientTablet extends GuiScreen {
         String id = TabletTransmissions.idOf(p.titleKey);
         if ("intro".equals(id)) {
             List<String> lines = new ArrayList<String>(java.util.Arrays.asList(p.lines));
+            List<String> hints = new ArrayList<String>();
             for (String f : TabletTransmissions.IDS) {
                 if (!TabletEchoes.audible(data, f)) continue;
-                lines.add(TextFormatting.AQUA + I18n.format("gui.wormholetech.tablet.echo.unidentified")
-                        + TextFormatting.RESET + " — " + echoHint(f));
+                String hint = echoHint(f);
+                if (!hints.contains(hint)) hints.add(hint);
             }
+            for (String hint : hints) {
+                lines.add(TextFormatting.AQUA + I18n.format("gui.wormholetech.tablet.echo.unidentified")
+                        + TextFormatting.RESET + " — " + hint);
+            }
+            if (!hints.isEmpty()) lines.add(echoScanInstruction());
             return new Page(p.titleKey, lines.toArray(new String[0]), null);
         }
-        if (TabletTransmissions.isUnlocked(data, p.titleKey)) return p;
-        if (TabletEchoes.audible(data, id)) {
-            return new Page(p.titleKey, new String[] {
-                TextFormatting.AQUA + I18n.format("gui.wormholetech.tablet.echo.unidentified") + TextFormatting.RESET,
-                echoHint(id),
-                echoScanInstruction()
-            }, null);
-        }
-        return new Page(p.titleKey, new String[] {
-            TextFormatting.DARK_GRAY + I18n.format("gui.wormholetech.tablet.echo.degraded")
-        }, null);
+        return TabletTransmissions.isUnlocked(data, p.titleKey) ? p : null;
     }
 
     private String echoHint(String f) {
@@ -302,6 +297,7 @@ public class GuiAncientTablet extends GuiScreen {
         int full = contentH() - 16 - 18 - 4; // below title, above footer
         for (int pi = 0; pi < pages.size(); pi++) {
             Page p = visiblePage(pages.get(pi));
+            if (p == null) continue;
             List<String> rows = new ArrayList<String>();
             for (int i = 0; i < p.lines.length; i++) {
                 String line = p.lines[i];
@@ -394,14 +390,22 @@ public class GuiAncientTablet extends GuiScreen {
         }
     }
 
+    private boolean categoryVisible(int i) {
+        TabletClues.Category cat = TabletClues.CATEGORIES[i];
+        return "overworld".equals(cat.id) || TabletClues.unlockedCount(data, cat) > 0;
+    }
+
     private void drawNotesTab(int cx, int cy, int cw, int ch, int mx, int my) {
         int sideW = 86;
         // Left category sidebar
         drawRect(cx, cy, cx + sideW, cy + ch, 0xFF0A1017);
         drawRect(cx + sideW, cy, cx + sideW + 1, cy + ch, 0xFF233240);
 
+        int knownClues = 0;
+        for (int i = 0; i < TabletClues.CATEGORIES.length; i++)
+            if (categoryVisible(i)) knownClues += TabletClues.CATEGORIES[i].clues.length;
         String totalStr = I18n.format("gui.wormholetech.tablet.notes.header",
-                TabletClues.totalUnlocked(data), TabletClues.totalClues());
+                TabletClues.totalUnlocked(data), knownClues);
         fontRenderer.drawString(RepositoryPanel.trim(fontRenderer, totalStr, sideW - 6), cx + 4, cy + 3, 0x70B4AE);
         drawRect(cx + 3, cy + 13, cx + sideW - 3, cy + 14, 0xFF1F2D3A);
 
@@ -409,6 +413,7 @@ public class GuiAncientTablet extends GuiScreen {
         int rowH = 24;
         for (int i = 0; i < TabletClues.CATEGORIES.length; i++) {
             TabletClues.Category cat = TabletClues.CATEGORIES[i];
+            if (!categoryVisible(i)) continue;
             boolean sel = i == selectedCat;
             boolean hov = !sel && mx >= cx + 1 && mx < cx + sideW - 1 && my >= rowY && my < rowY + rowH - 2;
             if (sel) {
@@ -623,6 +628,7 @@ public class GuiAncientTablet extends GuiScreen {
             int sideW = 86;
             int rowY = cy + 17, rowH = 24;
             for (int i = 0; i < TabletClues.CATEGORIES.length; i++) {
+                if (!categoryVisible(i)) continue;
                 if (mx >= cx + 1 && mx < cx + sideW - 1 && my >= rowY && my < rowY + rowH - 2) {
                     if (selectedCat != i) {
                         selectedCat = i;
@@ -693,12 +699,7 @@ public class GuiAncientTablet extends GuiScreen {
         String t = I18n.format(p.titleKey);
         int dash = t.indexOf(" \u2014 ");
         if (!t.startsWith("Fragment ") || dash < 0 || index < 0 || index >= ROMAN.length) return t;
-        if (!TabletTransmissions.isUnlocked(data, p.titleKey)) {
-            String id = TabletTransmissions.idOf(p.titleKey);
-            String hidden = I18n.format(TabletEchoes.audible(data, id)
-                    ? "gui.wormholetech.tablet.echo.unidentified" : "gui.wormholetech.tablet.echo.degraded");
-            return "Fragment " + ROMAN[index] + " \u2014 " + hidden;
-        }
+        if (!TabletTransmissions.isUnlocked(data, p.titleKey)) return "";
         return "Fragment " + ROMAN[index] + t.substring(dash);
     }
 
