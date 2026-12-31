@@ -44,7 +44,7 @@ public final class ClueWeb {
         new Node("power", 150, -58, "ITEM_NAQUADAH_GENERATOR", 0, "", -1, ""),
         new Node("refining", 150, 58, "ITEM_HIGH_ENERGY_REFINER", 0, "", -1, ""),
         new Node("assembly", 300, -58, "ITEM_QUANTUM_ASSEMBLY_CONTROLLER", 0, "", -1, ""),
-        new Node("aetherius", 300, 58, "AETHERIUS", 0, "", -1, ""),
+        new Node("aetherius", 1040, 205, "AETHERIUS", 0, "", -1, ""),
         new Node("gate", 450, 0, "ITEM_DIALING_COMPUTER", 0, "", -1, ""),
         new Node("p3x", 600, -65, "ITEM_ANCIENT_STONE", 1, "p3x_1416", 0, "p3x_arrival"),
         new Node("hydro", 600, -195, "ITEM_ASHEN_REGOLITH", 1, "p3x_1416", 0, "p3x_arrival"),
@@ -53,79 +53,110 @@ public final class ClueWeb {
         new Node("selvora", 900, -65, "NEUTRONIUM_SUPERCONDUCTOR", 4, "sel_vora", 4, ""),
         new Node("utopis", 750, 65, "ITEM_UTOPIS_CONSOLE", 6, "utopis", 6, "utopis_arrival"),
         new Node("time", 900, 125, "TIME_DILATED_CHIP", 0, "", -1, ""),
+        new Node("dialing", 565, 0, "ITEM_DIALING_COMPUTER", 0, "", -1, ""),
+        new Node("emerald", 300, -135, "VANILLA_EMERALD", 0, "", -1, ""),
+        new Node("aluminum", 170, -210, "ALUMINUM_CLUE", 0, "", -1, ""),
+        new Node("chromium", 300, -210, "CHROMIUM", 0, "", -1, ""),
+        new Node("silicon", 430, -210, "SILICON", 0, "", -1, ""),
+        new Node("pressurizer", 300, -295, "ITEM_PRESSURIZER", 0, "", -1, ""),
+        new Node("chrono", 900, 205, "ITEM_RELATIVISTIC_COMPUTER", 0, "", -1, ""),
         new Node("elyndra", 1050, 0, "ITEM_ELYNDRA_NAQUADAH_ORE", 5, "leap_of_faith", 5, "elyndra_arrival")
     };
     public static final Fact[] FACTS = {
         new Fact("matter_craft", "matter", "start", "ow_synthetic"),
         new Fact("matter_mine", "matter", "start", "ow_synthetic"),
         new Fact("matter_more", "matter", "t:p3", "ow_naquadah"),
-        new Fact("matter_compress", "matter", "i:ITEM_COMPRESSED_NAQUADAH|i:GEM|i:PICKAXE|t:p6|i:AETHERIUS", "ow_chamber"),
+        new Fact("matter_compress", "matter", "i:ITEM_COMPRESSED_NAQUADAH|i:GEM|i:PICKAXE", ""),
         new Fact("power_generator", "power", "c:ow_naquadah|t:p3|i:ITEM_NAQUADAH_GENERATOR", "ow_synthetic"),
         new Fact("power_fade", "power", "t:p3", "ow_refiner"),
         new Fact("power_refiner", "power", "i:ITEM_NAQUADAH_GENERATOR|i:ITEM_HIGH_ENERGY_REFINER|a:high_energy_refiner", "ow_refiner"),
-        new Fact("power_reactor", "power", "i:ITEM_NAQUADAH_REACTOR|a:naquadah_reactor|t:p4", "ow_naquadah"),
-        new Fact("refine_silicon", "refining", "t:p3|i:ITEM_HIGH_ENERGY_REFINER|a:high_energy_refiner", "ow_refiner"),
-        new Fact("refine_diamond", "refining", "t:p4|i:GEM", "ow_refiner"),
+        new Fact("power_reactor", "power", "i:ITEM_NAQUADAH_REACTOR|a:naquadah_reactor|i:PRYSMIAN|i:ITEM_PRYSMIAN_LOGIC_FRAME|i:ITEM_PRYSMIAN_ORE", ""),
+        new Fact("refine_silicon", "refining", "i:ITEM_HIGH_ENERGY_REFINER|a:high_energy_refiner|i:ITEM_NAQUADAH_GENERATOR|i:SILICON|t:p6", ""),
+        new Fact("refine_diamond", "refining", "i:GEM|i:PICKAXE|i:ITEM_HIGH_ENERGY_REFINER&x:diamond", ""),
         new Fact("refine_circuits", "refining", "c:ow_chamber", "ow_chamber"),
-        new Fact("refine_quartz", "refining", "v:p3x&c:p3x_hydrothermal", "p3x_hydrothermal"),
-        new Fact("assembly_build", "assembly", "i:ITEM_NAQUADAH_GENERATOR|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber|t:p4", "ow_assembly"),
+        new Fact("refine_quartz", "refining", "v:p3x&c:p3x_hydrothermal&i:ITEM_HIGH_ENERGY_REFINER|v:p3x&c:p3x_hydrothermal&a:high_energy_refiner", ""),
+        new Fact("assembly_build", "assembly", "i:ITEM_NAQUADAH_GENERATOR|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber|t:p4", ""),
         new Fact("assembly_frame", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_FRAME|a:quantum_assembly_chamber", "ow_assembly"),
+        new Fact("assembly_faces", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber", ""),
+        new Fact("assembly_power", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber", ""),
         new Fact("assembly_control", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber", "ow_assembly"),
-        new Fact("assembly_diamond", "assembly", "i:GEM|i:PICKAXE|t:p6", "ow_chamber"),
-        new Fact("aetherius_make", "aetherius", "i:AETHERIUS|a:aetherius|t:p6", "ow_aetherius"),
-        new Fact("aetherius_time", "aetherius", "i:AETHERIUS|a:aetherius|t:p7", "ow_aetherius"),
-        new Fact("gate_build", "gate", "t:p7|anyv", "p3x_arrival,derelict_arrival,talvora_arrival,utopis_arrival,elyndra_arrival"),
+        new Fact("assembly_diamond", "assembly", "i:GEM|i:PICKAXE", ""),
+        new Fact("aetherius_make", "aetherius", "i:TIME_DILATED_CHIP|i:ITEM_GATE_NETWORK_COMPUTER|a:relativistic_computer|i:AETHERIUS|a:aetherius|i:ITEM_RELATIVISTIC_COMPUTER|a:chrono_field_generator", ""),
+        new Fact("aetherius_time", "aetherius", "t:p10|i:ITEM_RELATIVISTIC_COMPUTER|a:chrono_field_generator|i:AETHERIUS|a:aetherius|i:TIME_DILATED_CHIP|i:ITEM_GATE_NETWORK_COMPUTER|a:relativistic_computer", ""),
+        new Fact("gate_build", "gate", "t:p7|anyv|built:gate", "p3x_arrival,derelict_arrival,talvora_arrival,utopis_arrival,elyndra_arrival"),
         new Fact("gate_dial", "gate", "t:p7|i:ITEM_DIALING_COMPUTER|anyv", ""),
-        new Fact("gate_return", "gate", "t:p0|i:GATE_LOCATOR", "p3x_arrival"),
-        new Fact("gate_pads", "gate", "v:p3x&t:p8|i:ITEM_WORMHOLE_PAD", ""),
+        new Fact("gate_return", "gate", "i:GATE_LOCATOR|k:p3x_address|anyv", ""),
+        new Fact("gate_pads", "gate", "i:ITEM_WORMHOLE_PAD|a:wormhole_pad|v:p3x&t:p8&i:ITEM_NAQUADAH_CRYSTAL|v:p3x&t:p8&a:naquadah_crystal", ""),
         new Fact("p3x_builders", "p3x", "v:p3x", "p3x_arrival"),
-        new Fact("p3x_vessel", "p3x", "v:p3x", ""),
+        new Fact("p3x_vessel", "p3x", "k:derelict_address|t:vessel_echo", ""),
         new Fact("p3x_materials", "p3x", "i:ITEM_NAQUADAH_CRYSTAL|i:ITEM_NATURAL_NAQUADAH_ORE|a:naquadah_crystal|t:p8", "p3x_arrival"),
-        new Fact("p3x_research", "p3x", "t:p8|r:1", "p3x_arrival"),
+        new Fact("p3x_research", "p3x", "x:repo|x:researchdrone", ""),
         new Fact("p3x_elyndra", "p3x", "c:p3x_elyndra_lead", "p3x_elyndra_lead"),
         new Fact("hydro_pools", "hydro", "c:p3x_hydrothermal", "p3x_hydrothermal"),
-        new Fact("hydro_refine", "hydro", "t:p8|t:p9", "p3x_hydrothermal"),
-        new Fact("derelict_search", "derelict", "v:derelict", "derelict_arrival"),
+        new Fact("hydro_refine", "hydro", "c:p3x_hydrothermal", ""),
+        new Fact("derelict_danger", "derelict", "v:derelict", ""),
+        new Fact("derelict_search", "derelict", "v:derelict", ""),
         new Fact("derelict_talvora", "derelict", "v:derelict", ""),
-        new Fact("derelict_logs", "derelict", "t:p9|r:2", "derelict_arrival"),
+        new Fact("derelict_logs", "derelict", "v:derelict&x:repo", ""),
         new Fact("derelict_modulator", "derelict", "c:derelict_qfm", "derelict_qfm"),
         new Fact("derelict_utopis", "derelict", "c:derelict_utopis_lead", "derelict_utopis_lead"),
         new Fact("vorani_home", "vorani", "v:vorani", "talvora_arrival"),
-        new Fact("vorani_research", "vorani", "r:3|t:p11", "talvora_arrival"),
+        new Fact("vorani_research", "vorani", "v:vorani&x:repo|v:vorani&x:researchdrone", ""),
         new Fact("vorani_moon", "vorani", "k:sel_vora_address", ""),
-        new Fact("vorani_miners", "vorani", "t:p11", "selvora_arrival"),
+        new Fact("vorani_miners", "vorani", "v:selvora|v:vorani&k:sel_vora_address", ""),
         new Fact("selvora_pits", "selvora", "v:selvora", "selvora_arrival"),
-        new Fact("selvora_peace", "selvora", "t:p11|r:4|a:miner_drone", "selvora_arrival"),
+        new Fact("selvora_peace", "selvora", "v:selvora&t:p11|v:selvora&r:4|v:selvora&a:miner_drone", ""),
         new Fact("selvora_super", "selvora", "c:selvora_superconductor", "selvora_superconductor"),
-        new Fact("selvora_storm", "selvora", "i:NEUTRONIUM_SUPERCONDUCTOR|r:4", "selvora_superconductor"),
+        new Fact("selvora_storm", "selvora", "c:p3x_elyndra_lead&i:NEUTRONIUM_SUPERCONDUCTOR|c:p3x_elyndra_lead&c:selvora_superconductor|v:elyndra&c:selvora_superconductor", ""),
         new Fact("utopis_gravity", "utopis", "v:utopis", "utopis_arrival"),
-        new Fact("utopis_towers", "utopis", "r:6|t:p10", "utopis_arrival"),
+        new Fact("utopis_towers", "utopis", "v:utopis&r:6|v:utopis&t:p10|v:utopis&c:utopis_console|v:utopis&x:repo|v:utopis&x:researchdrone", ""),
         new Fact("utopis_archives", "utopis", "c:utopis_console", "utopis_console"),
         new Fact("utopis_droids", "utopis", "c:utopis_console|c:utopis_dilation", "utopis_arrival,utopis_console"),
         new Fact("time_chip", "time", "v:utopis&c:utopis_dilation|v:utopis&c:utopis_console|v:elyndra&c:utopis_dilation", "utopis_dilation"),
-        new Fact("time_network", "time", "i:TIME_DILATED_CHIP|i:ITEM_GATE_NETWORK_COMPUTER|t:p10", ""),
+        new Fact("time_network", "time", "i:TIME_DILATED_CHIP|i:ITEM_GATE_NETWORK_COMPUTER|a:relativistic_computer|t:p10&i:TIME_DILATED_CHIP", ""),
         new Fact("time_chrono", "time", "t:p10|a:chrono_field_generator", ""),
         new Fact("elyndra_arrival", "elyndra", "v:elyndra", "elyndra_arrival"),
         new Fact("elyndra_sanctuary", "elyndra", "r:5|t:p10|a:ascended_guide", "elyndra_arrival"),
-        new Fact("elyndra_echo", "elyndra", "t:p10", "")
+        new Fact("assembly_prysmian", "assembly", "x:pressure|i:QUANTUM_CIRCUIT|i:PRYSMIAN", ""),
+        new Fact("chrono_build", "chrono", "t:p10|i:ITEM_RELATIVISTIC_COMPUTER|a:chrono_field_generator|i:TIME_DILATED_CHIP|i:ITEM_GATE_NETWORK_COMPUTER|a:relativistic_computer|i:AETHERIUS|a:aetherius", ""),
+        new Fact("p3x_guardian", "p3x", "c:guardian_encounter|a:guardian_sentinel|v:derelict", ""),
+        new Fact("p3x_vessel_warning", "p3x", "k:derelict_address|t:vessel_echo|v:derelict", ""),
+        new Fact("p3x_vessel_known", "p3x", "k:derelict_address|v:derelict", ""),
+        new Fact("derelict_talvora_known", "derelict", "k:tal_vora_address", ""),
+        new Fact("derelict_disruptor", "derelict", "t:p12|i:DISRUPTOR", ""),
+        new Fact("dialing_open", "dialing", "built:gate", ""),
+        new Fact("emerald_grow", "emerald", "x:pressure", ""),
+        new Fact("emerald_pressure", "emerald", "x:pressure", ""),
+        new Fact("aluminum_find", "aluminum", "x:pressure", ""),
+        new Fact("chromium_find", "chromium", "x:pressure", ""),
+        new Fact("silicon_refine", "silicon", "x:pressure", ""),
+        new Fact("pressurizer_merge", "pressurizer", "x:pressure", ""),
+        new Fact("pressurizer_smelt", "pressurizer", "x:pressure", ""),
+        new Fact("elyndra_echo", "elyndra", "v:elyndra&t:p10", "")
     };
     private static final Link[] LINKS = {
         new Link("matter", "power", ""),
         new Link("matter", "refining", ""),
         new Link("power", "refining", "f:power_refiner"),
         new Link("power", "assembly", ""),
-        new Link("refining", "aetherius", "f:refine_circuits"),
-        new Link("assembly", "aetherius", "f:assembly_control"),
-        new Link("assembly", "gate", "f:aetherius_make"),
-        new Link("aetherius", "gate", ""),
-        new Link("gate", "p3x", ""),
+        new Link("assembly", "gate", "t:p7"),
+        new Link("gate", "p3x", "t:p0|k:p3x_address"),
         new Link("gate", "derelict", "v:p3x"),
         new Link("p3x", "hydro", "c:p3x_hydrothermal"),
         new Link("p3x", "vorani", "never"),
         new Link("vorani", "selvora", "k:sel_vora_address"),
         new Link("derelict", "utopis", "c:derelict_utopis_lead"),
         new Link("utopis", "time", "c:utopis_console|c:utopis_dilation"),
-        new Link("time", "aetherius", "never"),
+        new Link("time", "chrono", "t:p10|i:TIME_DILATED_CHIP|a:relativistic_computer"),
+        new Link("chrono", "aetherius", "never"),
+        new Link("gate", "dialing", "never"),
+        new Link("assembly", "emerald", "never"),
+        new Link("emerald", "aluminum", "never"),
+        new Link("emerald", "chromium", "never"),
+        new Link("emerald", "silicon", "never"),
+        new Link("aluminum", "pressurizer", "never"),
+        new Link("chromium", "pressurizer", "never"),
+        new Link("silicon", "pressurizer", "never"),
         new Link("p3x", "elyndra", "c:p3x_elyndra_lead"),
         new Link("selvora", "elyndra", "f:selvora_storm"),
         new Link("derelict", "vorani", "k:tal_vora_address|i:INTERGALACTIC_COORDINATES")
@@ -145,6 +176,13 @@ public final class ClueWeb {
         node("selvora").acquired = new Acquisition("ITEM_NEUTRONIUM_ORE,NEUTRONIUM_INGOT,NEUTRONIUM_SUPERCONDUCTOR,ITEM_MOON_REGOLITH", "miner_drone", "v:selvora");
         node("utopis").acquired = new Acquisition("ITEM_UTOPIS_CONSOLE", "", "v:utopis|found:utopis");
         node("time").acquired = new Acquisition("TIME_DILATED_CHIP,ITEM_RELATIVISTIC_COMPUTER", "relativistic_computer,chrono_field_generator", "");
+        node("dialing").acquired = new Acquisition("ITEM_DIALING_COMPUTER,ITEM_GATE_NETWORK_COMPUTER", "", "built:dialing");
+        node("emerald").acquired = new Acquisition("VANILLA_EMERALD,VANILLA_EMERALD_BLOCK", "", "");
+        node("aluminum").acquired = new Acquisition("ALUMINUM_CLUE", "", "");
+        node("chromium").acquired = new Acquisition("ITEM_CHROMIUM_ORE,CHROMIUM", "", "");
+        node("silicon").acquired = new Acquisition("SILICON", "", "");
+        node("pressurizer").acquired = new Acquisition("ITEM_PRESSURIZER", "", "built:pressurizer");
+        node("chrono").acquired = new Acquisition("ITEM_RELATIVISTIC_COMPUTER", "chrono_field_generator", "");
         node("elyndra").acquired = new Acquisition("ITEM_ELYNDRA_NAQUADAH_ORE", "ascended_guide", "v:elyndra");
     }
 
@@ -169,12 +207,15 @@ public final class ClueWeb {
             case "power": case "refining": case "assembly": case "gate": return "built";
             case "aetherius": return "refined";
             case "hydro": return "found";
+            case "dialing": case "pressurizer": case "chrono": case "emerald": return "crafted";
+            case "aluminum": case "chromium": return "mined";
+            case "silicon": return "refined";
             default: return n.planet>0 ? "visited" : "found";
         }
     }
 
     private static boolean validMethod(String how) {
-        return java.util.Arrays.asList("crafted","built","visited","encountered","found","refined").contains(how);
+        return java.util.Arrays.asList("crafted","built","visited","encountered","found","refined","mined").contains(how);
     }
 
     /** Older versions labelled most inventory-based and migrated acquisitions as "found". */
@@ -208,6 +249,15 @@ public final class ClueWeb {
         NBTTagCompound w=d.clueWeb(id);
         NBTTagCompound a=child(w,"Acquired");
         if(a.hasKey(n.id))return false;
+        switch(n.id) {
+            case "aluminum": case "chromium": how="mined";break;
+            case "silicon": how="refined";break;
+            case "dialing": case "pressurizer": how="built".equals(how)?"built":"crafted";break;
+            case "emerald":
+                if("refined".equals(how))how="crafted";
+                break;
+            default: break;
+        }
         if(!validMethod(how))how=defaultAcquisition(n);
         a.setString(n.id,how);
         NBTTagCompound details=new NBTTagCompound();
@@ -230,9 +280,10 @@ public final class ClueWeb {
         if(p==null || stack==null || stack.isEmpty())return false;
         KnowledgeData d=KnowledgeData.get(p.world);
         boolean changed=false;
+        remember(d.clueWeb(p.getUniqueID()),d,stack);
         FluidStack fs=FluidUtil.getFluidContained(stack);
         for(Node n:NODES) {
-            boolean match=n.acquired.matches(stack.getItem())
+            boolean match=("aluminum".equals(n.id)?isAluminum(stack):n.acquired.matches(stack.getItem()))
                 || ("hydro".equals(n.id) && com.nick1416.wormholetech.fluid.HydrothermalFluid.is(fs));
             if(match) {
                 String method=how;
@@ -310,8 +361,64 @@ public final class ClueWeb {
         return changed;
     }
 
+    static boolean isAluminum(ItemStack s) {
+        if(s==null || s.isEmpty())return false;
+        if(com.nick1416.wormholetech.pressurizer.PressurizerRecipe.matches(s,
+                com.nick1416.wormholetech.pressurizer.PressurizerRecipe.ALUMINUM))return true;
+        if(com.nick1416.wormholetech.pressurizer.PressurizerRecipe.matches(s,new String[]{"oreAluminum","oreAluminium"}))return true;
+        net.minecraft.block.state.IBlockState ore=com.nick1416.wormholetech.world.AluminumOreGenerator.aluminumState();
+        return ore!=null && s.getItem()==Item.getItemFromBlock(ore.getBlock())
+                && s.getMetadata()==ore.getBlock().getMetaFromState(ore);
+    }
+
+    public static ItemStack iconStack(Node n) {
+        if("aluminum".equals(n.id)) {
+            net.minecraft.block.state.IBlockState ore=com.nick1416.wormholetech.world.AluminumOreGenerator.aluminumState();
+            if(ore!=null) {
+                Item i=Item.getItemFromBlock(ore.getBlock());
+                if(i!=net.minecraft.init.Items.AIR)return new ItemStack(i,1,ore.getBlock().getMetaFromState(ore));
+            }
+            java.util.List<ItemStack> ores=com.nick1416.wormholetech.pressurizer.PressurizerRecipe.stacks(
+                    com.nick1416.wormholetech.pressurizer.PressurizerRecipe.ALUMINUM);
+            if(!ores.isEmpty()) {
+                ItemStack s=ores.get(0);
+                s.setCount(1);
+                if(s.getMetadata()==net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)s.setItemDamage(0);
+                return s;
+            }
+            return new ItemStack(net.minecraft.init.Items.IRON_INGOT);
+        }
+        Item i=item(n.icon);
+        return i==null?ItemStack.EMPTY:new ItemStack(i);
+    }
+
+    private static void remember(NBTTagCompound w,KnowledgeData d,ItemStack s) {
+        if(s==null || s.isEmpty())return;
+        Item it=s.getItem();
+        NBTTagCompound seen=child(w,"Seen");
+        String key=null;
+        if(it==com.nick1416.wormholetech.registry.Registration.ITEM_REPOSITORY)key="repo";
+        else if(it==com.nick1416.wormholetech.registry.Registration.COMPANION_DRONE && s.getMetadata()==1)key="researchdrone";
+        else if(it==net.minecraft.init.Items.DIAMOND)key="diamond";
+        else if(isAluminum(s))key="aluminum";
+        if(key!=null && !seen.getBoolean(key)){seen.setBoolean(key,true);d.markDirty();}
+        ResourceLocation name=it.getRegistryName();
+        if(name!=null && ("wormholetech".equals(name.getResourceDomain()) || it==net.minecraft.init.Items.EMERALD)) {
+            String k="item:"+name;
+            if(!seen.getBoolean(k)){seen.setBoolean(k,true);d.markDirty();}
+        }
+    }
+
+    private static void rememberFlag(Context c,String key) {
+        NBTTagCompound seen=child(c.w,"Seen");
+        if(!seen.getBoolean(key)){seen.setBoolean(key,true);c.d.markDirty();}
+    }
+
     private static final Map<String,Item> ITEMS=new HashMap<>();
     public static Item item(String field) {
+        if("VANILLA_EMERALD".equals(field))return net.minecraft.init.Items.EMERALD;
+        if("VANILLA_EMERALD_BLOCK".equals(field))return Item.getItemFromBlock(net.minecraft.init.Blocks.EMERALD_BLOCK);
+        if("ALUMINUM_CLUE".equals(field))return null;
         if(ITEMS.containsKey(field)) return ITEMS.get(field);
         Item found=null;
         for(Class<?> c:new Class<?>[]{com.nick1416.wormholetech.registry.Registration.class,com.nick1416.wormholetech.item.HardDiamond.class}) {
@@ -331,7 +438,7 @@ public final class ClueWeb {
             this.p=p;this.d=d;this.id=p.getUniqueID();this.w=d.clueWeb(id);
             for(int i=0;i<p.inventory.getSizeInventory();i++) {
                 ItemStack s=p.inventory.getStackInSlot(i);
-                if(!s.isEmpty()) inv.add(s.getItem());
+                if(!s.isEmpty()) {inv.add(s.getItem());remember(w,d,s);}
             }
         }
         boolean adv(String a) {
@@ -348,6 +455,30 @@ public final class ClueWeb {
             }
             return false;
         }
+        boolean special(String v) {
+            NBTTagCompound seen=w.getCompoundTag("Seen");
+            switch(v) {
+                case "pressure":
+                    return com.nick1416.wormholetech.pressurizer.PressurizerRecipe.hasAluminum()
+                        && (d.echoData(id).getBoolean("PressureReady") || d.transmissions(id).getBoolean("p9"));
+                case "repo":
+                    if(seen.getBoolean("repo") || d.isRepoLinked(id))return true;
+                    return false;
+                case "researchdrone":
+                    if(seen.getBoolean("researchdrone"))return true;
+                    for(com.nick1416.wormholetech.drone.EntityCompanionDrone drone:p.world.getEntitiesWithinAABB(
+                            com.nick1416.wormholetech.drone.EntityCompanionDrone.class,p.getEntityBoundingBox().grow(32,16,32))) {
+                        if(drone.getMode()==com.nick1416.wormholetech.drone.EntityCompanionDrone.RESEARCH
+                                && id.equals(drone.getOwnerId())) {
+                            rememberFlag(this,"researchdrone");
+                            return true;
+                        }
+                    }
+                    return false;
+                case "diamond": case "aluminum": return seen.getBoolean(v);
+                default: throw new IllegalArgumentException("Unknown clue condition: x:"+v);
+            }
+        }
         boolean term(String t) {
             if("never".equals(t)) return false;
             if("anyv".equals(t)) return !w.getCompoundTag("Visits").hasNoTags();
@@ -358,7 +489,14 @@ public final class ClueWeb {
                 case "c": return d.hasClue(id,v);
                 case "t": return d.transmissions(id).getBoolean(v);
                 case "a": return adv(v);
-                case "i": return inv.contains(item(v));
+                case "i": {
+                    Item found=item(v);
+                    if(found==null)return false;
+                    if(inv.contains(found))return true;
+                    ResourceLocation name=found.getRegistryName();
+                    return name!=null && w.getCompoundTag("Seen").getBoolean("item:"+name);
+                }
+                case "x": return special(v);
                 case "k": return d.hasTech(id,v);
                 case "r": return d.percent(id,Integer.parseInt(v))>0;
                 case "f": return w.getCompoundTag("Facts").getBoolean(v);
@@ -385,6 +523,7 @@ public final class ClueWeb {
             String key=Planets.KEYS[n.planet];
             if(visited && !visits.getBoolean(key)){visits.setBoolean(key,true);changed=true;}
         }
+        if(migrateFactConditions(w))changed=true;
         if(applyLegacy(w)) changed=true;
 
         boolean fresh=false;
@@ -409,6 +548,7 @@ public final class ClueWeb {
                     else how="found";
                     break;
                 }
+            if(how==null && "aluminum".equals(n.id) && w.getCompoundTag("Seen").getBoolean("aluminum"))how="mined";
             if(how==null)for(Item i:c.inv)if(n.acquired.matches(i)){
                 how=inferredItem(n,i);
                 // Passive discovery of a node's associated item without an event: use the node's default.
@@ -467,6 +607,26 @@ public final class ClueWeb {
         if(!links.equals(w.getTagList("Links",10))) {w.setTag("Links",links);changed=true;}
         if(changed || fresh) d.markDirty();
         return fresh;
+    }
+
+    private static final String[] REGATED = {"matter_compress", "power_reactor", "refine_silicon", "refine_diamond", "refine_quartz", "assembly_build", "assembly_diamond", "aetherius_make", "aetherius_time", "gate_return", "gate_pads", "p3x_vessel", "p3x_research", "hydro_refine", "derelict_talvora", "derelict_logs", "vorani_research", "vorani_miners", "selvora_peace", "selvora_storm", "utopis_towers", "time_network", "elyndra_echo"};
+
+    /** Existing saves must also obey the individual fact conditions. */
+    private static boolean migrateFactConditions(NBTTagCompound w) {
+        if(w.getInteger("FactConditionVersion")>=1)return false;
+        w.setInteger("FactConditionVersion",1);
+        NBTTagCompound fs=child(w,"Facts");
+        for(String f:REGATED) {
+            fs.removeTag(f);
+            w.getCompoundTag("PendingLegacy").removeTag(f);
+        }
+        NBTTagCompound nodes=child(w,"Nodes");
+        for(Node n:NODES) {
+            boolean any=false;
+            for(Fact f:FACTS)if(f.node.equals(n.id) && fs.getBoolean(f.id)){any=true;break;}
+            if(!any)nodes.removeTag(n.id);
+        }
+        return true;
     }
 
     private static boolean nearHydrothermal(EntityPlayerMP p) {

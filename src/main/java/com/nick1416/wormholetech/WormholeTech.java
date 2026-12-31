@@ -60,6 +60,8 @@ public class WormholeTech {
                 new net.minecraft.util.ResourceLocation(MODID, "miner_drone"));
         GameRegistry.registerTileEntity(com.nick1416.wormholetech.moon.NeutroniumReactorBlock.Tile.class,
                 new ResourceLocation(MODID, "neutronium_reactor"));
+        GameRegistry.registerTileEntity(com.nick1416.wormholetech.assembly.QuantumAssemblyFrameTileEntity.class,
+                new ResourceLocation(MODID, "quantum_assembly_frame"));
         GameRegistry.registerTileEntity(com.nick1416.wormholetech.assembly.QuantumAssemblyTileEntity.class,
                 new ResourceLocation(MODID, "quantum_assembly_controller"));
         GameRegistry.registerTileEntity(com.nick1416.wormholetech.tile.NaquadahReactorTileEntity.class,
@@ -108,6 +110,7 @@ public class WormholeTech {
         com.nick1416.wormholetech.world.ModDimensions.registerUtopis();
         GameRegistry.registerWorldGenerator(new com.nick1416.wormholetech.world.P3XOreGenerator(), 10);
         GameRegistry.registerWorldGenerator(new com.nick1416.wormholetech.world.ChromiumOreGenerator(), 10);
+        GameRegistry.registerWorldGenerator(new com.nick1416.wormholetech.world.AluminumOreGenerator(), 10);
         GameRegistry.registerWorldGenerator(new com.nick1416.wormholetech.fluid.HydrothermalSprings(), 12);
 
         PROXY.preInit();

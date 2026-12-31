@@ -121,7 +121,39 @@ public final class ReturnGates {
                 }
             }
         }
-    }
+
+        // Weathered rim and crystal pylons; keep the gate, portal and arrival path unchanged.
+        java.util.Random decor = new java.util.Random(w.getSeed() ^ yb * 31L ^ w.provider.getDimension());
+        int[] corners = { -HALF, HALF + 1 };
+        for (int x = -HALF; x <= HALF + 1; x++) for (int z = -HALF; z <= HALF + 1; z++) {
+            if (z == 0 && x >= -1 && x <= 2) continue;
+            boolean edge = x == -HALF || x == HALF + 1 || z == -HALF || z == HALF + 1;
+            if (edge) {
+                int n = decor.nextInt(4);
+                if (n == 1) w.setBlockState(new BlockPos(x, yb, z), Blocks.STONEBRICK.getStateFromMeta(1), 2);
+                else if (n == 2) w.setBlockState(new BlockPos(x, yb, z), Blocks.STONEBRICK.getStateFromMeta(2), 2);
+                else if (n == 3) w.setBlockState(new BlockPos(x, yb, z), Registration.ANCIENT_STONE.getDefaultState(), 2);
+            }
+        }
+        for (int x : corners) for (int z : corners) {
+            BlockPos base = new BlockPos(x, yb + 1, z);
+            int h = z < 0 ? 3 : 1;
+            for (int y = 0; y < h; y++)
+                w.setBlockState(base.up(y), y == 0 ? Blocks.STONEBRICK.getStateFromMeta(3)
+                        : Registration.ANCIENT_STONE.getDefaultState(), 2);
+            w.setBlockState(base.up(h), Registration.NAQUADAH_CRYSTAL.getDefaultState(), 2);
+        }
+        for (int x = -HALF + 1; x <= HALF; x++) {
+            if (decor.nextInt(3) != 0)
+                w.setBlockState(new BlockPos(x, yb + 1, -HALF), Blocks.STONE_BRICK_STAIRS.getDefaultState()
+                        .withProperty(net.minecraft.block.BlockStairs.FACING, net.minecraft.util.EnumFacing.NORTH), 2);
+        }
+        for (int z = -HALF + 1; z <= HALF; z++) {
+            w.setBlockState(new BlockPos(-HALF, yb + 1, z), Blocks.STONE_SLAB.getStateFromMeta(5), 2);
+            if (decor.nextBoolean())
+                w.setBlockState(new BlockPos(HALF + 1, yb + 1, z), Blocks.STONE_SLAB.getStateFromMeta(5), 2);
+        }
+}
 
     private static void buildGate(WorldServer w, GateShape g) {
         IBlockState frame = Registration.ANCIENT_GATE_FRAME.getDefaultState();

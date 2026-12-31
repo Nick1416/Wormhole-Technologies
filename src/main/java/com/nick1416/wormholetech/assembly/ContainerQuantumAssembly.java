@@ -20,6 +20,7 @@ public class ContainerQuantumAssembly extends Container {
     private int progress = -1;
     private int totalTime = -1;
     private int status = -1;
+    private int problem = -1;
 
     public ContainerQuantumAssembly(InventoryPlayer inv, QuantumAssemblyTileEntity te) {
         this.te = te;
@@ -58,6 +59,7 @@ public class ContainerQuantumAssembly extends Container {
         int p = te.getProgress();
         int t = te.getTotalTime();
         int s = te.getStatus();
+        int problemNow = te.getStructureProblem();
         for (IContainerListener l : listeners) {
             if (e != energy) {
                 l.sendWindowProperty(this, 0, e & 0xFFFF);
@@ -66,11 +68,13 @@ public class ContainerQuantumAssembly extends Container {
             if (p != progress) l.sendWindowProperty(this, 2, p);
             if (t != totalTime) l.sendWindowProperty(this, 3, t);
             if (s != status) l.sendWindowProperty(this, 4, s);
+            if (problemNow != problem) l.sendWindowProperty(this, 5, problemNow);
         }
         energy = e;
         progress = p;
         totalTime = t;
         status = s;
+        this.problem = problemNow;
     }
 
     @Override
@@ -81,11 +85,13 @@ public class ContainerQuantumAssembly extends Container {
             case 2: progress = data; break;
             case 3: totalTime = data; break;
             case 4: status = data; break;
+            case 5: problem = data; break;
         }
     }
 
     public int getEnergy() { return Math.max(0, energy); }
     public int getMaxEnergy() { return te.getMaxEnergyStored(); }
+    public int getStructureProblem() { return problem; }
     public int getStatus() { return Math.max(0, status); }
     public float getProgressFraction() {
         return totalTime > 0 ? Math.min(1f, Math.max(0f, progress / (float) totalTime)) : 0f;

@@ -65,7 +65,11 @@ public final class ClueAcquisitionEvents {
             return;
         }
         Item it=Item.getItemFromBlock(b);
-        if(it!=net.minecraft.init.Items.AIR)item(p,new ItemStack(it),"unknown");
+        if(it==net.minecraft.init.Items.AIR)return;
+        ItemStack broken=new ItemStack(it,1,b.getMetaFromState(e.getState()));
+        if(b==net.minecraft.init.Blocks.EMERALD_ORE)item(p,new ItemStack(net.minecraft.init.Items.EMERALD),"mined");
+        else if(b==CHROMIUM_ORE || ClueWeb.isAluminum(broken))item(p,broken,"mined");
+        else item(p,new ItemStack(it),"unknown");
     }
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
@@ -134,6 +138,17 @@ public final class ClueAcquisitionEvents {
         if(b==HydrothermalFluid.block()){ClueWeb.recordFlag(p,"found","hydro");return;}
         if(b==ANCIENT_GATE_FRAME){ClueWeb.recordFlag(p,"found","gate");return;}
         if(b==UTOPIS_CONSOLE){ClueWeb.recordFlag(p,"found","utopis");return;}
+        KnowledgeData knowledge=KnowledgeData.get(p.world);
+        if(b==REPOSITORY)knowledge.linkRepo(p.getUniqueID());
+        // Existing gates are recognised by the same frame detection when their builder touches them.
+        if(!knowledge.clueWeb(p.getUniqueID()).getCompoundTag("AcquisitionFlags").getBoolean("built:gate")
+                && TitaniumFrame.isTitanium(e.getWorld().getBlockState(e.getPos()))
+                && GateShape.findFromFrameBlock(e.getWorld(),e.getPos(),TitaniumFrame::isTitanium)!=null)
+            ClueWeb.recordFlag(p,"built","gate");
+        if(b==DIALING_COMPUTER || b==GATE_NETWORK_COMPUTER || b==PRESSURIZER) {
+            // Placed machines are recorded by the placement event; interaction also recognises older ones.
+            item(p,new ItemStack(b),"built");
+        }
         net.minecraft.tileentity.TileEntity te=e.getWorld().isBlockLoaded(e.getPos())
             ? e.getWorld().getTileEntity(e.getPos()) : null;
         if(te instanceof QuantumAssemblyTileEntity) {

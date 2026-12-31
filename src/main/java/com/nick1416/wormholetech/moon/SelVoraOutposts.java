@@ -84,7 +84,58 @@ public final class SelVoraOutposts {
         IBlockState floor = r < DOME_R ? tiles : ((ax <= 1 || az <= 1) ? tiles : stone);
         if ((int) r == 14 && ((x + z) & 3) == 0) floor = lamp;
         set(w, x, y0, z, floor);
-        if (r >= DOME_R) return;
+        int weather = bucket(mix(dx + 101, dz + 307, vx * 31L + vz), 100);
+        if (r >= DOME_R) {
+            // Eight external buttresses and four auxiliary observation towers.
+            double ang = Math.atan2(dz, dx);
+            double sector = Math.PI / 4;
+            int k = (int) Math.round((ang - Math.PI / 8) / sector);
+            double ba = k * sector + Math.PI / 8;
+            double along = dx * Math.cos(ba) + dz * Math.sin(ba);
+            double perp = Math.abs(-dx * Math.sin(ba) + dz * Math.cos(ba));
+            if (perp < 0.9 && r < 14) {
+                int h = Math.max(1, (int) Math.round(9 - (r - DOME_R) * 2.2));
+                for (int y = 1; y <= h; y++) set(w, x, y0 + y, z, y == h ? tiles : weather < 15 ? base : stone);
+                set(w, x, y0 + h + 1, z, Blocks.PURPUR_SLAB.getDefaultState());
+            }
+            for (int sx : new int[] { -1, 1 }) for (int sz : new int[] { -1, 1 }) {
+                int tx = sx * 10, tz = sz * 10;
+                int ox = dx - tx, oz = dz - tz;
+                int d2 = ox * ox + oz * oz;
+                if (d2 <= 5) {
+                    int kind = bucket(mix(vx + sx, vz + sz, 1700), 4);
+                    int h = kind == 0 ? 5 + bucket(mix(vx, vz, 1701), 3) : 11 + kind * 2;
+                    boolean shell = d2 >= 2;
+                    set(w, x, y0, z, tiles);
+                    for (int y = 1; y <= h; y++) {
+                        if (shell) {
+                            boolean window = y % 4 == 2 && (ox == 0 || oz == 0);
+                            set(w, x, y0 + y, z, window ? Blocks.STAINED_GLASS.getStateFromMeta(3)
+                                    : y % 5 == 0 ? Blocks.PURPUR_BLOCK.getDefaultState()
+                                    : (weather + y) % 5 == 0 ? tiles : stone);
+                        }
+                    }
+                    set(w, x, y0 + h + 1, z, d2 == 0 && kind != 0 ? lamp : tiles);
+                    if (d2 == 0 && kind != 0) {
+                        set(w, x, y0 + h + 2, z, stone);
+                        set(w, x, y0 + h + 3, z, lamp);
+                    }
+                    if (d2 == 0) set(w, x, y0 + 1, z, lamp);
+                }
+            }
+            // Gateway pylons beside each approach.
+            if (((ax == 2 && az >= 13 && az <= 14) || (az == 2 && ax >= 13 && ax <= 14))) {
+                for (int y = 1; y <= 4; y++) set(w, x, y0 + y, z, y == 4 ? tiles : stone);
+                set(w, x, y0 + 5, z, lamp);
+            }
+            if ((ax <= 1 && (az == 13 || az == 14)) || (az <= 1 && (ax == 13 || ax == 14))) {
+                set(w, x, y0 + 4, z, tiles);
+                set(w, x, y0 + 5, z, ax == 0 || az == 0 ? lamp : Blocks.PURPUR_SLAB.getDefaultState());
+            }
+            if (floor != lamp && weather < 8)
+                set(w, x, y0, z, Registration.MOON_REGOLITH.getDefaultState());
+            return;
+        }
         // dome shell (one block thick), lamp ring at mid height, four doors
         double outer = Math.sqrt(DOME_R * DOME_R - r * r) * 0.85, inner = r < DOME_R - 1 ? Math.sqrt((DOME_R - 1) * (DOME_R - 1) - r * r) * 0.85 : -1;
         boolean doorCol = (ax <= 1 || az <= 1) && r >= DOME_R - 1.5;
@@ -92,7 +143,28 @@ public final class SelVoraOutposts {
         for (int y = 1; y <= top; y++) {
             if (y <= inner) continue;
             if (doorCol && y <= 3) continue;
-            set(w, x, y0 + y, z, y == 4 && !doorCol ? lamp : stone);
+            double rib = Math.abs(Math.cos(Math.atan2(dz, dx) * 4));
+            IBlockState shell;
+            if (y == 4 && !doorCol && (ax + az) % 2 == 0) shell = lamp;
+            else if (rib > 0.9) shell = Blocks.PURPUR_BLOCK.getDefaultState();
+            else if (y >= 2 && y <= 6 && rib < 0.3) shell = Blocks.STAINED_GLASS.getStateFromMeta(11);
+            else shell = (weather + y * 7) % 100 < 72 ? stone : tiles;
+            // A weathered breach in one upper quadrant remains above head height.
+            int breach = bucket(mix(vx, vz, 1800), 4);
+            boolean quadrant = (dx >= 0 ? 1 : 0) + (dz >= 0 ? 2 : 0) == breach;
+            if (quadrant && y >= 5 && r > 5.5 && r < 8.5 && rib <= 0.9) continue;
+            set(w, x, y0 + y, z, shell);
+        }
+        // Research benches and archive shelving around the inner wall.
+        if (r >= 7.3 && r < 8.7 && ax > 1 && az > 1) {
+            int kind = Math.abs(dx) > Math.abs(dz) ? 0 : 1;
+            if (kind == 0) {
+                set(w, x, y0 + 1, z, Blocks.BOOKSHELF.getDefaultState());
+                if (weather < 60) set(w, x, y0 + 2, z, Blocks.BOOKSHELF.getDefaultState());
+            } else {
+                set(w, x, y0 + 1, z, tiles);
+                set(w, x, y0 + 2, z, weather < 25 ? lamp : Blocks.PURPUR_SLAB.getDefaultState());
+            }
         }
         // ceiling light and antenna
         if (ax + az == 0) {

@@ -68,98 +68,257 @@ public final class P3XTemples {
         }
     }
 
-    /** Open 7x7 shrine: platform, four pillars, a roof ring and a crystal altar. */
+    /** Open shrine: arched colonnade, broken canopy, crystal altar and rows of prayer benches. */
     static void shrine(World w, Random rand, BlockPos c) {
-        prepare(w, c, 3, 6);
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) set(w, c.add(dx, -1, dz), Math.abs(dx) == 3 || Math.abs(dz) == 3 ? ANC : FLOOR);
-        for (int[] q : new int[][] { { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } })
-            for (int y = 0; y < 4; y++) set(w, c.add(q[0], y, q[1]), ANC);
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++)
-            if (Math.abs(dx) == 3 || Math.abs(dz) == 3 || (dx == 0 && dz == 0)) set(w, c.add(dx, 4, dz), ANC);
-        set(w, c, ANC);
-        crystal(w, c.up());
-        IBlockState books = Blocks.BOOKSHELF.getDefaultState();
-        for (int dx : new int[] { -1, 1 }) { set(w, c.add(dx, 0, 0), books); }
-        for (int[] q : new int[][] { { -2, -2 }, { 2, -2 } }) { set(w, c.add(q[0], 0, q[1]), books); set(w, c.add(q[0], 1, q[1]), books); }
-        chest(w, rand, c.add(0, 0, 2), EnumFacing.NORTH);
+        RuinBuilder b = new RuinBuilder(w, c, RuinBuilder.P3X, true);
+        int rx = 3, rz = b.r.nextInt(4) == 0 ? 2 : 3;
+        int h = 4 + b.r.nextInt(3);
+        b.platform(rx, rz, h + 5, true);
+        for (int sx : new int[] { -1, 1 }) {
+            boolean intact = sx < 0 || b.r.nextBoolean();
+            for (int sz : new int[] { -1, 1 }) {
+                int ph = intact ? h : 1 + b.r.nextInt(h - 1);
+                b.pillar(sx * rx, sz * (rz - 1), ph, false);
+                b.set(sx * rx, ph, sz * (rz - 1), intact ? b.accent : b.slab);
+            }
+            if (intact) {
+                for (int z = -rz + 1; z <= rz - 1; z++) b.set(sx * rx, h, z, b.mix());
+                for (int z = -rz + 1; z <= rz - 1; z++)
+                    if (b.r.nextInt(4) != 0) b.set(sx * (rx - 1), h, z, b.archStair(sx < 0 ? EnumFacing.WEST : EnumFacing.EAST));
+            }
+        }
+        if (rz == 3) b.archX(0, 3, 3);
+        // Central altar and archive lecterns.
+        b.set(0, 0, 0, ANC);
+        crystal(w, b.at(0, 1, 0));
+        for (int sx : new int[] { -1, 1 }) {
+            b.set(sx * 2, 0, 1, Blocks.BOOKSHELF.getDefaultState());
+            if (b.r.nextBoolean()) b.set(sx * 2, 1, 1, Blocks.BOOKSHELF.getDefaultState());
+            b.set(sx, 0, 0, b.stair(sx < 0 ? EnumFacing.WEST : EnumFacing.EAST));
+            b.lamp(sx * 2, 0, -1);
+        }
+        b.rubble(rx, rz, 5);
+        for (int z = -rz; z < 0; z++) { b.set(0, 0, z, AIR); b.set(0, 1, z, AIR); }
+        b.set(0, 0, rz, AIR);
+        chest(w, rand, b.at(rz == 3 ? 0 : 1, 0, rz == 3 ? 2 : -2), b.dir(EnumFacing.NORTH));
     }
 
-    /** Closed 7x7 sanctum with a doorway, crystal lights in the corners and a chest at the back. */
+    /** Divided sanctum with a rear scriptorium, a tall broken tower and angled buttresses. */
     static void sanctum(World w, Random rand, BlockPos c) {
-        prepare(w, c, 3, 6);
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-            set(w, c.add(dx, -1, dz), FLOOR);
-            boolean wall = Math.abs(dx) == 3 || Math.abs(dz) == 3;
-            for (int y = 0; y < 4; y++) if (wall) set(w, c.add(dx, y, dz), ANC);
-            set(w, c.add(dx, 4, dz), ANC);
-            if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) set(w, c.add(dx, 5, dz), ANC);
+        RuinBuilder b = new RuinBuilder(w, c, RuinBuilder.P3X, true);
+        int rx = b.r.nextInt(4) == 0 ? 2 : 3, rz = 3;
+        int h = 4 + b.r.nextInt(2);
+        b.platform(rx, rz, h + 6, false);
+        b.walls(rx, rz, h, 20);
+        // Dividing wall with a central passage between the entrance hall and the archive.
+        for (int x = -rx + 1; x <= rx - 1; x++) if (x != 0)
+            for (int y = 0; y < 2 + b.r.nextInt(2); y++) b.set(x, y, 0, y == 0 ? b.mix() : Blocks.BOOKSHELF.getDefaultState());
+        // Partial gabled roof over the rear half.
+        for (int z = 0; z <= rz; z++) for (int x = -rx; x <= rx; x++) {
+            int y = h + (rx - Math.abs(x)) / 2;
+            if (z == 0 && b.r.nextInt(3) == 0) continue;
+            b.set(x, y, z, x == 0 ? b.accent : Math.abs(x) == 1 && rx == 3
+                    ? b.stair(x < 0 ? EnumFacing.EAST : EnumFacing.WEST) : b.mix());
+            for (int yy = h; yy < y; yy++) if (z == rz) b.set(x, yy, z, b.mix());
         }
-        set(w, c.add(0, 0, -3), AIR);
-        set(w, c.add(0, 1, -3), AIR);
-        for (int[] q : new int[][] { { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 } }) crystal(w, c.add(q[0], 0, q[1]));
-        IBlockState books = Blocks.BOOKSHELF.getDefaultState();
-        for (int dx : new int[] { -2, 2 }) for (int dz = -1; dz <= 1; dz++) for (int y = 0; y < 2; y++) set(w, c.add(dx, y, dz), books);
-        set(w, c.add(0, 0, 2), ANC);
-        chest(w, rand, c.add(0, 1, 2), EnumFacing.NORTH);
+        int tower = b.r.nextBoolean() ? -rx : rx;
+        b.pillar(tower, rz, h + 3 + b.r.nextInt(3), true);
+        b.pillar(-tower, rz, h, false);
+        for (int sx : new int[] { -1, 1 }) {
+            b.set(sx * rx, 0, 1, b.primary);
+            b.set(sx * (rx - 1), 0, -1, b.mix());
+            crystal(w, b.at(sx * (rx - 1), 1, -1));
+        }
+        // Buttress steps at the front corners.
+        for (int sx : new int[] { -1, 1 }) {
+            b.set(sx * rx, 1, -rz, b.primary);
+            b.set(sx * (rx - 1), 0, -rz + 1, b.r.nextBoolean() ? b.slab : AIR);
+        }
+        b.rubble(rx - 1, rz - 1, 4);
+        for (int z = -rz; z <= 1; z++) { b.set(0, 0, z, AIR); b.set(0, 1, z, AIR); }
+        b.set(0, 0, 2, ANC);
+        chest(w, rand, b.at(0, 1, 2), b.dir(EnumFacing.NORTH));
+        for (int sx : new int[] { -1, 1 }) b.lamp(sx, 0, 2);
+        // Drifts against the outer rear wall.
+        for (int x = -rx + 1; x < rx; x++) if (b.r.nextInt(3) == 0) b.set(x, 0, rz, b.earth);
     }
 
-    /** 9x9 stepped pyramid with a small chamber, entered by a short tunnel from the north. */
+    /** Tall stepped pyramid with a grand stair, eroded corner and a burial chamber within. */
     static void pyramid(World w, Random rand, BlockPos c) {
-        prepare(w, c, 4, 5);
-        for (int step = 0; step < 4; step++) {
-            int r = 4 - step;
-            for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) set(w, c.add(dx, step, dz), ANC);
+        RuinBuilder b = new RuinBuilder(w, c, RuinBuilder.P3X, true);
+        b.platform(4, 4, 12, false);
+        int brokenX = b.r.nextBoolean() ? -1 : 1, brokenZ = b.r.nextBoolean() ? -1 : 1;
+        for (int step = 0; step <= 4; step++) {
+            int rr = 4 - step;
+            int baseY = step < 2 ? step * 2 : step + 1;
+            int topY = step == 0 ? 1 : step == 1 ? 3 : baseY;
+            for (int y = (step == 0 ? 0 : (step == 1 ? 2 : baseY)); y <= topY; y++) {
+                for (int x = -rr; x <= rr; x++) for (int z = -rr; z <= rr; z++) {
+                    if (step >= 1 && x * brokenX >= rr - 1 + (rr > 2 ? 0 : 1) && z * brokenZ >= rr - 1
+                            && b.r.nextInt(4) != 0) continue;
+                    boolean edge = Math.abs(x) == rr || Math.abs(z) == rr;
+                    IBlockState st = b.mix();
+                    if (edge && y == topY && Math.abs(x) != Math.abs(z)) {
+                        EnumFacing f = z == -rr ? EnumFacing.SOUTH : z == rr ? EnumFacing.NORTH
+                                : x == -rr ? EnumFacing.EAST : EnumFacing.WEST;
+                        st = b.r.nextInt(4) == 0 ? b.mix() : b.stair(f);
+                    }
+                    b.set(x, y, z, st);
+                }
+            }
         }
-        crystal(w, c.up(4));
-        // chamber 3x2x3 and tunnel
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int y = 0; y < 2; y++) set(w, c.add(dx, y, dz), AIR);
-        for (int dz = -4; dz <= -2; dz++) { set(w, c.add(0, 0, dz), AIR); set(w, c.add(0, 1, dz), AIR); }
-        crystal(w, c.add(-1, 0, -1));
-        IBlockState books = Blocks.BOOKSHELF.getDefaultState();
-        for (int dz = -1; dz <= 0; dz++) for (int y = 0; y < 2; y++) set(w, c.add(1, y, dz), books);
-        set(w, c.add(-1, 0, 0), books);
-        chest(w, rand, c.add(0, 0, 1), EnumFacing.NORTH);
+        // Summit pedestal remains supported.
+        for (int y = 0; y <= 5; y++) b.set(0, y, 2, b.mix());
+        b.set(0, 6, 0, AIR);
+        // Fill any gap beneath the summit marker.
+        for (int y = 3; y <= 5; y++) b.set(0, y, 0, b.primary);
+        b.set(0, 6, 0, Blocks.STONEBRICK.getStateFromMeta(3));
+        crystal(w, b.at(0, 7, 0));
+
+        // Burial chamber and entrance tunnel.
+        for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y < 3; y++) {
+            if (y == 2 && Math.abs(z) == 1) { b.set(x, y, z, b.mix()); continue; }
+            b.set(x, y, z, AIR);
+        }
+        for (int z = -4; z <= -2; z++) for (int y = 0; y < 2; y++) b.set(0, y, z, AIR);
+        b.set(-1, 2, -4, AIR);
+        b.set(1, 2, -4, AIR);
+        b.set(-1, 0, -4, b.primary); b.set(1, 0, -4, b.primary);
+        b.set(-1, 1, -4, b.primary); b.set(1, 1, -4, b.primary);
+        b.set(-1, 2, -4, b.primary); b.set(1, 2, -4, b.primary);
+        b.set(0, 2, -4, b.accent);
+        b.set(-1, 3, -4, b.slab); b.set(0, 3, -4, b.primary); b.set(1, 3, -4, b.slab);
+
+        // Sarcophagus, archive and crystal lamps.
+        b.set(-1, 0, -1, AIR);
+        crystal(w, b.at(-1, 0, -1));
+        for (int z = -1; z <= 0; z++) {
+            b.set(2, 0, z, Blocks.BOOKSHELF.getDefaultState());
+            b.set(2, 1, z, Blocks.BOOKSHELF.getDefaultState());
+        }
+        b.set(-2, 0, 0, b.accent);
+        b.set(-2, 0, 1, b.accent);
+        b.set(-2, 1, 0, b.slab);
+        b.set(-2, 1, 1, b.slab);
+        b.lamp(1, 0, 1);
+        chest(w, rand, b.at(0, 0, 1), b.dir(EnumFacing.NORTH));
+        // Buried corners.
+        for (int sx : new int[] { -1, 1 }) for (int sz : new int[] { -1, 1 }) {
+            if (b.r.nextBoolean()) {
+                b.set(sx * 4, 0, sz * 4, b.earth);
+                b.set(sx * 4, 1, sz * 4, AIR);
+            }
+        }
     }
 
     /**
-     * Guardian temple: a 13x13 Ancient Stone hall with pillars, crystal lights, a raised dais with a
-     * loot chest, and an Emerald Sentinel standing guard. Centred on the chunk corner (+16) so the
-     * radius-6 footprint stays inside the population area (no cascading).
+     * Guardian temple: an arena ringed by buttresses and uneven towers, with archive alcoves and a
+     * raised altar. Centred on the chunk corner (+16); the radius-6 footprint avoids cascading chunks.
      */
     public static void guardianTemple(World w, Random rand, BlockPos c) {
         final int r = 6, h = 7;
-        prepare(w, c, r, h + 2);
+        RuinBuilder b = new RuinBuilder(w, c, RuinBuilder.P3X, true);
+        b.platform(r, r, 15, false);
+        b.walls(r, r, h, 18);
         IBlockState books = Blocks.BOOKSHELF.getDefaultState();
-        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
-            boolean wall = Math.abs(dx) == r || Math.abs(dz) == r;
-            set(w, c.add(dx, -1, dz), wall ? ANC : FLOOR);
-            if (wall) for (int y = 0; y < h; y++) set(w, c.add(dx, y, dz), ANC);
-            set(w, c.add(dx, h, dz), ANC);
-            if (Math.abs(dx) <= r - 2 && Math.abs(dz) <= r - 2) set(w, c.add(dx, h + 1, dz), ANC);
+
+        // Corner towers of differing heights; one tower is always broken.
+        int broken = b.r.nextInt(4), index = 0;
+        for (int sx : new int[] { -1, 1 }) for (int sz : new int[] { -1, 1 }) {
+            int th = index++ == broken ? 4 + b.r.nextInt(3) : 9 + b.r.nextInt(4);
+            for (int ax = 0; ax <= 1; ax++) for (int az = 0; az <= 1; az++) {
+                int x = sx * (r - ax), z = sz * (r - az);
+                int local = ax + az == 0 ? th : Math.max(2, th - 2 - b.r.nextInt(2));
+                for (int y = 0; y < local; y++)
+                    b.set(x, y, z, y == th - 1 || y == 4 ? b.accent : b.mix());
+            }
+            if (th > 8) {
+                b.set(sx * r, th, sz * r, b.primary);
+                b.set(sx * r, th + 1, sz * r, b.primary);
+                crystal(w, b.at(sx * r, th + 2, sz * r));
+            } else b.set(sx * r, th, sz * r, b.slab);
         }
-        // entrance 3 wide, 4 tall on the north side
-        for (int dx = -1; dx <= 1; dx++) for (int y = 0; y < 4; y++) set(w, c.add(dx, y, -r), AIR);
-        // pillars with crystal lights on top of a step
-        for (int[] q : new int[][] { { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } }) {
-            for (int y = 0; y < h; y++) set(w, c.add(q[0], y, q[1]), ANC);
-            set(w, c.add(q[0] + Integer.signum(q[0]), 0, q[1]), ANC);
-            crystal(w, c.add(q[0] + Integer.signum(q[0]), 1, q[1]));
+
+        // Side buttresses and arched windows.
+        for (int sx : new int[] { -1, 1 }) {
+            for (int z : new int[] { -3, 3 }) {
+                for (int y = 0; y < h + 2; y++) b.set(sx * r, y, z, y % 3 == 2 ? b.accent : b.mix());
+                b.set(sx * (r - 1), 0, z, b.primary);
+                b.set(sx * (r - 1), 1, z, b.stair(sx < 0 ? EnumFacing.WEST : EnumFacing.EAST));
+            }
+            // Archive alcove.
+            for (int z = -1; z <= 1; z++) for (int y = 0; y < 3; y++)
+                b.set(sx * (r - 1), y, z, y == 2 && b.r.nextInt(3) == 0 ? b.slab : books);
         }
-        // bookshelves along the side walls
-        for (int dx : new int[] { -r + 1, r - 1 }) for (int dz = -1; dz <= 1; dz++) for (int y = 0; y < 3; y++) set(w, c.add(dx, y, dz), books);
-        // dais at the back with the chest and two crystals
-        for (int dx = -2; dx <= 2; dx++) for (int dz = 3; dz <= 5; dz++) set(w, c.add(dx, 0, dz), FLOOR);
-        crystal(w, c.add(-2, 1, 4));
-        crystal(w, c.add(2, 1, 4));
-        set(w, c.add(0, 1, 5), Blocks.CHEST.getDefaultState().withProperty(BlockChest.FACING, EnumFacing.NORTH));
-        TileEntity te = w.getTileEntity(c.add(0, 1, 5));
+
+        // Monumental entrance arch.
+        for (int x = -1; x <= 1; x++) for (int y = 0; y < 4; y++) b.set(x, y, -r, AIR);
+        for (int sx : new int[] { -1, 1 }) {
+            for (int y = 0; y <= 5; y++) b.set(sx * 2, y, -r, b.primary);
+            b.set(sx, 3, -r, b.archStair(sx < 0 ? EnumFacing.WEST : EnumFacing.EAST));
+        }
+        for (int x = -2; x <= 2; x++) { b.set(x, 4, -r, x == 0 ? b.accent : b.mix()); b.set(x, 5, -r, b.mix()); }
+        b.set(0, 6, -r, b.primary);
+        b.set(0, 7, -r, b.slab);
+        for (int x = -1; x <= 1; x++) if (x != 0) b.set(x, 6, -r, b.stair(x < 0 ? EnumFacing.EAST : EnumFacing.WEST));
+
+        // Inner pillars and a partial vault over the arena.
+        for (int sx : new int[] { -1, 1 }) for (int sz : new int[] { -1, 1 }) {
+            int x = sx * 3, z = sz * 3;
+            for (int y = 0; y < h; y++) b.set(x, y, z, y == 0 || y == h - 1 ? b.accent : b.mix());
+            b.set(x + sx, 0, z, ANC);
+            crystal(w, b.at(x + sx, 1, z));
+        }
+        for (int sx : new int[] { -1, 1 }) for (int z = -3; z <= 3; z++)
+            if (z == -3 || z == 3 || b.r.nextInt(5) != 0) b.set(sx * 3, h, z, b.mix());
+        boolean rearVault = true;
+        for (int z = 1; z <= r; z++) for (int x = -3; x <= 3; x++) {
+            if (z < 3 && b.r.nextInt(3) == 0) continue;
+            int y = h + (3 - Math.abs(x));
+            b.set(x, y, z, Math.abs(x) == 0 ? b.accent : b.mix());
+            if (z == r) for (int yy = h - 1; yy < y; yy++) b.set(x, yy, z, b.mix());
+            if (Math.abs(x) > 0 && b.empty(x, y - 1, z) && z == r) b.set(x, y - 1, z, b.mix());
+        }
+        // Cross-arch connecting the front pillars.
+        for (int x = -3; x <= 3; x++) {
+            int y = h + (Math.abs(x) <= 1 ? 2 : Math.abs(x) == 2 ? 1 : 0);
+            b.set(x, y, -3, b.mix());
+            if (Math.abs(x) == 2) b.set(x, y - 1, -3, b.mix());
+            if (Math.abs(x) == 1) { b.set(x, y - 1, -3, b.mix()); }
+            if (x == 0) b.set(x, y - 1, -3, b.mix());
+        }
+
+        b.rubble(r - 1, r - 1, 10);
+        for (int z = -r; z <= 2; z++) for (int x = -1; x <= 1; x++)
+            for (int y = 0; y < 3; y++) b.set(x, y, z, AIR);
+
+        // Dais at the back with the chest and two crystals.
+        for (int x = -2; x <= 2; x++) for (int z = 3; z <= 5; z++) {
+            b.set(x, 0, z, z == 3 ? b.stair(EnumFacing.SOUTH) : FLOOR);
+            b.set(x, 1, z, AIR);
+            b.set(x, 2, z, AIR);
+        }
+        crystal(w, b.at(-2, 1, 4));
+        crystal(w, b.at(2, 1, 4));
+        // Altar marker behind the guardian; the Echo itself lingers in the air cell in front.
+        b.set(0, 1, 5, Blocks.CHEST.getDefaultState().withProperty(BlockChest.FACING, b.dir(EnumFacing.NORTH)));
+        TileEntity te = w.getTileEntity(b.at(0, 1, 5));
         if (te instanceof TileEntityChest) ((TileEntityChest) te).setLootTable(GUARDIAN_LOOT, rand.nextLong());
-        // the guardian: exactly one per temple, even if this spot is ever generated again
+        // Crystal frame around the altar on the back wall.
+        for (int sx : new int[] { -1, 1 }) {
+            for (int y = 1; y <= 4; y++) b.set(sx * 2, y, r, b.primary);
+            b.set(sx * 2, 3, r, Blocks.SEA_LANTERN.getDefaultState());
+        }
+        for (int x = -2; x <= 2; x++) b.set(x, 5, r, x == 0 ? Blocks.SEA_LANTERN.getDefaultState() : b.accent);
+
+        // The guardian: exactly one per temple, even if this spot is ever generated again.
         if (!w.getEntitiesWithinAABB(com.nick1416.wormholetech.entity.EntityEmeraldSentinel.class,
                 new net.minecraft.util.math.AxisAlignedBB(c).grow(r + 2, h + 4, r + 2)).isEmpty()) return;
         com.nick1416.wormholetech.entity.EntityEmeraldSentinel guard = new com.nick1416.wormholetech.entity.EntityEmeraldSentinel(w);
-        guard.setLocationAndAngles(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 180F, 0F);
+        float yaw = b.dir(EnumFacing.NORTH).getHorizontalAngle();
+        guard.setLocationAndAngles(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, yaw, 0F);
         guard.onInitialSpawn(w.getDifficultyForLocation(c), null);
+        guard.getEntityData().setLong("WormholeTemple", b.at(0, 1, 3).toLong());
         w.spawnEntity(guard);
     }
 
@@ -187,6 +346,48 @@ public final class P3XTemples {
             while (p.getY() < c.getY() && !w.isAirBlock(p)) p = p.up();
             while (p.getY() > c.getY() - ry - 1 && w.isAirBlock(p.down())) p = p.down();
             if (w.isAirBlock(p) && com.nick1416.wormholetech.block.NaquadahCrystalBlock.canStay(w, p)) { crystal(w, p); crystals++; }
+        }
+        // Mineral columns and weathered lining; the cave remains sealed as before.
+        RuinBuilder b = new RuinBuilder(w, c, RuinBuilder.P3X, true);
+        for (int dx = -rx - 1; dx <= rx + 1; dx++) for (int dy = -ry - 1; dy <= ry + 1; dy++)
+            for (int dz = -rz - 1; dz <= rz + 1; dz++) {
+                BlockPos q = c.add(dx, dy, dz);
+                if (w.getBlockState(q).getBlock() == Registration.NAQUADRIC_STONE) {
+                    int n = b.r.nextInt(100);
+                    if (n < 7) set(w, q, Blocks.STONEBRICK.getStateFromMeta(n < 3 ? 1 : 2));
+                    else if (n < 12 && dy > 0) set(w, q, Blocks.STONEBRICK.getDefaultState());
+                }
+            }
+        for (int k = 0; k < 3; k++) {
+            int x = k == 0 ? -rx + 2 : k == 1 ? rx - 2 : 0;
+            int z = k == 2 ? rz - 2 : (b.r.nextBoolean() ? -1 : 1);
+            int floor = -ry, roof = ry;
+            for (int yy = -ry; yy <= 0; yy++) if (!w.isAirBlock(b.at(x, yy, z))
+                    && w.getBlockState(b.at(x, yy, z)).getBlock() != Registration.NAQUADAH_CRYSTAL) floor = yy;
+            for (int yy = ry; yy >= 0; yy--) if (!w.isAirBlock(b.at(x, yy, z))) roof = yy;
+            if (roof - floor < 3) continue;
+            if (k < 2) {
+                for (int yy = floor + 1; yy < roof; yy++) {
+                    IBlockState old = b.get(x, yy, z);
+                    if (old.getBlock() == Registration.NAQUADAH_CRYSTAL) {
+                        // Keep existing crystals; place this column's base beside them instead.
+                        break;
+                    }
+                    b.set(x, yy, z, yy == floor + 1 || yy == roof - 1 ? ANC : b.mix());
+                }
+            } else {
+                // Small abandoned survey station.
+                BlockPos base = b.at(x, floor + 1, z);
+                if (w.isAirBlock(base)) {
+                    b.set(x, floor + 1, z, ANC);
+                    b.set(x, floor + 2, z, Blocks.STONE_SLAB.getStateFromMeta(5));
+                    for (int sx : new int[] { -1, 1 }) {
+                        BlockPos side = b.at(x + sx, floor + 1, z);
+                        if (w.isAirBlock(side) && w.getBlockState(side.down()).isSideSolid(w, side.down(), EnumFacing.UP))
+                            b.set(x + sx, floor + 1, z, b.stair(sx < 0 ? EnumFacing.WEST : EnumFacing.EAST));
+                    }
+                }
+            }
         }
         return true;
     }

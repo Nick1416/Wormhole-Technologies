@@ -50,7 +50,7 @@ public class TooltipHandler {
             "wormhole_linker",
             "dialing_computer", "gate_network_computer", "xenolith", "xenolith_tiles", "xeno_lamp", "nanite_core", "nanite_cluster", "emerald_droid", "intergalactic_coordinates",
             "ancient_gate_frame",
-            "gate_locator",
+            "gate_locator", "disruptor",
             "naquadah_ore_natural",
             "naquadric_stone",
             "ashen_regolith",
@@ -136,6 +136,15 @@ public class TooltipHandler {
                 "tooltip.wormholetech.linked_machine.saved", blocks, WormholeFuel.formatTicks(left)));
     }
 
+    private static boolean hiddenDetail(String path, int index) {
+        if (!"compressed_naquadah".equals(path) || index != 1) return false;
+        net.minecraft.nbt.NBTTagCompound data = com.nick1416.wormholetech.knowledge.TabletEchoes.clientData;
+        if (data == null) return true;
+        net.minecraft.nbt.NBTTagCompound web = data.getCompoundTag("ClueWeb");
+        net.minecraft.nbt.NBTTagCompound facts = web.getCompoundTag("Facts");
+        return !facts.getBoolean("aetherius_make") && !facts.getBoolean("aetherius_time");
+    }
+
     private static void addDocumentedTooltips(ItemTooltipEvent event, String path) {
         String summaryKey = "tooltip.wormholetech." + path + ".summary";
         String summary = net.minecraft.client.resources.I18n.format(summaryKey, com.nick1416.wormholetech.util.TextArgs.args(summaryKey));
@@ -145,6 +154,7 @@ public class TooltipHandler {
 
         if (GuiScreen.isShiftKeyDown()) {
             for (int i = 1; i <= 6; i++) {
+                if (hiddenDetail(path, i)) continue;
                 String key = "tooltip.wormholetech." + path + ".detail." + i;
                 String line = net.minecraft.client.resources.I18n.format(key, com.nick1416.wormholetech.util.TextArgs.args(key));
                 if (!line.equals(key)) {
@@ -154,7 +164,7 @@ public class TooltipHandler {
         } else {
             // Only show "Hold Shift" if at least one detail line exists
             String firstDetail = "tooltip.wormholetech." + path + ".detail.1";
-            if (!net.minecraft.client.resources.I18n.format(firstDetail).equals(firstDetail)) {
+            if (!hiddenDetail(path, 1) && !net.minecraft.client.resources.I18n.format(firstDetail).equals(firstDetail)) {
                 event.getToolTip().add(TextFormatting.DARK_GRAY
                         + net.minecraft.client.resources.I18n.format("tooltip.wormholetech.more"));
             }

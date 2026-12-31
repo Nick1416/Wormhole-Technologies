@@ -96,19 +96,52 @@ public final class AlienVillages {
         if ((int) r == 10 || ((int) r == 35 && ((x + z) & 3) == 0)) floor = lamp;
         set(w, x, y0, z, floor);
 
+        long localHash = mix(x, z, 731);
+        int weather = bucket(localHash, 100);
+        IBlockState clay = Blocks.HARDENED_CLAY.getDefaultState();
+        IBlockState red = Blocks.STAINED_HARDENED_CLAY.getStateFromMeta(1);
+        IBlockState sandSlab = Blocks.STONE_SLAB2.getDefaultState();
+        if (floor != lamp && weather < 9) set(w, x, y0, z, r < 20 ? stone : (weather < 4 ? red : clay));
+
         // central spire
         if (r <= 9.2) {
             boolean door = (ax <= 1.2 || az <= 1.2);
+            double angle = Math.atan2(dz, dx);
+            double rib = Math.abs(Math.cos(angle * 4));
             if (r >= 8) {
                 for (int y = y0 + 1; y <= y0 + 30; y++) {
-                    if (door && y <= y0 + 4) continue;
-                    set(w, x, y, z, (y - y0) % 6 == 0 ? lamp : stone);
+                    int ly = y - y0;
+                    // Arched doorways rise to five blocks at their centre.
+                    if (door && (ly <= 3 || (ly <= 5 && (ax <= 0 || az <= 0)))) continue;
+                    boolean window = rib < 0.35 && ly > 6 && ly < 28 && (ly % 8 == 2 || ly % 8 == 3 || ly % 8 == 4);
+                    IBlockState st;
+                    if (ly % 6 == 0) st = rib > 0.6 ? lamp : tiles;
+                    else if (window) st = Blocks.STAINED_GLASS.getStateFromMeta(3);
+                    else if (rib > 0.82) st = ly % 3 == 0 ? base : tiles;
+                    else st = weatherMix(weather, ly, stone, tiles, base);
+                    set(w, x, y, z, st);
                 }
             }
+            // Vaulted dome with raised ribs.
             double top = Math.sqrt(Math.max(0, 9.2 * 9.2 - r * r)) * 0.9;
             int ty = y0 + 30 + (int) Math.round(top);
-            set(w, x, ty, z, r < 1.5 ? lamp : stone);
+            set(w, x, ty, z, r < 1.5 ? lamp : rib > 0.9 ? tiles : weatherMix(weather, 31, stone, tiles, base));
             if (ty - 1 > y0 + 30) set(w, x, ty - 1, z, stone);
+            if (r > 8.2) set(w, x, y0 + 30, z, tiles);
+            // Balcony inside the spire: a ring reached by ladders, leaving the hall open below.
+            if (r >= 5.5 && r < 8) {
+                set(w, x, y0 + 12, z, r < 6.5 ? tiles : stone);
+                if (r < 6.3) set(w, x, y0 + 13, z, Blocks.IRON_BARS.getDefaultState());
+            }
+            // The central hall: meditation circles and consoles around the sacred modulator.
+            if (r >= 4 && r <= 5.2 && !door && ax > 1 && az > 1) {
+                set(w, x, y0 + 1, z, sandSlab);
+            }
+            if ((x - vx == 6 && z - vz == 2) || (x - vx == -6 && z - vz == -2)
+                    || (x - vx == 2 && z - vz == -6) || (x - vx == -2 && z - vz == 6)) {
+                set(w, x, y0 + 1, z, tiles);
+                set(w, x, y0 + 2, z, lamp);
+            }
             // sacred modulator on a gold cradle at the spire's heart
             if (ax <= 1 && az <= 1) {
                 IBlockState cradle = Registration.MODULATOR_CRADLE.getDefaultState();
@@ -119,39 +152,148 @@ public final class AlienVillages {
             // landmark: a glowing needle rising high above the dome, visible across the dunes
             if (ax + az <= 1) {
                 int topY = Math.min(250, y0 + NEEDLE);
-                for (int y = ty + 1; y <= topY; y++) if (ax + az == 0 || y > topY - 3) set(w, x, y, z, lamp);
+                for (int y = ty + 1; y <= topY; y++) {
+                    if (ax + az == 0) set(w, x, y, z, lamp);
+                    else if (y > topY - 3 || y <= ty + 10 || ((y - y0) >= 60 && (y - y0) <= 62))
+                        set(w, x, y, z, y > topY - 3 ? lamp : tiles);
+                }
+            }
+            if (ax <= 2 && az <= 2 && ax + az == 2) {
+                for (int y = ty + 1; y <= ty + 3; y++) set(w, x, y, z, stone);
             }
             return;
         }
+
+        // Flying-buttress ring around the central spire.
+        if (r < 14.5) {
+            int idx = (int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4));
+            double ba = idx * Math.PI / 4;
+            // Buttresses stand on the diagonals, leaving the four axial doorways open.
+            if ((idx & 1) != 0) {
+                double along = dx * Math.cos(ba) + dz * Math.sin(ba);
+                double perp = Math.abs(-dx * Math.sin(ba) + dz * Math.cos(ba));
+                if (perp <= 0.85 && along > 9) {
+                    int bh = (int) Math.round(22 - (along - 9.2) * 4.2);
+                    for (int y = 1; y <= bh; y++) {
+                        if (y >= bh - 2 || along > 13.2 || y <= 2)
+                            set(w, x, y0 + y, z, y == bh ? tiles : weatherMix(weather, y, stone, tiles, base));
+                    }
+                    if (bh > 0) set(w, x, y0 + bh + 1, z, along > 13.2 ? lamp : sandSlab);
+                    return;
+                }
+            }
+        }
+
         // huts
         for (int k = 0; k < HUTS; k++) {
             double a = hutAngle(vx, vz, k);
             double hx = Math.cos(a) * HUT_RING, hz = Math.sin(a) * HUT_RING;
             double px = dx - hx, pz = dz - hz, hr = Math.sqrt(px * px + pz * pz);
             if (hr > HUT_R) continue;
-            double outer = Math.sqrt(HUT_R * HUT_R - hr * hr) * 1.25;
-            double inner = hr < HUT_R - 1 ? Math.sqrt((HUT_R - 1) * (HUT_R - 1) - hr * hr) * 1.25 : -1;
+            int variant = bucket(mix(vx + k, vz - k, 905), 4);
+            double radius = variant == 3 ? 5.7 : HUT_R;
             double ux = -hx / HUT_RING, uz = -hz / HUT_RING;            // towards the centre
-            double along = px * ux + pz * uz, perp = Math.abs(px * uz - pz * ux);
+            double along = px * ux + pz * uz, side = px * uz - pz * ux, perp = Math.abs(side);
+            if (hr > radius) {
+                if (weather < 28 && along < 2) set(w, x, y0 + 1, z, weather < 12 ? clay : sandSlab);
+                return;
+            }
+            double scale = variant == 0 ? 1.25 : variant == 1 ? 1.65 : variant == 2 ? 1.05 : 1.45;
+            double outer = Math.sqrt(Math.max(0, radius * radius - hr * hr)) * scale;
+            double inner = hr < radius - 1 ? Math.sqrt(Math.max(0, (radius - 1) * (radius - 1) - hr * hr)) * scale : -1;
             boolean doorCol = along > 3.5 && perp < 1.3;
             int top = (int) Math.round(outer);
-            for (int y = 1; y <= top; y++) {
-                if (y <= inner) continue;
-                if (doorCol && y <= 3) continue;
-                set(w, x, y0 + y, z, hr < 1.0 && y == top ? lamp : stone);
+            int in = inner < 0 ? -1 : (int) Math.floor(inner);
+            boolean ruined = variant == 2 && along < -3.5;
+            double rib = Math.abs(Math.cos(Math.atan2(pz, px) * 3));
+            for (int y = 1; y <= Math.max(top, 1); y++) {
+                if (y <= in) continue;
+                if (doorCol && (y <= 2 || (y == 3 && perp < 0.8) || (y == 4 && perp < 0.5))) continue;
+                if (ruined && y >= 2) continue;
+                IBlockState st;
+                if (hr < 1.0 && y == top) st = lamp;
+                else if (y >= 2 && y <= 3 && Math.abs(along) < 1.1 && hr > radius - 1.6)
+                    st = Blocks.STAINED_GLASS.getStateFromMeta(3);
+                else if (rib > 0.88) st = tiles;
+                else st = weatherMix(weather, y, stone, tiles, base);
+                set(w, x, y0 + y, z, st);
             }
             if (hr < 1.0) set(w, x, y0, z, lamp);
+            if (hr < 0.8 && !ruined) {
+                int spire = 1 + variant % 3;
+                for (int y = 1; y <= spire; y++) set(w, x, y0 + top + y, z, y == spire ? lamp : tiles);
+            }
+
+            // Interior furnishings along the back and sides; the meditating resident's place stays clear.
+            if (hr < radius - 1.7 && !(along > 0 && perp < 2.0) && !(along > 0.5 && along < 2.5 && perp < 2.0)) {
+                if (along < -2.5 && along > -4.5 && perp < 2.2) {
+                    if (variant == 1) { // library
+                        set(w, x, y0 + 1, z, Blocks.BOOKSHELF.getDefaultState());
+                        if (perp < 1) set(w, x, y0 + 2, z, Blocks.BOOKSHELF.getDefaultState());
+                    } else if (variant == 3) { // garden dwelling
+                        set(w, x, y0 + 1, z, Math.abs(side) < 1 ? lamp : clay);
+                    } else { // workbench
+                        set(w, x, y0 + 1, z, perp < 0.8 ? tiles : Blocks.HARDENED_CLAY.getDefaultState());
+                        if (perp < 0.8) set(w, x, y0 + 2, z, lamp);
+                        else if (weather < 45) set(w, x, y0 + 2, z, sandSlab);
+                    }
+                } else if (perp > 2.8 && perp < 4.0 && Math.abs(along) < 1.8) {
+                    set(w, x, y0 + 1, z, side < 0 ? Blocks.CARPET.getStateFromMeta(14) : Blocks.CARPET.getStateFromMeta(9));
+                } else if (ruined && weather < 25) set(w, x, y0 + 1, z, sandSlab);
+            }
             return;
         }
         // obelisks
         for (int k = 0; k < OBELISKS; k++) {
             double a = k * Math.PI * 2 / OBELISKS;
-            if (Math.abs(dx - Math.cos(a) * OBELISK_RING) <= 1.0 && Math.abs(dz - Math.sin(a) * OBELISK_RING) <= 1.0) {
-                for (int y = y0 + 1; y <= y0 + 14; y++) set(w, x, y, z, stone);
-                set(w, x, y0 + 15, z, lamp);
+            double ox = dx - Math.cos(a) * OBELISK_RING, oz = dz - Math.sin(a) * OBELISK_RING;
+            if (Math.abs(ox) <= 1.0 && Math.abs(oz) <= 1.0) {
+                int kind = bucket(mix(vx, vz, 1200 + k), 5);
+                int h = kind == 0 ? 5 + bucket(mix(vx, k, 91), 4) : 10 + bucket(mix(vz, k, 92), 7);
+                double e = Math.abs(ox) + Math.abs(oz);
+                boolean center = Math.abs(ox) < 0.75 && Math.abs(oz) < 0.75;
+                for (int y = 1; y <= h; y++) {
+                    int limit = center ? h : e < 1.1 ? Math.max(2, h / 2) : Math.max(1, h / 4);
+                    if (y > limit) break;
+                    set(w, x, y0 + y, z, y % 5 == 0 ? base : weatherMix(weather, y, stone, tiles, base));
+                }
+                int top = 0;
+                for (int y = 1; y <= h; y++) if (!w.isAirBlock(new BlockPos(x, y0 + y, z))) top = y;
+                if (top > 0) set(w, x, y0 + top + 1, z, center || top == h ? lamp : sandSlab);
                 return;
             }
         }
+        // Plaza shrines between the central hall and the houses.
+        if (r >= 20 && r <= 21.2) {
+            double ang = Math.atan2(dz, dx);
+            if (!spoke) {
+                int seg = (int) Math.floor((ang + Math.PI) / (Math.PI / 8));
+                if (seg % 4 == 1) {
+                    set(w, x, y0 + 1, z, r < 20.6 ? tiles : sandSlab);
+                    return;
+                }
+            }
+        }
+        // Low ruined boundary segments on the outer rim.
+        if (r >= 43 && r < 44.5 && !spoke) {
+            double ang = Math.atan2(dz, dx);
+            int seg = (int) Math.floor((ang + Math.PI) / (Math.PI / 6));
+            if (bucket(mix(vx + seg, vz, 1400), 3) != 0) {
+                int h = 1 + bucket(mix(x, z, 1401), 3) / 2;
+                for (int y = 1; y <= h; y++) set(w, x, y0 + y, z, weatherMix(weather, y, stone, tiles, base));
+                if (weather < 18) set(w, x, y0 + h + 1, z, sandSlab);
+            }
+            return;
+        }
+        if (!spoke && !ring && r > 36 && weather < 5) set(w, x, y0 + 1, z, weather < 2 ? clay : sandSlab);
+    }
+
+    private static IBlockState weatherMix(int weather, int y, IBlockState stone, IBlockState tiles, IBlockState base) {
+        int n = (weather + y * 17) % 100;
+        if (n < 64) return stone;
+        if (n < 82) return tiles;
+        if (n < 94) return base;
+        return Blocks.STAINED_HARDENED_CLAY.getStateFromMeta(1);
     }
 
     private static void spawnVillagers(World w, int vx, int vz) {

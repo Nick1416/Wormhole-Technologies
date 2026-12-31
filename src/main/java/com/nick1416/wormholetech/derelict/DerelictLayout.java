@@ -210,6 +210,7 @@ public final class DerelictLayout {
                 }
             }
         }
+        decorate(p, cx, cz, type);
         if (type == TYPE_ROOM || type == TYPE_HUB) {
             for (int[] c : new int[][] { { 3, 3 }, { 12, 3 }, { 3, 12 }, { 12, 12 } }) p.setBlockState(c[0], CEIL, c[1], lamp);
         }
@@ -236,6 +237,212 @@ public final class DerelictLayout {
                     boolean edge = y == -1 || y == GATE.height || x == -1 || x == GATE.width;
                     p.setBlockState(q.getX(), q.getY(), q.getZ(), edge ? frame : portal);
                 }
+        }
+    }
+
+    /**
+     * Exterior hull structures, weathered interior panels and furnished rooms. Walkable corridors keep
+     * at least three blocks of headroom, and every room furnishing stays in the outer corners.
+     */
+    private static void decorate(ChunkPrimer p, int cx, int cz, int type) {
+        IBlockState plating = Registration.HULL_PLATING.getDefaultState();
+        IBlockState bulk = Registration.HULL_BULKHEAD.getDefaultState();
+        IBlockState window = Registration.HULL_WINDOW.getDefaultState();
+        IBlockState lamp = Registration.HULL_LAMP.getDefaultState();
+        IBlockState gold = Registration.HULL_LAMP_GOLD.getDefaultState();
+        IBlockState dark = Blocks.CONCRETE.getDefaultState().withProperty(net.minecraft.block.BlockColored.COLOR,
+                net.minecraft.item.EnumDyeColor.GRAY);
+        IBlockState slab = Blocks.STONE_SLAB.getStateFromMeta(0);
+        int variant = bucket(mix(cx, cz, 2100), 4);
+        int rot = bucket(mix(cx, cz, 2101), 4);
+
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int x = (cx << 4) + lx, z = (cz << 4) + lz;
+            int n = bucket(mix(x, z, 2102), 100);
+            boolean hall = type == TYPE_MODULATOR;
+            int roof = hall ? HALL_HULL : HULL_HIGH;
+
+            // Underside: transverse ribs, a central keel and tapered engine housings.
+            int dx = Math.abs(lx * 2 - 15), dz = Math.abs(lz * 2 - 15);
+            if (p.getBlockState(lx, HULL_LOW, lz).getBlock() != Registration.HULL_WINDOW) {
+                if (lx % 4 == 0 || lz == 0) {
+                    p.setBlockState(lx, HULL_LOW - 1, lz, bulk);
+                    if (lx == 0 || lx == 8) p.setBlockState(lx, HULL_LOW - 2, lz, plating);
+                }
+                if (dz <= 3 && lx > 0 && lx < 15) {
+                    int depth = dz <= 1 ? 3 + variant % 2 : 2;
+                    for (int d = 1; d <= depth; d++)
+                        p.setBlockState(lx, HULL_LOW - d, lz, d == depth && lx % 4 == 2 ? lamp : bulk);
+                }
+                if (variant == 1 && (dx >= 9 && dx <= 13) && (dz >= 9 && dz <= 13)) {
+                    for (int d = 1; d <= 3; d++) p.setBlockState(lx, HULL_LOW - d, lz,
+                            d == 3 && (dx == 11 || dz == 11) ? lamp : plating);
+                }
+            }
+
+            // Upper hull: ribs, raised service housings and antenna masts.
+            boolean sky = p.getBlockState(lx, roof, lz).getBlock() == Registration.HULL_WINDOW;
+            if (!sky) {
+                if (hall) {
+                    int[] h = modulatorHall(cx, cz);
+                    int hx = Math.abs(x - (h[0] * 16 + 24)), hz = Math.abs(z - (h[1] * 16 + 24));
+                    int m = Math.max(hx, hz);
+                    if (m < 18) {
+                        int rise = (18 - m) / 3;
+                        for (int d = 1; d <= rise; d++) {
+                            boolean shell = d >= rise - 1 || hx % 6 == 0 || hz % 6 == 0;
+                            if (shell) p.setBlockState(lx, roof + d, lz,
+                                    (hx % 6 == 0 || hz % 6 == 0) ? bulk : d == rise && hx < 3 && hz < 3 ? window : plating);
+                        }
+                    }
+                    if (hx == 0 && hz == 0) {
+                        int baseY = roof + 6;
+                        for (int d = 0; d < 8; d++) p.setBlockState(lx, baseY + d, lz, d == 7 ? gold : bulk);
+                    }
+                } else if (type == TYPE_HUB) {
+                    int m = Math.max(dx, dz) / 2;
+                    int rise = m <= 2 ? 5 : m <= 4 ? 3 : m <= 6 ? 1 : 0;
+                    for (int d = 1; d <= rise; d++)
+                        p.setBlockState(lx, roof + d, lz, d == rise ? (m == 2 ? lamp : bulk) : plating);
+                } else if (type == TYPE_ROOM) {
+                    int m = Math.max(dx, dz);
+                    int rise = m <= 7 ? 2 + variant % 2 : m <= 11 ? 1 : 0;
+                    for (int d = 1; d <= rise; d++) {
+                        boolean edge = (m >= 7 && d == 2) || d == rise;
+                        if (edge || m >= 9)
+                            p.setBlockState(lx, roof + d, lz, d == rise && variant == 2 && m <= 3 ? window : plating);
+                        else p.setBlockState(lx, roof + d, lz, plating);
+                    }
+                    if ((lx == 3 || lx == 12) && lz == 3) {
+                        int mast = 3 + variant;
+                        for (int d = 1; d <= mast; d++) p.setBlockState(lx, roof + 3 + d - 1, lz,
+                                d == mast ? lamp : bulk);
+                        // Ensure the mast meets the housing below.
+                        for (int d = 1; d <= 3; d++) if (p.getBlockState(lx, roof + d, lz).getBlock() == Blocks.AIR)
+                            p.setBlockState(lx, roof + d, lz, bulk);
+                    }
+                } else if (wallAt(x, z) && ((x & 3) == 0) && ((z & 3) == 0)) {
+                    for (int d = 1; d <= 1 + (n % 2); d++) p.setBlockState(lx, roof + d, lz, bulk);
+                } else if (lx == 8 && variant != 3) {
+                    p.setBlockState(lx, roof + 1, lz, lz % 4 == 2 ? lamp : bulk);
+                }
+            }
+
+            // Weathered interior walls and inset viewports; solid columns remain solid.
+            if (wallAt(x, z)) {
+                boolean post = (x & 3) == 0 && (z & 3) == 0;
+                for (int y = FLOOR + 1; y < CEIL; y++) {
+                    IBlockState cur = p.getBlockState(lx, y, lz);
+                    if (cur != bulk) continue;
+                    if (post) {
+                        if (y == FLOOR + 3 && n % 3 == 0) p.setBlockState(lx, y, lz, lamp);
+                        else if (y == FLOOR + 1) p.setBlockState(lx, y, lz, plating);
+                    } else if (y == FLOOR + 2 && n < 14) p.setBlockState(lx, y, lz, window);
+                    else if (y == FLOOR + 2 && n < 18) p.setBlockState(lx, y, lz, lamp);
+                    else if ((y == FLOOR + 1 && n < 55) || n > 88) p.setBlockState(lx, y, lz, plating);
+                    else if (n >= 80 && y == FLOOR + 1) p.setBlockState(lx, y, lz, bulk);
+                }
+            } else if (((x & 3) == 0 || (z & 3) == 0) && !hall) {
+                // Overhead ribs across doorways leave the lower three blocks open.
+                int along = (x & 3) == 0 ? (z & 3) : (x & 3);
+                if (along == 1 || along == 3) {
+                    net.minecraft.util.EnumFacing f;
+                    if ((x & 3) == 0) f = along == 1 ? EnumFacing.NORTH : EnumFacing.SOUTH;
+                    else f = along == 1 ? EnumFacing.WEST : EnumFacing.EAST;
+                    p.setBlockState(lx, CEIL - 1, lz, Blocks.STONE_BRICK_STAIRS.getDefaultState()
+                            .withProperty(net.minecraft.block.BlockStairs.FACING, f)
+                            .withProperty(net.minecraft.block.BlockStairs.HALF, net.minecraft.block.BlockStairs.EnumHalf.TOP));
+                }
+            }
+
+            // Floor inlays indicate each room's purpose.
+            if (!wallAt(x, z) && p.getBlockState(lx, FLOOR, lz) == plating) {
+                if ((type == TYPE_ROOM || type == TYPE_HUB) && (lx == 7 || lx == 8 || lz == 7 || lz == 8))
+                    p.setBlockState(lx, FLOOR, lz, (lx + lz) % 4 == 0 ? lamp : bulk);
+                else if (type == TYPE_MAZE && (x & 3) == 2 && (z & 3) == 2 && n < 30)
+                    p.setBlockState(lx, FLOOR, lz, bulk);
+            }
+        }
+
+        if (type == TYPE_ROOM || type == TYPE_HUB) {
+            // Four corner installations, rotated between rooms.
+            for (int corner = 0; corner < 4; corner++) {
+                int kind = (variant + corner + (type == TYPE_HUB ? 1 : 0)) % 4;
+                for (int a = 1; a <= 4; a++) for (int b = 1; b <= 4; b++) {
+                    if (a + b > 6) continue;
+                    int c = (corner + rot) & 3;
+                    int lx = (c == 1 || c == 2) ? 16 - a : a;
+                    int lz = (c == 2 || c == 3) ? 16 - b : b;
+                    int y = FLOOR + 1;
+                    if (kind == 0) { // storage bays
+                        if (a == 1 || b == 1) {
+                            p.setBlockState(lx, y, lz, bulk);
+                            if ((a + b) % 2 == 0) p.setBlockState(lx, y + 1, lz, plating);
+                            if (a == 1 && b == 1) {
+                                p.setBlockState(lx, y + 1, lz, bulk);
+                                p.setBlockState(lx, y + 2, lz, bulk);
+                                p.setBlockState(lx, y + 3, lz, lamp);
+                            }
+                        }
+                    } else if (kind == 1) { // crew quarters
+                        if (a == 1) {
+                            p.setBlockState(lx, y, lz, plating);
+                            p.setBlockState(lx, y + 2, lz, plating);
+                            if (b == 1 || b == 4) {
+                                p.setBlockState(lx, y + 1, lz, bulk);
+                                p.setBlockState(lx, y + 3, lz, lamp);
+                            }
+                        } else if (b == 1) {
+                            p.setBlockState(lx, y, lz, Blocks.BOOKSHELF.getDefaultState());
+                            p.setBlockState(lx, y + 1, lz, Blocks.BOOKSHELF.getDefaultState());
+                        }
+                    } else if (kind == 2) { // control stations
+                        if (a + b == 4 || a + b == 5) {
+                            if (a <= 3 && b <= 3) {
+                                p.setBlockState(lx, y, lz, dark);
+                                if ((a + b) % 2 == 0) p.setBlockState(lx, y + 1, lz, lamp);
+                                else p.setBlockState(lx, y + 1, lz, slab);
+                            }
+                        } else if (a == 1 && b == 1) {
+                            for (int h = 0; h < 4; h++) p.setBlockState(lx, y + h, lz, h == 2 ? window : bulk);
+                        }
+                    } else { // collapsed machinery and debris
+                        int n = bucket(mix((cx << 4) + lx, (cz << 4) + lz, 2200), 100);
+                        if (a == 1 && b == 1) {
+                            p.setBlockState(lx, y, lz, bulk);
+                            p.setBlockState(lx, y + 1, lz, bulk);
+                            p.setBlockState(lx, y + 2, lz, plating);
+                        } else if (a + b <= 3) p.setBlockState(lx, y, lz, n < 50 ? plating : dark);
+                        else if (n < 45) p.setBlockState(lx, y, lz, slab);
+                    }
+                }
+            }
+        }
+
+        if (type == TYPE_MODULATOR) {
+            int[] h = modulatorHall(cx, cz);
+            for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+                int x = (cx << 4) + lx, z = (cz << 4) + lz;
+                if (!hallInterior(x, z)) continue;
+                int hx = x - (h[0] * 16 + 24), hz = z - (h[1] * 16 + 24);
+                int ax = Math.abs(hx), az = Math.abs(hz);
+                // Tall ribbed columns away from the central cradle and its guardian.
+                boolean column = (ax == 16 || ax == 8) && (az == 16) || (az == 16 || az == 8) && ax == 16;
+                if (column) {
+                    for (int y = FLOOR + 1; y < HALL_CEIL; y++)
+                        p.setBlockState(lx, y, lz, y == FLOOR + 4 || y == HALL_CEIL - 2 ? lamp : y % 3 == 0 ? plating : bulk);
+                } else if ((ax == 15 || ax == 17) && az == 16 || (az == 15 || az == 17) && ax == 16) {
+                    p.setBlockState(lx, FLOOR + 1, lz, plating);
+                } else if (ax == 20 && az >= 3 && az <= 10 && az % 7 != 0) {
+                    p.setBlockState(lx, FLOOR + 1, lz, dark);
+                    p.setBlockState(lx, FLOOR + 2, lz, az % 3 == 0 ? lamp : slab);
+                } else if (Math.max(ax, az) == 4) {
+                    p.setBlockState(lx, FLOOR, lz, (hx + hz) % 2 == 0 ? gold : bulk);
+                }
+                // High crossbeams below the ceiling.
+                if ((ax == 16 || az == 16) && ax <= 20 && az <= 20)
+                    p.setBlockState(lx, HALL_CEIL - 1, lz, bulk);
+            }
         }
     }
 
@@ -268,8 +475,11 @@ public final class DerelictLayout {
         int bx = cx << 4, bz = cz << 4;
         if (type == TYPE_ROOM && rand.nextInt(2) == 0) {
             BlockPos c = new BlockPos(bx + 2 + rand.nextInt(12), FLOOR + 1, bz + 2 + rand.nextInt(12));
-            if (w.isAirBlock(c)) {
+            if (w.isAirBlock(c) || !wallAt(c.getX(), c.getZ()) && w.getTileEntity(c) == null) {
                 w.setBlockState(c, Blocks.CHEST.getDefaultState(), 2);
+                BlockPos above = c.up();
+                if (!w.isAirBlock(above) && !wallAt(above.getX(), above.getZ()) && w.getTileEntity(above) == null)
+                    w.setBlockState(above, Blocks.AIR.getDefaultState(), 2);
                 TileEntity te = w.getTileEntity(c);
                 if (te instanceof TileEntityChest) ((TileEntityChest) te).setLootTable(ROOM_LOOT, rand.nextLong());
             }

@@ -11,8 +11,8 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
 
     public static final int GUI_HEIGHT = 240;
     public static final int SLOT_Y = 29;
-    /** Upgrade slot (right) and the Gate Network Computer's Aetherius slot (left), between the power readout and the address list. */
-    public static final int UPGRADE_X = 152, AETHERIUS_X = 8;
+    /** Upgrade slot, between the power readout and the address list. */
+    public static final int UPGRADE_X = 152;
     public static final int PLAYER_INV_Y = GUI_HEIGHT - 82;   // 102
     public static final int HOTBAR_Y = PLAYER_INV_Y + 58;      // 160
     public static final int BUTTON_ID = 0;
@@ -34,8 +34,7 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
         this.te = te;
         this.viewer = playerInv.player;
         addSlotToContainer(new SlotItemHandler(te.items(), DialingComputerTileEntity.SLOT_UPGRADE, UPGRADE_X, SLOT_Y));
-        if (te.isNetwork()) addSlotToContainer(new SlotItemHandler(te.items(), DialingComputerTileEntity.SLOT_AETHERIUS, AETHERIUS_X, SLOT_Y));
-        teSlots = te.isNetwork() ? 2 : 1;
+        teSlots = 1;
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++)
                 addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, PLAYER_INV_Y + r * 18));

@@ -169,12 +169,12 @@ public class GuiAncientTablet extends GuiScreen {
                         TextFormatting.OBFUSCATED + "tttt uuuuu",
                         "",
                         "gui.wormholetech.tablet.p6.l1",
-                        "gui.wormholetech.tablet.p6.l2",
                         "gui.wormholetech.tablet.p6.l3"
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.HIGH_ENERGY_REFINER),
-                        new ItemStack(Registration.AETHERIUS)
+                        new ItemStack(Registration.SILICON),
+                        new ItemStack(Registration.TITANIUM_INGOT)
                 }));
         pages.add(new Page(
                 "gui.wormholetech.tablet.p7.title",
@@ -207,6 +207,7 @@ public class GuiAncientTablet extends GuiScreen {
                 "gui.wormholetech.tablet.p10.title",
                 new String[] {
                         "gui.wormholetech.tablet.p10.l1",
+                        "gui.wormholetech.tablet.p10.aetherius",
                         "gui.wormholetech.tablet.p10.l2",
                         "gui.wormholetech.tablet.p10.l3"
                 },
@@ -226,6 +227,16 @@ public class GuiAncientTablet extends GuiScreen {
                         new ItemStack(Registration.ITEM_NEUTRONIUM_ORE),
                         new ItemStack(Registration.NEUTRONIUM_INGOT),
                         new ItemStack(Registration.RAW_XENOLITH)
+                }));
+        pages.add(new Page(
+                "gui.wormholetech.tablet.p12.title",
+                new String[] {
+                        "gui.wormholetech.tablet.p12.l1",
+                        "gui.wormholetech.tablet.p12.l2"
+                },
+                new ItemStack[] {
+                        new ItemStack(Registration.DISRUPTOR),
+                        new ItemStack(net.minecraft.init.Items.EMERALD)
                 }));
         if (!com.nick1416.wormholetech.pressurizer.PressurizerRecipe.hasAluminum()) {
             pages.removeIf(p -> "gui.wormholetech.tablet.p9.title".equals(p.titleKey));
@@ -253,13 +264,46 @@ public class GuiAncientTablet extends GuiScreen {
                 lines.add(TextFormatting.AQUA + I18n.format("gui.wormholetech.tablet.echo.unidentified")
                         + TextFormatting.RESET + " — " + hint);
             }
+            for (String f : new String[] { TabletEchoes.VESSEL_ECHO, TabletEchoes.TALVORA_ECHO }) {
+                if (TabletEchoes.audible(data, f)) {
+                    String hint = echoHint(f);
+                    if (!hints.contains(hint)) hints.add(hint);
+                    String line = TextFormatting.AQUA + I18n.format("gui.wormholetech.tablet.echo.unidentified")
+                            + TextFormatting.RESET + " — " + hint;
+                    if (!lines.contains(line)) lines.add(line);
+                }
+            }
             if (!hints.isEmpty()) lines.add(echoScanInstruction());
             return new Page(p.titleKey, lines.toArray(new String[0]), null);
+        }
+        if ("p8".equals(id) && TabletTransmissions.isUnlocked(data, p.titleKey)) {
+            boolean known = data.getCompoundTag("Tech").getBoolean("derelict_address")
+                    || data.getCompoundTag("Clues").getBoolean("guardian_encounter")
+                    || data.getCompoundTag("Clues").getBoolean("derelict_arrival");
+            List<String> filtered = new ArrayList<String>();
+            for (String line : p.lines) {
+                if ("gui.wormholetech.tablet.p8.l3".equals(line)) {
+                    if (known) filtered.add(data.getCompoundTag("Tech").getBoolean("derelict_address")
+                            || data.getCompoundTag("Clues").getBoolean("derelict_arrival")
+                            ? "gui.wormholetech.tablet.p8.l3" : "gui.wormholetech.tablet.p8.guardian");
+                } else filtered.add(line);
+            }
+            return new Page(p.titleKey, filtered.toArray(new String[0]), p.icons);
         }
         return TabletTransmissions.isUnlocked(data, p.titleKey) ? p : null;
     }
 
     private String echoHint(String f) {
+        if (TabletEchoes.VESSEL_ECHO.equals(f) || TabletEchoes.TALVORA_ECHO.equals(f)
+                || TabletEchoes.DISRUPTOR_ECHO.equals(f) || "p9".equals(f)
+                        && TabletEchoes.audible(data, f)) {
+            NBTTagList special = data.getTagList("EchoSources", 10);
+            for (int i = 0; i < special.tagCount(); i++) {
+                NBTTagCompound s = special.getCompoundTagAt(i);
+                if (f.equals(s.getString("Fragment")) && s.getBoolean("Lingering"))
+                    return I18n.format("gui.wormholetech.tablet.echo.hint." + f);
+            }
+        }
         NBTTagList sources = data.getTagList("EchoSources", 10);
         boolean built = false;
         for (int i = 0; i < sources.tagCount(); i++)

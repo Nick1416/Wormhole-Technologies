@@ -32,7 +32,7 @@ public final class ModConfig {
     public static int highEnergyRefinerCookTimeTicks = 6_000;
     public static int highEnergyRefinerTitaniumTicks = 100;
     public static int highEnergyRefinerSiliconTicks = 100;
-    /** Ticks a full Aetherius lasts at quantum clock +1 (and takes to recover fully at -1). */
+    /** Ticks a full Aetherius lasts while accelerating machines in a Chrono Field Generator. */
     public static int aetheriusDecayTicks = 36_000;
     public static int refinedNaquadahBlockDecayTicks = 12_000;
     /** Percent chance a Synthetic Naquadah Ore block yields 1 Refined Naquadah when mined. */
@@ -50,7 +50,6 @@ public final class ModConfig {
 
     // stargate / P3X-1416
     public static boolean stargateEnabled = true;
-    public static int talVoraAddressResearch = 25;
     public static int p3xDimensionId = -1416;
     public static int derelictDimensionId = -1417;
     public static int talVoraDimensionId = -1418;
@@ -80,6 +79,23 @@ public final class ModConfig {
     public static int voraniMiningDronesPerSite = 3;
     public static int voraniMiningDroneSpawnWeight = 6;   // natural respawn at sites, 0 = off
     public static double voraniMiningDroneDamage = 3.0D;
+    // Overworld Pressurizer minerals
+    public static int chromiumOreVeinsPerChunk = 6;
+    public static int chromiumOreVeinSize = 9;
+    public static int chromiumOreMinY = 0;
+    public static int chromiumOreMaxY = 48;
+    public static boolean aluminumOreGenerationEnabled = true;
+    public static int aluminumOreVeinsPerChunk = 6;
+    public static int aluminumOreVeinSize = 8;
+    public static int aluminumOreMinY = 20;
+    public static int aluminumOreMaxY = 75;
+
+    // Disruptor
+    public static int disruptorRange = 6;
+    public static int disruptorCooldownTicks = 30;
+    public static int disruptorDurability = 64;
+    public static int disruptorWear = 1;
+
     // Quantum Assembly Chamber
     public static int quantumAssemblyRfPerTick = 500;
     public static int quantumAssemblyBuffer = 2_000_000;
@@ -188,7 +204,7 @@ public final class ModConfig {
         highEnergyRefinerSiliconTicks = migrated(cfg, late, "highEnergyRefinerSiliconTicks", 100, 200, 1, Integer.MAX_VALUE,
                 "High Energy Refiner ticks to turn one sand into Silicon (20 ticks = 1 s; 100 = 5 s)");
         aetheriusDecayTicks = cfg.getInt("aetheriusDecayTicks", late, 36_000, 20, Integer.MAX_VALUE,
-                "Ticks a full Aetherius lasts in a Gate Network Computer while a wormhole is open (lost at zero); it recovers at the same rate while closed");
+                "Ticks a full Aetherius lasts in a Chrono Field Generator while it accelerates machines (lost at zero)");
         highEnergyRefinerBuffer = cfg.getInt("highEnergyRefinerBuffer", late, 1_000_000, 1, Integer.MAX_VALUE,
                 "High Energy Refiner RF buffer");
         highEnergyRefinerMaxReceive = cfg.getInt("highEnergyRefinerMaxReceive", late, 10_000, 0, Integer.MAX_VALUE,
@@ -218,8 +234,11 @@ public final class ModConfig {
                 "Distance in blocks from an Echo source within which the Digital Tablet can scan it");
 
         final String sg = "stargate";
-        talVoraAddressResearch = cfg.getInt("talVoraAddressResearch", sg, 25, 1, 100,
-                "Ancient Vessel research percentage that reveals the address of Tal'Vora");
+        if (cfg.hasKey(sg, "talVoraAddressResearch")) {
+            com.nick1416.wormholetech.knowledge.KnownAddresses.legacyTalVoraResearch =
+                    Math.max(1, Math.min(100, cfg.getCategory(sg).get("talVoraAddressResearch").getInt(25)));
+            cfg.getCategory(sg).remove("talVoraAddressResearch");
+        }
         stargateEnabled = cfg.getBoolean("stargateEnabled", sg, true,
                 "Titanium gate + Dialing Computer + the P3X-1416 dimension. Accepts any oredict blockTitanium or Reinforced Gate Frame");
         p3xDimensionId = cfg.getInt("p3xDimensionId", sg, -1416, Integer.MIN_VALUE, Integer.MAX_VALUE,
@@ -360,6 +379,31 @@ public final class ModConfig {
                 "Prysmian Ore veins per chunk on P3X-1416 (vanilla diamond: 1; 0 = off)");
         p3xPrysmianOreVeinSize = cfg.getInt("p3xPrysmianOreVeinSize", sg, 8, 1, 32, "Prysmian Ore vein size (vanilla diamond: 8)");
         p3xPrysmianOreMaxY = cfg.getInt("p3xPrysmianOreMaxY", sg, 16, 1, 255, "Highest Y for Prysmian Ore (lowest is 1)");
+
+        final String minerals = "overworld_minerals";
+        chromiumOreVeinsPerChunk = cfg.getInt("chromiumOreVeinsPerChunk", minerals, 6, 0, 64,
+                "Chromium Ore veins per newly generated Overworld chunk (0 = only the mesa bonus remains)");
+        chromiumOreVeinSize = cfg.getInt("chromiumOreVeinSize", minerals, 9, 1, 32, "Chromium Ore vein size (blocks)");
+        chromiumOreMinY = cfg.getInt("chromiumOreMinY", minerals, 0, 0, 255, "Lowest Y for Chromium Ore veins");
+        chromiumOreMaxY = cfg.getInt("chromiumOreMaxY", minerals, 48, 0, 255, "Highest Y for Chromium Ore veins (inclusive)");
+        if (chromiumOreMaxY < chromiumOreMinY) chromiumOreMaxY = chromiumOreMinY;
+        aluminumOreGenerationEnabled = cfg.getBoolean("aluminumOreGenerationEnabled", minerals, true,
+                "Generate Thermal Foundation Aluminum Ore in newly generated Overworld chunks; does nothing without Thermal Foundation");
+        aluminumOreVeinsPerChunk = cfg.getInt("aluminumOreVeinsPerChunk", minerals, 6, 0, 64,
+                "Aluminum Ore veins per newly generated Overworld chunk (0 = off)");
+        aluminumOreVeinSize = cfg.getInt("aluminumOreVeinSize", minerals, 8, 1, 32, "Aluminum Ore vein size (blocks)");
+        aluminumOreMinY = cfg.getInt("aluminumOreMinY", minerals, 20, 0, 255, "Lowest Y for Aluminum Ore veins");
+        aluminumOreMaxY = cfg.getInt("aluminumOreMaxY", minerals, 75, 0, 255, "Highest Y for Aluminum Ore veins (inclusive)");
+        if (aluminumOreMaxY < aluminumOreMinY) aluminumOreMaxY = aluminumOreMinY;
+
+        final String disruptor = "disruptor";
+        disruptorRange = cfg.getInt("disruptorRange", disruptor, 6, 1, 16, "Range in blocks of the Disruptor's pulse");
+        disruptorCooldownTicks = cfg.getInt("disruptorCooldownTicks", disruptor, 30, 0, 1200,
+                "Ticks between Disruptor pulses (20 ticks = 1 s)");
+        disruptorDurability = cfg.getInt("disruptorDurability", disruptor, 64, 1, 100000,
+                "Durability of a new Disruptor");
+        disruptorWear = cfg.getInt("disruptorWear", disruptor, 1, 0, 100000,
+                "Durability used by each Disruptor pulse");
 
         final String pads = "wormhole_pads";
         wormholePadUpkeepRfPerTick = cfg.getInt("wormholePadUpkeepRfPerTick", pads, 50_000, 0, Integer.MAX_VALUE,

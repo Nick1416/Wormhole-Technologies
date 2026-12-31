@@ -141,8 +141,7 @@ final class ClueWebPanel extends Gui {
     private ItemStack icon(ClueWeb.Node n) {
         ItemStack s=icons.get(n.id);
         if(s==null) {
-            Item i=ClueWeb.item(n.icon);
-            s=i==null?ItemStack.EMPTY:new ItemStack(i);
+            s=ClueWeb.iconStack(n);
             icons.put(n.id,s);
         }
         return s;

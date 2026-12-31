@@ -18,7 +18,7 @@ import java.util.UUID;
 public final class TabletTransmissions {
     private TabletTransmissions() {}
 
-    public static final String[] IDS = { "p2", "p3", "p4", "p6", "p7", "p0", "p8", "p9", "p11", "p10" };
+    public static final String[] IDS = { "p2", "p3", "p4", "p6", "p9", "p7", "p0", "p8", "p12", "p11", "p10" };
 
     public static String idOf(String titleKey) {
         String prefix = "gui.wormholetech.tablet.";
@@ -68,8 +68,7 @@ public final class TabletTransmissions {
         if (has(inv, Registration.QUANTUM_CIRCUIT, HardDiamond.GEM, HardDiamond.PICKAXE, Registration.ITEM_COMPRESSED_NAQUADAH)
                 || d.hasClue(id, "ow_chamber") || d.hasClue(id, "ow_aetherius")) earn.add("p6");
 
-        if (has(inv, Registration.AETHERIUS, Registration.ITEM_DIALING_COMPUTER, Registration.ITEM_GATE_NETWORK_COMPUTER)
-                || adv(p, "aetherius")) earn.add("p7");
+        if (has(inv, Registration.ITEM_DIALING_COMPUTER, Registration.ITEM_GATE_NETWORK_COMPUTER)) earn.add("p7");
 
         boolean travelled = false;
         for (String a : new String[] {"p3x_1416", "derelict_vessel", "tal_vora", "sel_vora", "utopis_address"}) {

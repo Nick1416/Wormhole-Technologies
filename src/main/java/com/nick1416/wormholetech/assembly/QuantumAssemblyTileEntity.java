@@ -98,6 +98,17 @@ public class QuantumAssemblyTileEntity extends TileEntity implements ITickable {
     public int getTotalTime() { return totalTime; }
     public int getStatus() { return status; }
 
+    /** 0 = generic, 1 = edge/corner frame, 2 = face center, 3 = inner core. */
+    public int getStructureProblem() {
+        if (missingPos == null) return 0;
+        switch (missingKey) {
+            case "frame": return 1;
+            case "face": return 2;
+            case "center": return 3;
+            default: return 0;
+        }
+    }
+
     public BlockPos getChamberCenter() {
         if (world == null) return pos;
         IBlockState state = world.getBlockState(pos);
@@ -107,6 +118,58 @@ public class QuantumAssemblyTileEntity extends TileEntity implements ITickable {
     }
 
     public boolean validateStructure() {
+        boolean wasFormed = formed;
+        boolean result = checkStructure();
+        if (world != null && !world.isRemote && wasFormed != result) {
+            EnumFacing facing = null;
+            if (world.isBlockLoaded(pos)) {
+                IBlockState self = world.getBlockState(pos);
+                if (self.getBlock() instanceof QuantumAssemblyControllerBlock)
+                    facing = self.getValue(QuantumAssemblyControllerBlock.FACING);
+            }
+            if (facing != null) linkedCenter = pos.offset(facing.getOpposite());
+            notifyFrames(result);
+        }
+        return result;
+    }
+
+    private BlockPos linkedCenter;
+
+    private void notifyFrames(boolean connect) {
+        if (linkedCenter == null || world == null || world.isRemote) return;
+        for (int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=-1;dx<=1;dx++) {
+            if(dx==0 && dy==0 && dz==0) continue;
+            BlockPos p=linkedCenter.add(dx,dy,dz);
+            if(!world.isBlockLoaded(p)) continue;
+            TileEntity te=world.getTileEntity(p);
+            if(te instanceof QuantumAssemblyFrameTileEntity) {
+                QuantumAssemblyFrameTileEntity frame=(QuantumAssemblyFrameTileEntity)te;
+                if(connect) {
+                    frame.announce(pos);
+                } else frame.unlink(pos);
+            }
+        }
+        if(!connect) linkedCenter=null;
+    }
+
+    boolean acceptsFrame(BlockPos p) {
+        if(!formed || isInvalid() || world==null || !world.isBlockLoaded(pos)) return false;
+        IBlockState self=world.getBlockState(pos);
+        if(!(self.getBlock() instanceof QuantumAssemblyControllerBlock)) return false;
+        BlockPos center=getChamberCenter();
+        int x=Math.abs(p.getX()-center.getX()), y=Math.abs(p.getY()-center.getY()), z=Math.abs(p.getZ()-center.getZ());
+        return x<=1 && y<=1 && z<=1 && x+y+z>0 && !p.equals(pos)
+            && world.isBlockLoaded(p) && world.getBlockState(p).getBlock()==Registration.QUANTUM_ASSEMBLY_FRAME;
+    }
+
+    @Override
+    public void invalidate() {
+        formed=false;
+        notifyFrames(false);
+        super.invalidate();
+    }
+
+    private boolean checkStructure() {
         formed = false;
         missingPos = null;
         missingKey = "frame";

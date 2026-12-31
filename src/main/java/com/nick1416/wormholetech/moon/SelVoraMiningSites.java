@@ -76,12 +76,12 @@ public final class SelVoraMiningSites {
                 double d = Math.sqrt(dx * dx + dz * dz);
                 if (d > 7.2) continue;
                 // level the ground to g: fill below, clear above
-                for (int y = g; y > g - 8; y--) {
+                for (int y = g; y > g - 24 && y > 1; y--) {
                     BlockPos p = new BlockPos(x, y, z);
                     if (w.getBlockState(p).isOpaqueCube()) break;
                     w.setBlockState(p, y == g ? regolith : stone, 2);
                 }
-                for (int y = g + 1; y <= g + 8; y++) if (!w.isAirBlock(new BlockPos(x, y, z))) set(w, x, y, z, air);
+                for (int y = g + 1; y <= g + 14; y++) if (!w.isAirBlock(new BlockPos(x, y, z))) set(w, x, y, z, air);
                 double pd = Math.sqrt((x - px) * (x - px) + dz * dz);
                 if (pd <= PIT_R) {
                     // open pit: a bowl up to 4 deep, Neutronium Ore showing in the floor and walls
@@ -107,7 +107,90 @@ public final class SelVoraMiningSites {
         set(w, rx, g + 2, cz, Registration.NEUTRONIUM_REACTOR.getDefaultState());
         // conduit of tiles from the pad to the pit rim
         for (int x = px + (int) Math.ceil(PIT_R) + 1; x < rx - 1; x++) set(w, x, g, cz, tiles);
+
+        // The working pit stays open to the sky for the drones; gantries and a control shelter flank it.
+        Random q = new Random(w == null ? 0 : w.getSeed() ^ cx * 341873128712L ^ cz * 132897987541L);
+        int sign = q.nextBoolean() ? 1 : -1;
+        int gantry = 8 + q.nextInt(3);
+        IBlockState slab = Blocks.PURPUR_SLAB.getDefaultState();
+        IBlockState purpur = Blocks.PURPUR_BLOCK.getDefaultState();
+        int stretch = 3;
+        for (int side : new int[] { -1, 1 }) {
+            int z = cz + side * 5;
+            for (int xx : new int[] { cx - 4, cx }) {
+                int h = side == sign || xx == cx - 4 ? gantry : Math.max(3, gantry - 3 - q.nextInt(2));
+                for (int dx = 0; dx <= 0; dx++) {
+                    for (int y = 1; y <= h; y++) set(w, xx, g + y, z, y % 3 == 0 ? purpur : q.nextInt(5) == 0 ? tiles : xeno);
+                    set(w, xx, g + 1, z + side, xeno);
+                    set(w, xx, g + 2, z + side, Blocks.PURPUR_STAIRS.getDefaultState().withProperty(
+                            net.minecraft.block.BlockStairs.FACING,
+                            side > 0 ? net.minecraft.util.EnumFacing.NORTH : net.minecraft.util.EnumFacing.SOUTH));
+                }
+            }
+        }
+        // Crossbeam along the intact side.
+        int gz = cz + sign * 5;
+        for (int xx = cx - 5; xx <= cx + 1; xx++) {
+            set(w, xx, g + gantry + 1, gz, xx == cx - 2 ? lamp : tiles);
+            if (xx % 2 == 0) set(w, xx, g + gantry + 2, gz, slab);
+        }
+        // A crane arm reaches over the rim from the rear post, leaving the pit centre clear.
+        for (int k = 0; k < stretch; k++) {
+            set(w, cx - 4, g + gantry + 1, gz - sign * k, k == stretch - 1 ? lamp : xeno);
+        }
+        // Reactor canopy supported by four corner posts.
+        for (int dx : new int[] { -1, 1 }) for (int dz : new int[] { -1, 1 }) {
+            int xx = rx + dx * 2, zz = cz + dz * 2;
+            for (int y = 1; y <= 4; y++) set(w, xx, g + y, zz, y == 1 ? tiles : xeno);
+        }
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            int m = Math.max(Math.abs(dx), Math.abs(dz));
+            if (m == 2 && Math.abs(dx) == 2 && Math.abs(dz) == 2) { set(w, rx + dx, g + 5, cz + dz, tiles); continue; }
+            if (m == 2 && q.nextInt(4) == 0) continue;
+            set(w, rx + dx, g + 5, cz + dz, lampAt(dx, dz) ? lamp : m == 2 ? purpur : slab);
+        }
+        set(w, rx, g + 5, cz, tiles);
+        for (int y = 6; y <= 7; y++) set(w, rx, g + y, cz, xeno);
+        set(w, rx, g + 8, cz, lamp);
+
+        // Control shelter and ore sorting station.
+        int sz = -sign;
+        for (int dx = 2; dx <= 5; dx++) for (int k = 3; k <= 5; k++) {
+            int xx = cx + dx, zz = cz + sz * k;
+            set(w, xx, g, zz, q.nextInt(4) == 0 ? xeno : tiles);
+            set(w, xx, g + 1, zz, air(state(w, xx, g + 1, zz)));
+            if (k == 5 || dx == 5) {
+                int h = 3 - (q.nextInt(6) == 0 ? 1 : 0);
+                for (int y = 1; y <= h; y++) set(w, xx, g + y, zz,
+                        y == 2 && (dx == 3 || dx == 4) && k == 5 ? Blocks.STAINED_GLASS.getStateFromMeta(3)
+                                : q.nextInt(3) == 0 ? purpur : xeno);
+            }
+            if (q.nextInt(7) != 0) set(w, xx, g + 4, zz, k == 3 || dx == 2 ? slab : tiles);
+        }
+        for (int y = 1; y <= 3; y++) {
+            set(w, cx + 2, g + y, cz + sz * 3, xeno);
+            set(w, cx + 2, g + y, cz + sz * 5, xeno);
+        }
+        set(w, cx + 4, g + 1, cz + sz * 4, tiles);
+        set(w, cx + 4, g + 2, cz + sz * 4, lamp);
+        set(w, cx + 3, g + 1, cz + sz * 4, Blocks.PURPUR_STAIRS.getDefaultState().withProperty(
+                net.minecraft.block.BlockStairs.FACING, net.minecraft.util.EnumFacing.WEST));
+
+        // Scattered ore spoil near the outer edge.
+        for (int i = 0; i < 12; i++) {
+            int dx = q.nextInt(13) - 6, dz = q.nextInt(13) - 6;
+            double pd = Math.sqrt((dx - PIT_DX) * (dx - PIT_DX) + dz * dz);
+            if (pd <= PIT_R + 1.2 || dx * dx + dz * dz > 49) continue;
+            BlockPos at = new BlockPos(cx + dx, g + 1, cz + dz);
+            if (w.isAirBlock(at) && w.getBlockState(at.down()).isFullCube())
+                w.setBlockState(at, q.nextInt(3) == 0 ? purpur : slab, 2);
+        }
     }
+
+    private static boolean lampAt(int dx, int dz) { return Math.abs(dx) == 1 && dz == 0; }
+
+    private static IBlockState state(World w, int x, int y, int z) { return w.getBlockState(new BlockPos(x, y, z)); }
+    private static IBlockState air(IBlockState ignored) { return Blocks.AIR.getDefaultState(); }
 
     public static BlockPos reactorPos(int cx, int g, int cz) { return new BlockPos(cx + REACTOR_DX, g + 2, cz); }
     public static BlockPos pitPos(int cx, int g, int cz) { return new BlockPos(cx + PIT_DX, g, cz); }

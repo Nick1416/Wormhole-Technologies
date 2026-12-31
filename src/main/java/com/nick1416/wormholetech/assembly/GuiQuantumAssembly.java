@@ -66,15 +66,18 @@ public class GuiQuantumAssembly extends GuiContainer {
         String statusText = I18n.format("gui.wormholetech.quantum_assembly." + STATUS_KEYS[st]);
         int col = st == QuantumAssemblyTileEntity.RUNNING ? 0x206020
                 : (st == QuantumAssemblyTileEntity.IDLE ? 0x505050 : 0x902020);
+        if (st == QuantumAssemblyTileEntity.INCOMPLETE) {
+            int problem = c.getStructureProblem();
+            if (problem >= 1 && problem <= 3) {
+                String[] problems = {"", "frame", "face", "center"};
+                statusText = I18n.format("gui.wormholetech.quantum_assembly.incomplete." + problems[problem]);
+            }
+        }
         fontRenderer.drawString(statusText, 8, 18, col);
 
         String rate = TextArgs.rf(ModConfig.quantumAssemblyRfPerTick) + " RF/t";
-        fontRenderer.drawString(rate, xSize - 8 - fontRenderer.getStringWidth(rate), 18, 0x505050);
-
-        String rf = I18n.format("gui.wormholetech.rf_stored",
-                String.format("%,d / %,d", c.getEnergy(), c.getMaxEnergy()));
-        fontRenderer.drawString(rf, 8, 90, 0x404040);
         fontRenderer.drawString(I18n.format("container.inventory"), 8, ySize - 94, 0x404040);
+        fontRenderer.drawString(rate, xSize - 8 - fontRenderer.getStringWidth(rate), ySize - 94, 0x505050);
     }
 
     @Override
@@ -84,9 +87,16 @@ public class GuiQuantumAssembly extends GuiContainer {
         renderHoveredToolTip(mx, my);
         int rx = mx - guiLeft, ry = my - guiTop;
         if (rx >= RF_X && rx <= RF_X + RF_W && ry >= RF_Y && ry <= RF_Y + RF_H) {
-            drawHoveringText(Collections.singletonList(
+            drawHoveringText(java.util.Arrays.asList(
                     I18n.format("gui.wormholetech.rf_stored",
-                            String.format("%,d / %,d", c.getEnergy(), c.getMaxEnergy()))), mx, my);
+                            String.format("%,d / %,d", c.getEnergy(), c.getMaxEnergy())),
+                    I18n.format("gui.wormholetech.quantum_assembly.power")), mx, my);
+        } else if (c.getStatus() == QuantumAssemblyTileEntity.INCOMPLETE
+                && rx >= 8 && rx < xSize - 8 && ry >= 16 && ry < 29) {
+            java.util.List<String> tip = new java.util.ArrayList<>();
+            for (int i = 1; i <= 4; i++)
+                tip.add(I18n.format("tooltip.wormholetech.quantum_assembly_controller.detail." + i));
+            drawHoveringText(tip, mx, my);
         }
     }
 }

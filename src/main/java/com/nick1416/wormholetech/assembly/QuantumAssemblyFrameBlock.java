@@ -16,4 +16,15 @@ public class QuantumAssemblyFrameBlock extends Block {
         setSoundType(SoundType.METAL);
         setHarvestLevel("pickaxe", 2);
     }
+
+    @Override
+    public boolean hasTileEntity(net.minecraft.block.state.IBlockState state) {
+        return true;
+    }
+
+    @Override
+    public net.minecraft.tileentity.TileEntity createTileEntity(net.minecraft.world.World world,
+            net.minecraft.block.state.IBlockState state) {
+        return new QuantumAssemblyFrameTileEntity();
+    }
 }
