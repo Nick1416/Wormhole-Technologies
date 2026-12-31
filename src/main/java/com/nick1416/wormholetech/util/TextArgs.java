@@ -61,7 +61,7 @@ public final class TextArgs {
             case "jei.wormholetech.explosion_refine.hint":
             case "jei.wormholetech.explosion_refine.tooltip":
             case "gui.wormholetech.tablet.p2.l2":
-            case "gui.wormholetech.tablet.clue.ow_synthetic.body":
+            case "gui.wormholetech.tablet.web.fact.matter_mine":
                 return new Object[] { ModConfig.syntheticNaquadahRefineChance };
             // Naquadah Generator
             case "tooltip.wormholetech.naquadah_generator.summary":

@@ -379,6 +379,7 @@ public final class TabletEchoes {
         e.setTag("Sources", keep);
         String clue = clue(f, p.world.provider.getDimension());
         if (clue != null) d.unlockClue(id, clue);
+        ClueWeb.update(p, d);
         d.markDirty();
         StargateTravel.grant(p, new ResourceLocation(WormholeTech.MODID, "first_echo"));
         TabletTransmissions.sync(p, d);
@@ -556,7 +557,7 @@ public final class TabletEchoes {
 
     private static NBTTagCompound echoRelevant(NBTTagCompound d) {
         NBTTagCompound out = new NBTTagCompound();
-        for (String k : new String[] {"Transmissions", "EchoSources", "EchoPlanets"}) {
+        for (String k : new String[] {"Transmissions", "EchoSources", "EchoPlanets", "ClueWeb"}) {
             if (d.hasKey(k)) out.setTag(k, d.getTag(k));
         }
         return out;

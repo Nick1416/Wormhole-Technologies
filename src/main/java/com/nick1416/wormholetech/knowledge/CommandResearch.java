@@ -25,6 +25,7 @@ public class CommandResearch extends CommandBase {
             EntityPlayerMP p = args.length == 2 ? getPlayer(server, sender, args[1]) : getCommandSenderAsPlayer(sender);
             KnowledgeData d = KnowledgeData.get(p.world);
             TabletTransmissions.unlockAll(d, p.getUniqueID());
+            ClueWeb.update(p, d);
             TabletTransmissions.sync(p, d);
             notifyCommandListener(sender, this, "Decoded all Echoes for %s", p.getName());
             return;
@@ -37,6 +38,7 @@ public class CommandResearch extends CommandBase {
         KnowledgeData d = KnowledgeData.get(p.world);
         d.setPercent(p.getUniqueID(), planet, pct);
         KnowledgeEvents.checkUnlocks(p, d);
+        ClueWeb.update(p, d);
         com.nick1416.wormholetech.mode.ModeNetwork.CHANNEL.sendTo(new KnowledgeMessage(d.clientView(p.getUniqueID())), p);
         notifyCommandListener(sender, this, "Set %s research of %s to %s%%", args[1], p.getName(), d.percent(p.getUniqueID(), planet));
     }

@@ -35,7 +35,7 @@ public final class ModConfig {
     /** Ticks a full Aetherius lasts at quantum clock +1 (and takes to recover fully at -1). */
     public static int aetheriusDecayTicks = 36_000;
     public static int refinedNaquadahBlockDecayTicks = 12_000;
-    /** Percent chance a Synthetic Naquadah Ore block yields 1 Refined Naquadah when mined (Silk Touch: the ore itself). */
+    /** Percent chance a Synthetic Naquadah Ore block yields 1 Refined Naquadah when mined. */
     public static int syntheticNaquadahRefineChance = 75;
     public static int echoScanTicks = 60;
     public static int echoScanRange = 5;
@@ -202,13 +202,14 @@ public final class ModConfig {
         try {
             if (file.isFile()) {
                 String raw = new String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
-                refreshSyntheticComment = raw.contains("drops 1 Refined Naquadah when mined or blown up");
+                refreshSyntheticComment = raw.contains("drops 1 Refined Naquadah when mined or blown up")
+                        || raw.contains("Silk Touch drops the ore itself");
             }
         } catch (java.io.IOException ignored) {
             // The normal Forge config handling still applies.
         }
         syntheticNaquadahRefineChance = cfg.getInt("syntheticNaquadahRefineChance", "synthetic_naquadah", 75, 0, 100,
-                "Percent chance a Synthetic Naquadah Ore block drops 1 Refined Naquadah when mined (otherwise nothing; Silk Touch drops the ore itself)");
+                "Percent chance a Synthetic Naquadah Ore block drops 1 Refined Naquadah when mined (otherwise nothing)");
 
         echoScanTicks = cfg.getInt("echoScanTicks", "echoes", 60, 1, 1200,
                 "Ticks the player must hold right-click with the Digital Tablet to decode an Echo (20 ticks = 1 second)");

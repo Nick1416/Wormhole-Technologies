@@ -94,6 +94,12 @@ public class KnowledgeData extends WorldSavedData {
         return sub(id, "Tech").getBoolean(tech);
     }
 
+    public NBTTagCompound clueWeb(UUID id) {
+        NBTTagCompound p=of(id);
+        if(ClueWeb.initialize(p,false)) markDirty();
+        return p.getCompoundTag("ClueWeb");
+    }
+
     /** Unlock a Digital Tablet field clue; returns true if newly unlocked. */
     public boolean unlockClue(UUID id, String clue) {
         if (TabletClues.isStarter(clue)) return false;
@@ -140,6 +146,7 @@ public class KnowledgeData extends WorldSavedData {
         out.setTag("Planets", pl);
         out.setTag("Tech", sub(id, "Tech").copy());
         out.setTag("Clues", sub(id, "Clues").copy());
+        out.setTag("ClueWeb", ClueWeb.client(clueWeb(id)));
         out.setInteger("Ascension", ascension(id));
         out.setBoolean("RepoLinked", isRepoLinked(id));
         out.setTag("Transmissions", transmissions(id).copy());
@@ -151,7 +158,12 @@ public class KnowledgeData extends WorldSavedData {
     public void readFromNBT(NBTTagCompound c) {
         players.clear();
         for (String k : c.getKeySet()) {
-            try { players.put(UUID.fromString(k), c.getCompoundTag(k)); } catch (IllegalArgumentException ignored) {}
+            try {
+                UUID id=UUID.fromString(k);
+                NBTTagCompound player=c.getCompoundTag(k);
+                if(ClueWeb.initialize(player,true)) markDirty();
+                players.put(id, player);
+            } catch (IllegalArgumentException ignored) {}
         }
     }
 
