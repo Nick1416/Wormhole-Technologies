@@ -102,6 +102,8 @@ public class QuantumAssemblyControllerBlock extends BlockHorizontal {
         asm.validateStructure();
         if (asm.isFormed()) {
             com.nick1416.wormholetech.knowledge.KnowledgeEvents.unlockClue(player, "ow_chamber");
+            if (player instanceof net.minecraft.entity.player.EntityPlayerMP && !(player instanceof net.minecraftforge.common.util.FakePlayer))
+                com.nick1416.wormholetech.knowledge.ClueWeb.recordFlag((net.minecraft.entity.player.EntityPlayerMP) player, "built", "assembly");
             player.openGui(WormholeTech.INSTANCE, WormholeTech.GUI_QUANTUM_ASSEMBLY,
                     world, pos.getX(), pos.getY(), pos.getZ());
         } else {

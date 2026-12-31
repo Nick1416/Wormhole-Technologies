@@ -203,6 +203,8 @@ final class ClueWebPanel extends Gui {
             GlStateManager.scale(zoom,zoom,1);
             drawRect(0,0,CW,CH,sel?0xFF7FF0E6:hover?0xFF65AFA9:n.planet>0?0xFF6D5C9B:0xFF345563);
             drawRect(1,1,CW-1,CH-1,sel?0xFF1B4148:hover?0xFF1D303D:0xFF15212C);
+            if(web.getCompoundTag("Acquired").hasKey(n.id))
+                drawRect(1,1,CW-1,CH-1,0x4D65D8C8); // Soft teal at 30% opacity over the opaque card.
             drawIcon(mc,icon(n),5,8);
             int max=CW-25-8; // leave room for the unread dot and the card border
             List<String> rows=TabletText.wrap(fr,title(n),max);
@@ -238,7 +240,10 @@ final class ClueWebPanel extends Gui {
 
     private void drawNodeTooltip(Minecraft mc,FontRenderer fr,ClueWeb.Node n,int mx,int my) {
         int max=Math.max(1,Math.min(140,mapW()-12));
-        List<String> rows=TabletText.wrap(fr,title(n),max);
+        List<String> rows=new ArrayList<>(TabletText.wrap(fr,title(n),max));
+        String acquired=web.getCompoundTag("Acquired").getString(n.id);
+        if(!acquired.isEmpty())
+            rows.addAll(TabletText.wrap(fr,net.minecraft.util.text.TextFormatting.AQUA+I18n.format("gui.wormholetech.tablet.web.acquired."+acquired),max));
         int tw=0;
         for(String row:rows)tw=Math.max(tw,fr.getStringWidth(row));
         int lh=Math.max(9,fr.FONT_HEIGHT);

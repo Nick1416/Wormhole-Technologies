@@ -9,6 +9,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidUtil;
 
 import java.util.*;
 
@@ -19,6 +21,7 @@ public final class ClueWeb {
     public static final class Node {
         public final String id, icon, advancement, legacyVisit;
         public final int x, y, planet, gateBit;
+        public Acquisition acquired;
         Node(String id, int x, int y, String icon, int planet, String advancement, int gateBit, String legacyVisit) {
             this.id=id; this.x=x; this.y=y; this.icon=icon; this.planet=planet;
             this.advancement=advancement; this.gateBit=gateBit; this.legacyVisit=legacyVisit;
@@ -125,6 +128,58 @@ public final class ClueWeb {
         new Link("selvora", "elyndra", "f:selvora_storm"),
         new Link("derelict", "vorani", "i:INTERGALACTIC_COORDINATES")
     };
+
+    static {
+        node("matter").acquired = new Acquisition("ITEM_NAQUADAH_ORE,REFINED_NAQUADAH,ITEM_REFINED_NAQUADAH_BLOCK,ITEM_COMPRESSED_NAQUADAH", "craft_synthetic_ore,refined_naquadah", "");
+        node("power").acquired = new Acquisition("ITEM_NAQUADAH_GENERATOR,ITEM_NAQUADAH_REACTOR", "naquadah_reactor", "");
+        node("refining").acquired = new Acquisition("ITEM_HIGH_ENERGY_REFINER", "high_energy_refiner", "");
+        node("assembly").acquired = new Acquisition("ITEM_QUANTUM_ASSEMBLY_CONTROLLER", "quantum_assembly_chamber", "built:assembly");
+        node("aetherius").acquired = new Acquisition("AETHERIUS", "aetherius", "");
+        node("gate").acquired = new Acquisition("ITEM_DIALING_COMPUTER,ITEM_GATE_NETWORK_COMPUTER,ITEM_ANCIENT_GATE_FRAME", "", "anyv|found:gate|built:gate");
+        node("p3x").acquired = new Acquisition("ITEM_ANCIENT_STONE,ITEM_NATURAL_NAQUADAH_ORE,ITEM_NAQUADAH_CRYSTAL", "", "v:p3x");
+        node("hydro").acquired = new Acquisition("", "", "c:p3x_hydrothermal|found:hydro");
+        node("derelict").acquired = new Acquisition("ITEM_HULL_PLATING,ITEM_MODULATOR_CRADLE,ITEM_QUANTUM_FIELD_MODULATOR", "quantum_field_modulator", "v:derelict");
+        node("vorani").acquired = new Acquisition("RAW_XENOLITH,ITEM_XENOLITH_TILES,ITEM_XENO_LAMP", "raw_xenolith", "v:vorani");
+        node("selvora").acquired = new Acquisition("ITEM_NEUTRONIUM_ORE,NEUTRONIUM_INGOT,NEUTRONIUM_SUPERCONDUCTOR,ITEM_MOON_REGOLITH", "miner_drone", "v:selvora");
+        node("utopis").acquired = new Acquisition("ITEM_UTOPIS_CONSOLE", "", "v:utopis|found:utopis");
+        node("time").acquired = new Acquisition("TIME_DILATED_CHIP,ITEM_RELATIVISTIC_COMPUTER", "relativistic_computer,chrono_field_generator", "");
+        node("elyndra").acquired = new Acquisition("ITEM_ELYNDRA_NAQUADAH_ORE", "ascended_guide", "v:elyndra");
+    }
+
+    /** Persistent acquisition conditions, independent of whether the topic itself has been decoded. */
+    public static final class Acquisition {
+        public final String items, advancements, conditions;
+        Acquisition(String items,String advancements,String conditions) {
+            this.items=items;this.advancements=advancements;this.conditions=conditions;
+        }
+        boolean matches(Item i) {
+            if(i==null || items.isEmpty())return false;
+            Item base=i;
+            for(String f:items.split(","))if(item(f)==base)return true;
+            return false;
+        }
+    }
+
+    public static boolean acquire(KnowledgeData d,UUID id,Node n,String how) {
+        NBTTagCompound a=child(d.clueWeb(id),"Acquired");
+        if(a.hasKey(n.id))return false;
+        a.setString(n.id,how);
+        d.markDirty();
+        return true;
+    }
+
+    public static boolean acquireItem(EntityPlayerMP p,ItemStack stack,String how) {
+        if(p==null || stack==null || stack.isEmpty())return false;
+        KnowledgeData d=KnowledgeData.get(p.world);
+        boolean changed=false;
+        FluidStack fs=FluidUtil.getFluidContained(stack);
+        for(Node n:NODES) {
+            boolean match=n.acquired.matches(stack.getItem())
+                || ("hydro".equals(n.id) && com.nick1416.wormholetech.fluid.HydrothermalFluid.is(fs));
+            if(match)changed|=acquire(d,p.getUniqueID(),n,how);
+        }
+        return changed;
+    }
 
     public static Node node(String id) {
         for (Node n:NODES) if(n.id.equals(id)) return n;
@@ -244,6 +299,7 @@ public final class ClueWeb {
                 case "k": return d.hasTech(id,v);
                 case "r": return d.percent(id,Integer.parseInt(v))>0;
                 case "f": return w.getCompoundTag("Facts").getBoolean(v);
+                case "found": case "built": return w.getCompoundTag("AcquisitionFlags").getBoolean(t);
                 case "v": {Node n=node(v);return n!=null && w.getCompoundTag("Visits").getBoolean(Planets.KEYS[n.planet]);}
                 default: throw new IllegalArgumentException("Unknown clue condition: "+t);
             }
@@ -273,6 +329,44 @@ public final class ClueWeb {
             if(!w.getCompoundTag("Facts").getBoolean(f.id) && allowed(w,node(f.node)) && c.test(f.when))
                 fresh |= unlock(w,f);
         }
+        // Existing worlds are backfilled on their first update, including the first tablet opening.
+        for(Node n:NODES) {
+            if(w.getCompoundTag("Acquired").hasKey(n.id))continue;
+            String how=null;
+            for(Item i:c.inv)if(n.acquired.matches(i)){how="found";break;}
+            if(how==null && "hydro".equals(n.id)) {
+                for(int s=0;s<p.inventory.getSizeInventory();s++) {
+                    ItemStack stack=p.inventory.getStackInSlot(s);
+                    if(!stack.isEmpty() && com.nick1416.wormholetech.fluid.HydrothermalFluid.is(FluidUtil.getFluidContained(stack))) {
+                        how="found";break;
+                    }
+                }
+                if(how==null && here==Planets.P3X && nearHydrothermal(p))how="found";
+            }
+            if(how==null && !n.acquired.advancements.isEmpty())
+                for(String a:n.acquired.advancements.split(","))if(c.adv(a)) {
+                    how=java.util.Arrays.asList("craft_synthetic_ore","naquadah_reactor","high_energy_refiner",
+                        "quantum_assembly_chamber","relativistic_computer","chrono_field_generator").contains(a)?"crafted":"found";
+                    break;
+                }
+            if(how==null && "derelict".equals(n.id) && d.hasTech(c.id,"quantum_field_modulator"))how="found";
+            if(how==null && "utopis".equals(n.id) && d.hasClue(c.id,"utopis_console"))how="found";
+            if(how==null && !n.acquired.conditions.isEmpty()) {
+                for(String alt:n.acquired.conditions.split("\\|")) {
+                    if(c.test(alt)) {
+                        how=alt.startsWith("v:")?"visited":alt.startsWith("built:")?"built":
+                            alt.equals("anyv")?"found":"found";
+                        break;
+                    }
+                }
+            }
+            if(how!=null)changed|=acquire(d,c.id,n,how);
+        }
+        if(!w.getBoolean("AcquisitionInitialized")) {
+            w.setBoolean("AcquisitionInitialized",true);
+            changed=true;
+        }
+
         NBTTagList links=new NBTTagList();
         NBTTagCompound nodes=w.getCompoundTag("Nodes");
         for(Link l:LINKS) {
@@ -296,6 +390,30 @@ public final class ClueWeb {
         return fresh;
     }
 
+    private static boolean nearHydrothermal(EntityPlayerMP p) {
+        net.minecraft.util.math.BlockPos center=p.getPosition();
+        net.minecraft.block.Block fluid=com.nick1416.wormholetech.fluid.HydrothermalFluid.block();
+        if(fluid==null)return false;
+        for(net.minecraft.util.math.BlockPos pos:net.minecraft.util.math.BlockPos.getAllInBox(
+                center.add(-4,-2,-4),center.add(4,2,4))) {
+            if(p.world.isBlockLoaded(pos) && p.world.getBlockState(pos).getBlock()==fluid)return true;
+        }
+        return false;
+    }
+
+    public static void recordFlag(EntityPlayerMP p,String type,String node) {
+        KnowledgeData d=KnowledgeData.get(p.world);
+        NBTTagCompound flags=child(d.clueWeb(p.getUniqueID()),"AcquisitionFlags");
+        String key=type+":"+node;
+        if(!flags.getBoolean(key)){flags.setBoolean(key,true);d.markDirty();}
+        Node n=node(node);
+        if(n!=null && acquire(d,p.getUniqueID(),n,type))syncAcquired(p,d);
+    }
+
+    static void syncAcquired(EntityPlayerMP p,KnowledgeData d) {
+        if(!(p instanceof net.minecraftforge.common.util.FakePlayer))TabletTransmissions.sync(p,d);
+    }
+
     public static boolean isNew(NBTTagCompound w,String node) {
         if(!w.getCompoundTag("Nodes").getBoolean(node)) return false;
         if(!w.getCompoundTag("ViewedNodes").getBoolean(node)) return true;
@@ -312,6 +430,10 @@ public final class ClueWeb {
     }
     static NBTTagCompound client(NBTTagCompound w) {
         NBTTagCompound out=new NBTTagCompound();
+        NBTTagCompound acquired=new NBTTagCompound();
+        for(Node n:NODES)if(w.getCompoundTag("Nodes").getBoolean(n.id) && w.getCompoundTag("Acquired").hasKey(n.id))
+            acquired.setString(n.id,w.getCompoundTag("Acquired").getString(n.id));
+        out.setTag("Acquired",acquired);
         for(String k:new String[]{"Nodes","Facts","ViewedNodes","ViewedFacts","Links"})
             if(w.hasKey(k)) out.setTag(k,w.getTag(k).copy());
         return out;

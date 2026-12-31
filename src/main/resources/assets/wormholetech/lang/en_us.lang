@@ -795,3 +795,7 @@ gui.wormholetech.tablet.echo.scanning=Scanning Echo...
 message.wormholetech.echo.found=Unidentified Echo — something you built is resonating.
 message.wormholetech.echo.decoded=Echo decoded: %s
 message.wormholetech.echo.faint=The echo is too faint to decode.
+gui.wormholetech.tablet.web.acquired.crafted=Crafted
+gui.wormholetech.tablet.web.acquired.found=Found
+gui.wormholetech.tablet.web.acquired.visited=Visited
+gui.wormholetech.tablet.web.acquired.built=Built
