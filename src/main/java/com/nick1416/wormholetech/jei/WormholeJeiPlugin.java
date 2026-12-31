@@ -92,7 +92,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.ITEM_PRYSMIAN_BLOCK, "prysmian_block", 0);
         info(registry, Registration.ITEM_UNSTABLE_PRYSMIAN_BLOCK, "unstable_prysmian_block", 0);
         info(registry, Registration.QUANTUM_CIRCUIT, "quantum_circuit", 0);
-        info(registry, Registration.ITEM_PRYSMIAN_LOGIC_FRAME, "prysmian_logic_frame", 0);
+        info(registry, Registration.ITEM_PRYSMIAN_LOGIC_FRAME, "prysmian_logic_frame", 1);
         info(registry, Registration.ITEM_NAQUADAH_REACTOR, "naquadah_reactor", 2);
         info(registry, Registration.UNSTABLE_NAQUADAH_REACTOR, "unstable_naquadah_reactor", 0);
         info(registry, Registration.AETHERIUS, "aetherius", 1);
@@ -100,7 +100,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         info(registry, Registration.ITEM_COMPRESSED_NAQUADAH, "compressed_naquadah", 1);
         info(registry, Registration.ITEM_HIGH_ENERGY_REFINER, "high_energy_refiner", 1);
         info(registry, Registration.ITEM_DIALING_COMPUTER, "dialing_computer", 1);
-        info(registry, Registration.TIME_DILATED_CHIP, "time_dilated_chip", 1);
+        info(registry, Registration.TIME_DILATED_CHIP, "time_dilated_chip", 2);
         info(registry, Registration.EMERALD_NUGGET, "emerald_nugget", 1);
         info(registry, Registration.SILICON, "silicon", 0);
         info(registry, Registration.TITANIUM_INGOT, "titanium_ingot", 1);
@@ -109,7 +109,7 @@ public class WormholeJeiPlugin implements IModPlugin {
         addInfo(registry, net.minecraftforge.fluids.FluidUtil.getFilledBucket(com.nick1416.wormholetech.fluid.HydrothermalFluid.bucket()), VanillaTypes.ITEM,
                 "jei.wormholetech.hydrothermal_fluid.info");
         info(registry, Registration.ITEM_QUANTUM_FIELD_MODULATOR, "quantum_field_modulator", 2);
-        info(registry, Registration.NANITE_CORE, "nanite_core", 2);
+        info(registry, Registration.NANITE_CORE, "nanite_core", 3);
         ItemStack droneEgg = new ItemStack(net.minecraft.init.Items.SPAWN_EGG);
         net.minecraft.item.ItemMonsterPlacer.applyEntityIdToItemStack(droneEgg, new net.minecraft.util.ResourceLocation(com.nick1416.wormholetech.WormholeTech.MODID, "xenolith_drone"));
         addInfo(registry, droneEgg, VanillaTypes.ITEM, "tooltip.wormholetech.xenolith_drone.summary", "tooltip.wormholetech.xenolith_drone.detail.1");
