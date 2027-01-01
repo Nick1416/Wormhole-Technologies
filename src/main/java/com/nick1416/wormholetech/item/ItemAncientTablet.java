@@ -35,6 +35,7 @@ public class ItemAncientTablet extends Item {
         if (!player.isSneaking() && TabletEchoes.start(player, hand)) {
             return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
         }
+        if (!player.isSneaking() && !player.isSpectator()) nothingToScan(world, player);
         return open(world, player, hand);
     }
 
@@ -49,8 +50,13 @@ public class ItemAncientTablet extends Item {
             return EnumActionResult.SUCCESS;
         }
         if (TabletEchoes.start(player, hand)) return EnumActionResult.SUCCESS;
-        TabletEchoes.faint(player, pos);
+        if (!TabletEchoes.faintMessage(player, pos) && !player.isSpectator()) nothingToScan(world, player);
         return EnumActionResult.PASS;
+    }
+
+    private void nothingToScan(World world, EntityPlayer player) {
+        if (!world.isRemote)
+            player.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation("message.wormholetech.echo.none"), true);
     }
 
     @Override public int getMaxItemUseDuration(ItemStack stack) { return 72000; }
