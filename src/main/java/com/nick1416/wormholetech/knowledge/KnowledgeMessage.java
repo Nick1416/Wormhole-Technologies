@@ -10,16 +10,13 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 /** Server to client: player knowledge snapshot (Repository, Digital Tablet, or silent sync). */
 public class KnowledgeMessage implements IMessage {
-    public static final byte MODE_OPEN_REPO = 0;
     public static final byte MODE_OPEN_TABLET = 1;
-    public static final byte MODE_OPEN_TABLET_REPO = 2;
     public static final byte MODE_SYNC_ONLY = 3;
 
     public NBTTagCompound data = new NBTTagCompound();
-    public byte mode = MODE_OPEN_REPO;
+    public byte mode = MODE_SYNC_ONLY;
 
     public KnowledgeMessage() {}
-    public KnowledgeMessage(NBTTagCompound d) { this(d, MODE_OPEN_REPO); }
     public KnowledgeMessage(NBTTagCompound d, byte mode) { this.data = d; this.mode = mode; }
 
     @Override

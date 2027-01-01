@@ -55,8 +55,8 @@ public final class ModConfig {
     public static int talVoraDimensionId = -1418;
     public static double talVoraGravity = 1.15D;
     public static double talVoraFallDamageMultiplier = 1.5D;
-    public static int talVoraVillageRegionChunks = 28;
-    public static int talVoraVillageChance = 70;
+    public static int talVoraVillageRegionChunks = 24;
+    public static int talVoraVillageChance = 80;
     public static int selVoraDimensionId = -1419;
     public static int elyndraDimensionId = -1420;
     public static int utopisDimensionId = -1421;
@@ -255,13 +255,13 @@ public final class ModConfig {
                 "Gravity on Tal'Vora relative to normal (1.15 = jumps ~1.07 blocks instead of 1.25, faster falls; capped at 1.2 so one-block steps stay jumpable)");
         talVoraFallDamageMultiplier = cfg.getFloat("talVoraFallDamageMultiplier", sg, 1.5F, 1.0F, 10.0F,
                 "Fall damage multiplier on Tal'Vora");
-        net.minecraftforge.common.config.Property vr = cfg.get(sg, "talVoraVillageRegionChunks", 28,
+        net.minecraftforge.common.config.Property vr = cfg.get(sg, "talVoraVillageRegionChunks", 24,
                 "Tal'Vora is split into square regions of this many chunks; each may hold one alien village", 8, 1000);
-        if (vr.getInt() == 40) vr.set(28); // migrate the old default
+        if (vr.getInt() == 40) vr.set(24); // migrate the old default
         talVoraVillageRegionChunks = Math.max(8, Math.min(1000, vr.getInt()));
-        net.minecraftforge.common.config.Property vc = cfg.get(sg, "talVoraVillageChance", 70,
+        net.minecraftforge.common.config.Property vc = cfg.get(sg, "talVoraVillageChance", 80,
                 "Percent chance that a Tal'Vora region holds an alien village (0 = none)", 0, 100);
-        if (vc.getInt() == 50 || vc.getInt() == 65) vc.set(70); // migrate the old default
+        if (vc.getInt() == 50 || vc.getInt() == 65) vc.set(80); // migrate the old default
         talVoraVillageChance = Math.max(0, Math.min(100, vc.getInt()));
         utopisDimensionId = cfg.getInt("utopisDimensionId", sg, -1421, Integer.MIN_VALUE, Integer.MAX_VALUE,
                 "Dimension ID of Utopis, the forbidden city world. Keep it stable; must not clash with another mod");

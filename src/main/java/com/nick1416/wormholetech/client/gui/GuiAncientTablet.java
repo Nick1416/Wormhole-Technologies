@@ -77,7 +77,6 @@ public class GuiAncientTablet extends GuiScreen {
     public GuiAncientTablet(NBTTagCompound knowledgeData, int initialTab) {
         this.data = knowledgeData != null ? knowledgeData.copy() : new NBTTagCompound();
         this.repoPanel = new RepositoryPanel(this.data);
-        this.repoPanel.enableTabletLayout();
         this.mainTab = Math.max(0, Math.min(2, initialTab));
         if (this.mainTab == 2 && !this.data.getBoolean("RepoLinked")) this.mainTab = 0;
         markRepositoryViewed();
@@ -311,7 +310,8 @@ public class GuiAncientTablet extends GuiScreen {
         }
         if ("p13".equals(id) && TabletTransmissions.isUnlocked(data, p.titleKey)) {
             boolean known = data.getCompoundTag("Tech").getBoolean("tal_vora_address")
-                    || data.getCompoundTag("Addresses").getBoolean("tal_vora");
+                    || data.getCompoundTag("Addresses").getBoolean("tal_vora")
+                    || data.getCompoundTag("Transmissions").getBoolean(TabletEchoes.TALVORA_ECHO);
             if (!known) {
                 List<String> filtered = new ArrayList<String>(java.util.Arrays.asList(p.lines));
                 filtered.remove("gui.wormholetech.tablet.p13.l1");
@@ -335,11 +335,14 @@ public class GuiAncientTablet extends GuiScreen {
         NBTTagList sources = data.getTagList("EchoSources", 10);
         boolean built = false;
         for (int i = 0; i < sources.tagCount(); i++)
-            if (f.equals(sources.getCompoundTagAt(i).getString("Fragment"))) built = true;
+            if (f.equals(sources.getCompoundTagAt(i).getString("Fragment"))
+                    && !sources.getCompoundTagAt(i).getBoolean("Lingering")) built = true;
         if (built) return I18n.format("gui.wormholetech.tablet.echo.built");
         if ("p11".equals(f) && mc != null && mc.player != null
                 && mc.player.world.provider.getDimension() == data.getCompoundTag("EchoDims").getInteger("selvora"))
             return I18n.format("gui.wormholetech.tablet.echo.hint.selvora");
+        if ("p6".equals(f) || "p7".equals(f))
+            return I18n.format("gui.wormholetech.tablet.echo.hint." + f);
         if ("p9".equals(f)) return I18n.format("gui.wormholetech.tablet.echo.hint.derelict");
         if ("p10".equals(f) && mc != null && mc.player != null
                 && mc.player.world.provider.getDimension() == data.getCompoundTag("EchoDims").getInteger("elyndra"))

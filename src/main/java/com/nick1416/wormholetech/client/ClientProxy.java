@@ -187,11 +187,6 @@ public class ClientProxy extends com.nick1416.wormholetech.common.CommonProxy {
 	private static net.minecraft.nbt.NBTTagCompound lastKnowledge = new net.minecraft.nbt.NBTTagCompound();
 
 	@Override
-	public void openRepositoryGui(net.minecraft.nbt.NBTTagCompound data) {
-	    handleKnowledgeMessage(data, com.nick1416.wormholetech.knowledge.KnowledgeMessage.MODE_OPEN_REPO);
-	}
-
-	@Override
 	public void openAncientTabletGui() {
 	    Minecraft.getMinecraft().displayGuiScreen(new GuiAncientTablet(lastKnowledge, 0));
 	}
@@ -203,20 +198,12 @@ public class ClientProxy extends com.nick1416.wormholetech.common.CommonProxy {
 	        lastKnowledge = data != null ? data.copy() : new net.minecraft.nbt.NBTTagCompound();
 	        com.nick1416.wormholetech.knowledge.TabletEchoes.clientData = lastKnowledge;
 	        if (mode == com.nick1416.wormholetech.knowledge.KnowledgeMessage.MODE_SYNC_ONLY) {
-	            if (mc.currentScreen instanceof com.nick1416.wormholetech.client.gui.GuiRepository)
-	                ((com.nick1416.wormholetech.client.gui.GuiRepository) mc.currentScreen).setData(lastKnowledge);
-	            else if (mc.currentScreen instanceof GuiAncientTablet)
+	            if (mc.currentScreen instanceof GuiAncientTablet)
 	                ((GuiAncientTablet) mc.currentScreen).setData(lastKnowledge);
 	        } else if (mode == com.nick1416.wormholetech.knowledge.KnowledgeMessage.MODE_OPEN_TABLET) {
 	            if (mc.currentScreen instanceof GuiAncientTablet)
 	                ((GuiAncientTablet) mc.currentScreen).setData(lastKnowledge);
 	            else mc.displayGuiScreen(new GuiAncientTablet(lastKnowledge, 0));
-	        } else if (mode == com.nick1416.wormholetech.knowledge.KnowledgeMessage.MODE_OPEN_TABLET_REPO) {
-	            mc.displayGuiScreen(new GuiAncientTablet(lastKnowledge, 2));
-	        } else {
-	            if (mc.currentScreen instanceof com.nick1416.wormholetech.client.gui.GuiRepository)
-	                ((com.nick1416.wormholetech.client.gui.GuiRepository) mc.currentScreen).setData(lastKnowledge);
-	            else mc.displayGuiScreen(new com.nick1416.wormholetech.client.gui.GuiRepository(lastKnowledge));
 	        }
 	    });
 	}
