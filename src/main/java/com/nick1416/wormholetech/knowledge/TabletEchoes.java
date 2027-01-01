@@ -405,31 +405,110 @@ public final class TabletEchoes {
     private static void complete(EntityPlayerMP p, Scan scan) {
         KnowledgeData d = KnowledgeData.get(p.world);
         UUID id = p.getUniqueID();
-        String f = scan.target.fragment;
         NBTTagCompound t = d.transmissions(id);
-        int address = "p0".equals(f) && addressSource(p.world, scan.target.pos) ? 0
-                : VESSEL_ECHO.equals(f) ? 1
-                : TALVORA_ECHO.equals(f) ? com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA : -1;
-        boolean decodedAddress = address >= 0 && KnownAddresses.unlock(d, id, address);
-        if (t.getBoolean(f) && !decodedAddress) return;
-        t.setBoolean(f, true);
+        refresh(p, d, false);
+
+        // Snapshot this player's audible Echoes before decoding, wherever their sources are.
+        NBTTagCompound data = d.clientView(id);
+        java.util.LinkedHashSet<String> pending = new java.util.LinkedHashSet<String>();
+        pending.add(scan.target.fragment);
+        for (String f : TabletTransmissions.IDS)
+            if (!hidden(f) && audible(data, f)) pending.add(f);
+        for (int i = 0; i < data.getTagList("EchoSources", 10).tagCount(); i++) {
+            String f = data.getTagList("EchoSources", 10).getCompoundTagAt(i).getString("Fragment");
+            if (!f.isEmpty() && !hidden(f) && audible(data, f)) pending.add(f);
+        }
+
+        NBTTagCompound beforeClues = d.clueWeb(id).getCompoundTag("Facts").copy();
+        java.util.Set<String> decoded = new java.util.HashSet<String>();
+        List<net.minecraft.util.text.ITextComponent> results = new ArrayList<net.minecraft.util.text.ITextComponent>();
+        for (String f : pending) {
+            int address = -1;
+            if ("p0".equals(f)) {
+                if (!f.equals(scan.target.fragment) || addressSource(p.world, scan.target.pos)
+                        || audible(data, "p0")) address = 0;
+            } else if (VESSEL_ECHO.equals(f)) address = 1;
+            else if (TALVORA_ECHO.equals(f)) address = com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA;
+
+            boolean decodedAddress = address >= 0 && KnownAddresses.unlock(d, id, address);
+            boolean decodedFragment = !t.getBoolean(f);
+            if (!decodedFragment && !decodedAddress) continue;
+            t.setBoolean(f, true);
+            decoded.add(f);
+            boolean addressOnly = VESSEL_ECHO.equals(f) || TALVORA_ECHO.equals(f);
+            if (decodedFragment && !addressOnly)
+                results.add(new TextComponentTranslation("gui.wormholetech.tablet." + f + ".title"));
+            if (decodedAddress)
+                results.add(new TextComponentTranslation("message.wormholetech.echo.address",
+                        new TextComponentTranslation("gui.wormholetech.network.dest."
+                                + com.nick1416.wormholetech.stargate.GateNetwork.KEYS[address])));
+
+            int dim = scan.target.dim;
+            String c = clue(f, dim);
+            if (!f.equals(scan.target.fragment) && ("p11".equals(f) || "p10".equals(f))) {
+                // A remote scan grants the clues of the worlds where this Echo could be found.
+                boolean granted = false;
+                if ("p11".equals(f)) {
+                    if (d.hasClue(id, "talvora_arrival")) granted = true;
+                    if (d.hasClue(id, "selvora_arrival")) {
+                        d.unlockClue(id, "selvora_superconductor");
+                        granted = true;
+                    }
+                } else {
+                    if (d.hasClue(id, "utopis_arrival")) {
+                        d.unlockClue(id, "utopis_console");
+                        granted = true;
+                    }
+                    if (d.hasClue(id, "elyndra_arrival")) granted = true;
+                }
+                c = granted ? null : c;
+            }
+            if (c != null) d.unlockClue(id, c);
+        }
+        if (decoded.isEmpty()) return;
+
         NBTTagCompound e = d.echoData(id);
         NBTTagList old = e.getTagList("Sources", 10), keep = new NBTTagList();
         for (int i = 0; i < old.tagCount(); i++)
-            if (!f.equals(old.getCompoundTagAt(i).getString("Fragment"))) keep.appendTag(old.getCompoundTagAt(i));
+            if (!decoded.contains(old.getCompoundTagAt(i).getString("Fragment"))) keep.appendTag(old.getCompoundTagAt(i));
         e.setTag("Sources", keep);
-        String clue = clue(f, p.world.provider.getDimension());
-        if (clue != null) d.unlockClue(id, clue);
         ClueWeb.update(p, d);
         d.markDirty();
         StargateTravel.grant(p, new ResourceLocation(WormholeTech.MODID, "first_echo"));
         TabletTransmissions.sync(p, d);
-        if (decodedAddress) KnownAddresses.announce(p, address);
-        else if (VESSEL_ECHO.equals(f) || TALVORA_ECHO.equals(f)) { /* the address was already known */ }
-        else p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.echo.decoded",
-                new TextComponentTranslation("gui.wormholetech.tablet." + f + ".title")), true);
+
+        NBTTagCompound afterClues = d.clueWeb(id).getCompoundTag("Facts");
+        java.util.LinkedHashSet<String> clueNodes = new java.util.LinkedHashSet<String>();
+        for (ClueWeb.Fact fact : ClueWeb.FACTS)
+            if (afterClues.getBoolean(fact.id) && !beforeClues.getBoolean(fact.id)) clueNodes.add(fact.node);
+
+        if (!results.isEmpty() || !clueNodes.isEmpty()) {
+            net.minecraft.util.text.TextComponentString message = new net.minecraft.util.text.TextComponentString("");
+            if (!results.isEmpty()) {
+                message.appendSibling(new TextComponentTranslation("message.wormholetech.echo.decoded", join(results)));
+            }
+            if (!clueNodes.isEmpty()) {
+                List<net.minecraft.util.text.ITextComponent> clues = new ArrayList<net.minecraft.util.text.ITextComponent>();
+                for (String n : clueNodes)
+                    clues.add(new TextComponentTranslation("gui.wormholetech.tablet.web.node." + n));
+                if (!results.isEmpty()) message.appendText("; ");
+                message.appendSibling(new TextComponentTranslation("message.wormholetech.echo.clues", join(clues)));
+            }
+            boolean chat = results.size() > 1 || (!clueNodes.isEmpty() && results.size() + clueNodes.size() > 2);
+            if (chat) p.sendMessage(message);
+            else p.sendStatusMessage(message, true);
+        }
         sound(p, scan.target.pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, 0.7F, 1.2F);
         particles(p, scan.target.pos, 20);
+    }
+
+    private static net.minecraft.util.text.ITextComponent join(List<net.minecraft.util.text.ITextComponent> parts) {
+        net.minecraft.util.text.TextComponentString out = new net.minecraft.util.text.TextComponentString("");
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) out.appendText(", ");
+            out.appendSibling(parts.get(i));
+        }
+        return out;
     }
 
     private static String clue(String f, int dim) {
