@@ -35,13 +35,14 @@ public class ItemAncientTablet extends Item {
         if (!player.isSneaking() && TabletEchoes.start(player, hand)) {
             return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
         }
+        if (!player.isSneaking() && !player.isSpectator()) nothingToScan(world, player);
         return open(world, player, hand);
     }
 
     @Override
     public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side,
                                            float hitX, float hitY, float hitZ, EnumHand hand) {
-        // Preserve linking and opening the Repository of Knowledge.
+        // Preserve linking the Digital Tablet to an existing Repository of Knowledge.
         if (world.getBlockState(pos).getBlock() == com.nick1416.wormholetech.registry.Registration.REPOSITORY && !player.isSneaking())
             return EnumActionResult.PASS;
         if (player.isSneaking()) {
@@ -49,8 +50,13 @@ public class ItemAncientTablet extends Item {
             return EnumActionResult.SUCCESS;
         }
         if (TabletEchoes.start(player, hand)) return EnumActionResult.SUCCESS;
-        TabletEchoes.faint(player, pos);
+        if (!TabletEchoes.faintMessage(player, pos) && !player.isSpectator()) nothingToScan(world, player);
         return EnumActionResult.PASS;
+    }
+
+    private void nothingToScan(World world, EntityPlayer player) {
+        if (!world.isRemote)
+            player.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation("message.wormholetech.echo.none"), true);
     }
 
     @Override public int getMaxItemUseDuration(ItemStack stack) { return 72000; }

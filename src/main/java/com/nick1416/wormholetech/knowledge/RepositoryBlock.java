@@ -1,7 +1,5 @@
 package com.nick1416.wormholetech.knowledge;
 
-import com.nick1416.wormholetech.mode.ModeNetwork;
-import com.nick1416.wormholetech.registry.Registration;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
@@ -9,7 +7,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
@@ -24,7 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
-/** Repository of Knowledge: a technological enchanting table. Right-click opens the knowledge GUI or links a Digital Tablet. */
+/** Repository of Knowledge: a technological enchanting table. Its records are read in the Digital Tablet. */
 public class RepositoryBlock extends Block implements ITileEntityProvider {
     private static final AxisAlignedBB BOX = new AxisAlignedBB(0, 0, 0, 1, 0.75, 1);
 
@@ -45,21 +42,13 @@ public class RepositoryBlock extends Block implements ITileEntityProvider {
             EntityPlayerMP mp = (EntityPlayerMP) p;
             KnowledgeData data = KnowledgeData.get(w);
             boolean newlyLinked = data.linkRepo(mp.getUniqueID());
-            ItemStack held = p.getHeldItem(hand);
-            boolean holdingTablet = !held.isEmpty() && held.getItem() == Registration.ANCIENT_TABLET;
-            if (holdingTablet) {
-                mp.sendStatusMessage(new TextComponentTranslation(
-                        newlyLinked ? "message.wormholetech.tablet.repo_linked" : "message.wormholetech.tablet.repo_already_linked"), true);
-                ModeNetwork.CHANNEL.sendTo(
-                        new KnowledgeMessage(data.clientView(mp.getUniqueID()), KnowledgeMessage.MODE_OPEN_TABLET_REPO),
-                        mp);
-            } else {
-                if (newlyLinked) {
-                    mp.sendStatusMessage(new TextComponentTranslation("message.wormholetech.tablet.repo_linked"), true);
-                }
-                ModeNetwork.CHANNEL.sendTo(
-                        new KnowledgeMessage(data.clientView(mp.getUniqueID()), KnowledgeMessage.MODE_OPEN_REPO),
-                        mp);
+            if (newlyLinked) TabletTransmissions.sync(mp, data);
+            net.minecraft.nbt.NBTTagCompound entity = mp.getEntityData();
+            net.minecraft.nbt.NBTTagCompound persisted = entity.getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+            if (!persisted.getBoolean("WormholeTechRepositoryHint")) {
+                persisted.setBoolean("WormholeTechRepositoryHint", true);
+                entity.setTag(EntityPlayer.PERSISTED_NBT_TAG, persisted);
+                mp.sendStatusMessage(new TextComponentTranslation("message.wormholetech.repository.read_tablet"), true);
             }
         }
         return true;

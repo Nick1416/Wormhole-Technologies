@@ -117,7 +117,10 @@ final class ClueWebPanel extends Gui {
                 panX=-mapW()/2.0+CW*zoom/2.0+8-first.x*zoom;
                 panY=-first.y*zoom;
                 // If newer discoveries exist, show the newest unread one.
-                for(ClueWeb.Node n:ClueWeb.NODES) if(ClueWeb.isNew(web,n.id)) {
+                if(ClueWeb.isNew(web,"talvora")) {
+                    ClueWeb.Node n=ClueWeb.node("talvora");
+                    panX=-n.x*zoom;panY=-n.y*zoom;
+                } else for(ClueWeb.Node n:ClueWeb.NODES) if(ClueWeb.isNew(web,n.id)) {
                     panX=-n.x*zoom;panY=-n.y*zoom;
                     break;
                 }

@@ -99,9 +99,9 @@ public class EntityEmeraldSentinel extends EntityEmeraldDrone {
     public void onDeath(DamageSource cause) {
         super.onDeath(cause);
         if (!world.isRemote) { bossInfo.setPercent(0F); clearBar(); }
-        if (!world.isRemote && cause.getTrueSource() instanceof EntityPlayer && !(this instanceof EntityGiantEmeraldSentinel)) {
+        if (!world.isRemote && cause.getTrueSource() instanceof EntityPlayer) {
             GuardianRewards.onSentinelDefeated((EntityPlayer) cause.getTrueSource(), this);
-        } else if (!world.isRemote && !(this instanceof EntityGiantEmeraldSentinel)) {
+        } else if (!world.isRemote) {
             EntityPlayer credited = getAttackingEntity() instanceof EntityPlayer ? (EntityPlayer) getAttackingEntity() : null;
             if (credited == null) {
                 for (net.minecraft.entity.player.EntityPlayer near : world.playerEntities) {

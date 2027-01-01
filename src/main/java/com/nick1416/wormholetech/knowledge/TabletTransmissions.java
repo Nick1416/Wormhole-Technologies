@@ -18,7 +18,7 @@ import java.util.UUID;
 public final class TabletTransmissions {
     private TabletTransmissions() {}
 
-    public static final String[] IDS = { "p2", "p3", "p4", "p6", "p9", "p7", "p0", "p8", "p12", "p13", "p14", "p11", "p10" };
+    public static final String[] IDS = { "p2", "p3", "p6", "p9", "p4", "p7", "p0", "p8", "p12", "p13", "p14", "p11", "p10" };
 
     public static String idOf(String titleKey) {
         String prefix = "gui.wormholetech.tablet.";
@@ -149,6 +149,7 @@ public final class TabletTransmissions {
         if (!unlockNetwork(p, d)) return false;
         ClueWeb.update(p, d);
         if (notify) {
+            if (TabletEchoes.combining()) return true;
             p.sendMessage(new TextComponentTranslation("message.wormholetech.echo.decoded",
                     new TextComponentTranslation("gui.wormholetech.tablet.p13.title")));
             sync(p, d);

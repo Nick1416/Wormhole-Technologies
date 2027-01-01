@@ -49,8 +49,8 @@ public final class ClueWeb {
         new Node("p3x", 600, -65, "ITEM_ANCIENT_STONE", 1, "p3x_1416", 0, "p3x_arrival"),
         new Node("hydro", 600, -195, "ITEM_ASHEN_REGOLITH", 1, "p3x_1416", 0, "p3x_arrival"),
         new Node("derelict", 600, 65, "ITEM_HULL_PLATING", 2, "derelict_vessel", 1, "derelict_arrival"),
-        new Node("vorani", 750, -125, "RAW_XENOLITH", 3, "tal_vora", 3, ""),
-        new Node("selvora", 900, -65, "NEUTRONIUM_SUPERCONDUCTOR", 4, "sel_vora", 4, ""),
+        new Node("vorani", 430, 335, "RAW_XENOLITH", 3, "tal_vora", 3, ""),
+        new Node("selvora", 585, 335, "NEUTRONIUM_SUPERCONDUCTOR", 4, "sel_vora", 4, ""),
         new Node("utopis", 750, 65, "ITEM_UTOPIS_CONSOLE", 6, "utopis", 6, "utopis_arrival"),
         new Node("time", 900, 125, "TIME_DILATED_CHIP", 0, "", -1, ""),
         new Node("dialing", 565, 0, "ITEM_DIALING_COMPUTER", 0, "", -1, ""),
@@ -103,7 +103,7 @@ public final class ClueWeb {
         new Fact("derelict_logs", "derelict", "v:derelict&x:repo", ""),
         new Fact("derelict_modulator", "derelict", "c:derelict_qfm", "derelict_qfm"),
         new Fact("derelict_utopis", "derelict", "c:derelict_utopis_lead", "derelict_utopis_lead"),
-        new Fact("vorani_home", "vorani", "v:vorani", "talvora_arrival"),
+        new Fact("vorani_home", "vorani", "x:vorani", ""),
         new Fact("vorani_research", "vorani", "v:vorani&x:repo|v:vorani&x:researchdrone", ""),
         new Fact("vorani_moon", "vorani", "k:sel_vora_address", ""),
         new Fact("vorani_miners", "vorani", "v:selvora|v:vorani&k:sel_vora_address", ""),
@@ -138,7 +138,7 @@ public final class ClueWeb {
         new Fact("elyndra_echo", "elyndra", "v:elyndra&t:p10", ""),
         new Fact("qfm_crossing", "qfm", "t:p13", ""),
         new Fact("talvora_distance", "talvora", "x:talvora", ""),
-        new Fact("talvora_cities", "talvora", "x:talvora", ""),
+        new Fact("talvora_cities", "talvora", "x:talvora_address", ""),
         new Fact("timechip_make", "timechip", "t:p13", ""),
         new Fact("network_upgrade", "network", "t:p13", ""),
         new Fact("city_spire", "vorani", "c:talvora_city", ""),
@@ -155,7 +155,7 @@ public final class ClueWeb {
         new Link("gate", "p3x", "t:p0|k:p3x_address"),
         new Link("gate", "derelict", "v:p3x"),
         new Link("p3x", "hydro", "c:p3x_hydrothermal"),
-        new Link("p3x", "vorani", "never"),
+        new Link("talvora", "vorani", "k:tal_vora_address|i:INTERGALACTIC_COORDINATES"),
         new Link("vorani", "selvora", "k:sel_vora_address"),
         new Link("derelict", "utopis", "c:derelict_utopis_lead"),
         new Link("utopis", "time", "c:utopis_console|c:utopis_dilation"),
@@ -171,7 +171,6 @@ public final class ClueWeb {
         new Link("silicon", "pressurizer", "never"),
         new Link("p3x", "elyndra", "c:p3x_elyndra_lead"),
         new Link("selvora", "elyndra", "f:selvora_storm"),
-        new Link("derelict", "vorani", "k:tal_vora_address|i:INTERGALACTIC_COORDINATES"),
         new Link("derelict", "qfm", "never"),
         new Link("derelict", "talvora", "never"),
         new Link("qfm", "timechip", "never"),
@@ -191,7 +190,7 @@ public final class ClueWeb {
         node("p3x").acquired = new Acquisition("ITEM_ANCIENT_STONE,ITEM_NATURAL_NAQUADAH_ORE,ITEM_NAQUADAH_CRYSTAL", "", "v:p3x");
         node("hydro").acquired = new Acquisition("", "", "c:p3x_hydrothermal|found:hydro");
         node("derelict").acquired = new Acquisition("ITEM_HULL_PLATING,ITEM_MODULATOR_CRADLE,ITEM_QUANTUM_FIELD_MODULATOR", "quantum_field_modulator", "v:derelict");
-        node("vorani").acquired = new Acquisition("RAW_XENOLITH,ITEM_XENOLITH_TILES,ITEM_XENO_LAMP", "raw_xenolith", "v:vorani");
+        node("vorani").acquired = new Acquisition("", "", "x:vorani_met|found:vorani_city");
         node("selvora").acquired = new Acquisition("ITEM_NEUTRONIUM_ORE,NEUTRONIUM_INGOT,NEUTRONIUM_SUPERCONDUCTOR,ITEM_MOON_REGOLITH", "miner_drone", "v:selvora");
         node("utopis").acquired = new Acquisition("ITEM_UTOPIS_CONSOLE", "", "v:utopis|found:utopis");
         node("time").acquired = new Acquisition("TIME_DILATED_CHIP,ITEM_RELATIVISTIC_COMPUTER", "relativistic_computer,chrono_field_generator", "");
@@ -326,6 +325,22 @@ public final class ClueWeb {
         if(!p.hasKey(k,10)) p.setTag(k,new NBTTagCompound());
         return p.getCompoundTag(k);
     }
+    static void revealTalVoraCities(KnowledgeData d, UUID id) {
+        NBTTagCompound w=d.clueWeb(id);
+        boolean changed=false;
+        for(Fact f:FACTS) {
+            if("talvora_cities".equals(f.id)) {
+                child(w,"Nodes");child(w,"Facts");
+                changed |= unlock(w,f);
+                if(!w.getCompoundTag("Nodes").getBoolean("talvora")) {
+                    child(w,"Nodes").setBoolean("talvora",true);
+                    changed=true;
+                }
+            }
+        }
+        if(changed)d.markDirty();
+    }
+
     /** Initialize a player's web, converting the old clue unlocks once. */
     static boolean initialize(NBTTagCompound player, boolean existing) {
         if(player.hasKey("ClueWeb",10)) return false;
@@ -352,7 +367,43 @@ public final class ClueWeb {
         return true;
     }
 
+    static boolean discoverVorani(EntityPlayerMP p,KnowledgeData d) {
+        if(p==null || p instanceof net.minecraftforge.common.util.FakePlayer || p.world.isRemote)return false;
+        UUID id=p.getUniqueID();
+        NBTTagCompound w=d.clueWeb(id);
+        if(w.getBoolean("VoraniKnown"))return false;
+        boolean met=w.getBoolean("VoraniMet");
+        if(!met)for(com.nick1416.wormholetech.talvora.EntityAlienVillager v:p.world.getEntitiesWithinAABB(
+                com.nick1416.wormholetech.talvora.EntityAlienVillager.class,p.getEntityBoundingBox().grow(12.0D))) {
+            if(v.isEntityAlive() && p.canEntityBeSeen(v)){met=true;break;}
+        }
+        if(met) {
+            w.setBoolean("VoraniMet",true);
+            w.setBoolean("VoraniKnown",true);
+        } else {
+            TabletEchoes.discoverCity(p,d);
+            if(d.hasClue(id,"talvora_city") || d.transmissions(id).getBoolean("p14")) {
+                w.setBoolean("VoraniKnown",true);
+                child(w,"AcquisitionFlags").setBoolean("found:vorani_city",true);
+            }
+        }
+        if(!w.getBoolean("VoraniKnown"))return false;
+        d.markDirty();
+        return true;
+    }
+
+    static void metVorani(EntityPlayerMP p,KnowledgeData d) {
+        NBTTagCompound w=d.clueWeb(p.getUniqueID());
+        if(!w.getBoolean("VoraniKnown")) {
+            w.setBoolean("VoraniMet",true);
+            d.markDirty();
+        }
+        update(p,d);
+        syncAcquired(p,d);
+    }
+
     private static boolean allowed(NBTTagCompound w,Node n) {
+        if("vorani".equals(n.id))return w.getBoolean("VoraniKnown");
         if(n.planet>0) return w.getCompoundTag("Visits").getBoolean(Planets.KEYS[n.planet]);
         if("time".equals(n.id)) {
             NBTTagCompound v=w.getCompoundTag("Visits");
@@ -483,7 +534,8 @@ public final class ClueWeb {
             switch(v) {
                 case "pressure":
                     return com.nick1416.wormholetech.pressurizer.PressurizerRecipe.hasAluminum()
-                        && (d.echoData(id).getBoolean("PressureReady") || d.transmissions(id).getBoolean("p9"));
+                        && (d.echoData(id).getBoolean("PressureReady") || d.echoData(id).getBoolean("RefiningReady")
+                                || d.transmissions(id).getBoolean("p9"));
                 case "repo":
                     if(seen.getBoolean("repo") || d.isRepoLinked(id))return true;
                     return false;
@@ -499,9 +551,18 @@ public final class ClueWeb {
                     }
                     return false;
                 case "diamond": case "aluminum": return seen.getBoolean(v);
-                case "talvora": return d.addresses(id).getBoolean("tal_vora") || d.hasTech(id, "tal_vora_address");
+                case "talvora": return d.addresses(id).getBoolean("tal_vora") || d.hasTech(id, "tal_vora_address")
+                        || hereTalVora() || w.getCompoundTag("Visits").getBoolean(Planets.KEYS[Planets.TAL_VORA])
+                        || d.hasClue(id,"talvora_arrival") || w.getBoolean("VoraniKnown");
+                case "talvora_address": return d.addresses(id).getBoolean("tal_vora") || d.hasTech(id, "tal_vora_address");
+                case "vorani": return w.getBoolean("VoraniKnown");
+                case "vorani_met": return w.getBoolean("VoraniMet");
                 default: throw new IllegalArgumentException("Unknown clue condition: x:"+v);
             }
+        }
+        boolean hereTalVora() {
+            int dim=p.world.provider.getDimension();
+            return dim!=0 && dim==com.nick1416.wormholetech.ModConfig.talVoraDimensionId;
         }
         boolean term(String t) {
             if("never".equals(t)) return false;
@@ -548,6 +609,28 @@ public final class ClueWeb {
             if(visited && !visits.getBoolean(key)){visits.setBoolean(key,true);changed=true;}
         }
         if(migrateFactConditions(w))changed=true;
+        if(!w.getBoolean("VoraniKnown") && !w.hasKey("VoraniMigration")) {
+            UUID id=p.getUniqueID();
+            if("encountered".equals(w.getCompoundTag("Acquired").getString("vorani")))
+                w.setBoolean("VoraniMet",true);
+            if(d.transmissions(id).getBoolean("p14"))w.setBoolean("VoraniKnown",true);
+        }
+        discoverVorani(p,d);
+        if(!w.hasKey("VoraniMigration")) {
+            w.setBoolean("VoraniMigration",true);
+            if(!w.getBoolean("VoraniKnown")) {
+                child(w,"Nodes").removeTag("vorani");
+                child(w,"ViewedNodes").removeTag("vorani");
+                child(w,"Acquired").removeTag("vorani");
+                child(w,"AcquisitionDetails").removeTag("vorani");
+                for(Fact f:FACTS)if("vorani".equals(f.node)) {
+                    child(w,"Facts").removeTag(f.id);
+                    child(w,"ViewedFacts").removeTag(f.id);
+                    child(w,"PendingLegacy").removeTag(f.id);
+                }
+            }
+            changed=true;
+        }
         if(applyLegacy(w)) changed=true;
 
         boolean fresh=false;
@@ -561,7 +644,7 @@ public final class ClueWeb {
             if(w.getCompoundTag("Acquired").hasKey(n.id))continue;
             String how=null;
             // Prefer a recorded visit for a planet node discovered by passive scanning.
-            if(n.planet>0 && !"hydro".equals(n.id) && c.test("v:"+n.id))how="visited";
+            if(n.planet>0 && !"hydro".equals(n.id) && !"vorani".equals(n.id) && c.test("v:"+n.id))how="visited";
             if(how==null && !n.acquired.advancements.isEmpty())
                 for(String a:n.acquired.advancements.split(","))if(c.adv(a)) {
                     if(java.util.Arrays.asList("craft_synthetic_ore","naquadah_reactor","high_energy_refiner",
@@ -599,6 +682,7 @@ public final class ClueWeb {
                         break;
                     }
                 }
+                if("vorani".equals(n.id) && how!=null && c.test("x:vorani_met"))how="encountered";
             }
             if(how==null) {
                 // Nearby creatures count as encounters, including creatures seen outside their home world.

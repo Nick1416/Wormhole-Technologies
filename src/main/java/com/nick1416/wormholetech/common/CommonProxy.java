@@ -8,6 +8,5 @@ public class CommonProxy {
 
     /** Client opens the Digital Tablet GUI; server no-op. */
     public void openAncientTabletGui() {}
-    public void openRepositoryGui(NBTTagCompound data) {}
     public void handleKnowledgeMessage(NBTTagCompound data, byte mode) {}
 }
