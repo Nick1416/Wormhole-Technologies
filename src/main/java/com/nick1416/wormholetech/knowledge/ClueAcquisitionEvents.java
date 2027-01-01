@@ -189,6 +189,11 @@ public final class ClueAcquisitionEvents {
         String n=planetPart(target);
         if(n==null)return;
         KnowledgeData d=KnowledgeData.get(p.world);
+        if(target instanceof com.nick1416.wormholetech.talvora.EntityAlienVillager
+                && !d.clueWeb(p.getUniqueID()).getCompoundTag("Nodes").getBoolean("vorani")) {
+            ClueWeb.metVorani(p,d);
+            return;
+        }
         if(ClueWeb.acquire(d,p.getUniqueID(),ClueWeb.node(n),"encountered"))ClueWeb.syncAcquired(p,d);
     }
     static String nearbyEncounter(EntityPlayerMP p,ClueWeb.Node n) {

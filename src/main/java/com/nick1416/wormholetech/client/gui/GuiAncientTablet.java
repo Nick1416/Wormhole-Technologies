@@ -734,8 +734,8 @@ public class GuiAncientTablet extends GuiScreen {
         // Footer bar with Prev / Page X of Y / Next
         int fy = cy + ch - 15;
         int btnW = Math.min(54, Math.max(1, cw / 3)), btnH = 14;
-        boolean canPrev = page > 0;
-        boolean canNext = page < leaves.size() - 1;
+        boolean canPrev = leaves.size() > 1;
+        boolean canNext = leaves.size() > 1;
         boolean hovPrev = canPrev && mx >= cx && mx < cx + btnW && my >= fy && my < fy + btnH;
         boolean hovNext = canNext && mx >= cx + cw - btnW && mx < cx + cw && my >= fy && my < fy + btnH;
 
@@ -761,6 +761,10 @@ public class GuiAncientTablet extends GuiScreen {
     /** Separate method so JEI classes are only touched when JEI is present. */
     private static void openJei(ItemStack stack, boolean uses) {
         com.nick1416.wormholetech.jei.WormholeJeiPlugin.showRecipes(stack, uses);
+    }
+
+    private void turnPage(int delta) {
+        if (leaves.size() > 1) page = Math.floorMod(page + delta, leaves.size());
     }
 
     @Override
@@ -800,13 +804,13 @@ public class GuiAncientTablet extends GuiScreen {
         } else if (mainTab == 1 && button == 0) {
             ensureGuideLayout();
             int fy = cy + ch - 15, btnW = Math.min(54, Math.max(1, cw / 3)), btnH = 14;
-            if (page > 0 && mx >= cx && mx < cx + btnW && my >= fy && my < fy + btnH) {
-                page--;
+            if (leaves.size() > 1 && mx >= cx && mx < cx + btnW && my >= fy && my < fy + btnH) {
+                turnPage(-1);
                 clickSound();
                 return;
             }
-            if (page < leaves.size() - 1 && mx >= cx + cw - btnW && mx < cx + cw && my >= fy && my < fy + btnH) {
-                page++;
+            if (leaves.size() > 1 && mx >= cx + cw - btnW && mx < cx + cw && my >= fy && my < fy + btnH) {
+                turnPage(1);
                 clickSound();
                 return;
             }
@@ -846,7 +850,7 @@ public class GuiAncientTablet extends GuiScreen {
             clueWeb.wheel(d, mx, my);
         } else if (mainTab == 1) {
             ensureGuideLayout();
-            page = Math.max(0, Math.min(leaves.size() - 1, page + (d > 0 ? -1 : 1)));
+            turnPage(d > 0 ? -1 : 1);
         } else if (mainTab == 2 && data.getBoolean("RepoLinked")) {
             repoPanel.handleWheel(d);
         }
@@ -863,8 +867,8 @@ public class GuiAncientTablet extends GuiScreen {
                 openJei(hoveredIcon, keyCode == Keyboard.KEY_U);
                 return;
             }
-            if (keyCode == Keyboard.KEY_LEFT && page > 0) { page--; clickSound(); return; }
-            if (keyCode == Keyboard.KEY_RIGHT && page < leaves.size() - 1) { page++; clickSound(); return; }
+            if (keyCode == Keyboard.KEY_LEFT && leaves.size() > 1) { turnPage(-1); clickSound(); return; }
+            if (keyCode == Keyboard.KEY_RIGHT && leaves.size() > 1) { turnPage(1); clickSound(); return; }
         }
         super.keyTyped(typedChar, keyCode);
     }

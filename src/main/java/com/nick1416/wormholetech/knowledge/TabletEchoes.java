@@ -596,6 +596,8 @@ public final class TabletEchoes {
             if (TabletTransmissions.unlockNetwork(p, d))
                 results.add(new TextComponentTranslation("gui.wormholetech.tablet.p13.title"));
             ClueWeb.revealTalVoraCities(d, id);
+            // Include the final nodes and their links in the snapshot sent after decoding.
+            ClueWeb.update(p, d);
         }
         sortResults(results);
         StargateTravel.grant(p, new ResourceLocation(WormholeTech.MODID, "first_echo"));
@@ -1467,7 +1469,9 @@ public final class TabletEchoes {
         if (scan != null) tickScan(p, scan);
         if (p.ticksExisted % 20 == 0) {
             KnowledgeData cityData = KnowledgeData.get(p.world);
-            if (discoverCity(mp, cityData)) {
+            boolean city = discoverCity(mp, cityData);
+            boolean vorani = ClueWeb.discoverVorani(mp, cityData);
+            if (city || vorani) {
                 ClueWeb.update(mp, cityData);
                 KnowledgeEvents.notifyNewNote(mp, cityData);
             }
