@@ -152,7 +152,8 @@ public class TooltipHandler {
             event.getToolTip().add(TextFormatting.GRAY + summary);
         }
 
-        if (GuiScreen.isShiftKeyDown()) {
+        boolean chamber = "quantum_assembly_frame".equals(path) || "quantum_assembly_controller".equals(path);
+        if (chamber || GuiScreen.isShiftKeyDown()) {
             for (int i = 1; i <= 6; i++) {
                 if (hiddenDetail(path, i)) continue;
                 String key = "tooltip.wormholetech." + path + ".detail." + i;

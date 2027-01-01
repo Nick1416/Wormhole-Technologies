@@ -78,7 +78,6 @@ public final class ClueWeb {
         new Fact("assembly_build", "assembly", "i:ITEM_NAQUADAH_GENERATOR|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber|t:p4", ""),
         new Fact("assembly_frame", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_FRAME|a:quantum_assembly_chamber", "ow_assembly"),
         new Fact("assembly_faces", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber", ""),
-        new Fact("assembly_power", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_FRAME|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber", ""),
         new Fact("assembly_control", "assembly", "t:p4|i:ITEM_QUANTUM_ASSEMBLY_CONTROLLER|a:quantum_assembly_chamber|c:ow_chamber", "ow_assembly"),
         new Fact("assembly_diamond", "assembly", "i:GEM|i:PICKAXE", ""),
         new Fact("aetherius_make", "aetherius", "i:TIME_DILATED_CHIP|i:ITEM_GATE_NETWORK_COMPUTER|a:relativistic_computer|i:AETHERIUS|a:aetherius|i:ITEM_RELATIVISTIC_COMPUTER|a:chrono_field_generator", ""),

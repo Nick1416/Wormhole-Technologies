@@ -113,13 +113,9 @@ public final class TextArgs {
             case "tooltip.wormholetech.naquadah_reactor.detail.2":
                 return new Object[] { rf(ModConfig.naquadahReactorBuffer), rf(ModConfig.naquadahReactorMaxExtract) };
             // Quantum Assembly Chamber
-            case "tooltip.wormholetech.quantum_assembly_controller.detail.6":
-                return new Object[] { rf(ModConfig.quantumAssemblyRfPerTick) };
             case "gui.wormholetech.tablet.p3.l2":
                 return new Object[] { rf(ModConfig.naquadahGeneratorRfPerTick), duration(ModConfig.naquadahGeneratorLifetimeTicks),
                         rf(ModConfig.naquadahReactorRfPerTick), duration(ModConfig.naquadahReactorBurnTicks) };
-            case "gui.wormholetech.tablet.p4.l2":
-                return new Object[] { rf(ModConfig.quantumAssemblyRfPerTick) };
             // Wormhole Energy Converter
             case "tooltip.wormholetech.rf_generator.summary":
                 return new Object[] { rf(ModConfig.stableConverterRfPerTick) };

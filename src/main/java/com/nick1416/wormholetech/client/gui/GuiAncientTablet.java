@@ -143,8 +143,7 @@ public class GuiAncientTablet extends GuiScreen {
         pages.add(new Page(
                 "gui.wormholetech.tablet.p4.title",
                 new String[] {
-                        "gui.wormholetech.tablet.p4.l1",
-                        "gui.wormholetech.tablet.p4.l2"
+                        "gui.wormholetech.tablet.p4.l1"
                 },
                 new ItemStack[] {
                         new ItemStack(Registration.ITEM_QUANTUM_ASSEMBLY_FRAME),
