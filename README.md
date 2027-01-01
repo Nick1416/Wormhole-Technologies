@@ -111,20 +111,23 @@ Intended for Compact Claustrophobia–style and similar 1.12.2 modpacks:
 
 The Digital Tablet's **Echoes** tab carries an ancient broadcast of unknown origin. The introduction and Fragment I (Matter) are available from the start. The Guide shows only the introduction and decoded fragments; while an Echo is active, the introduction shows an **Unidentified Echo** hint.
 
-Place the corresponding block to make it resonate for you, with subtle particles and a faint hum. Hold right-click with the Digital Tablet while looking at it or standing nearby for about 3 seconds (config \`echoScanTicks\`, default 60; \`echoScanRange\`, default 5 blocks). Sneak + right-click opens the tablet instead. Decoded fragments are saved per player. Players in existing worlds retain the fragments they had already earned. Operators can use \`/wormholetech decodeall [player]\`.
+Place the corresponding block to make it resonate for you, with subtle particles and a faint hum. Whenever an Echo is pending, hold right-click with the Digital Tablet anywhere, in any dimension, for about 3 seconds (config \`echoScanTicks\`, default 60; \`echoScanRange\`, default 5 blocks). Sneak + right-click opens the tablet instead. One scan continues decoding Echoes unlocked by that scan and sends one combined result. Decoded fragments are saved per player. Players in existing worlds retain the fragments they had already earned. Operators can use \`/wormholetech decodeall [player]\`.
 
 | Fragment | Echo source |
 | --- | --- |
 | I — Matter | Available from the start |
 | II — Power | Place Synthetic Naquadah Ore (or a Block of Refined Naquadah if the ore was mined before scanning) |
-| III — Assembly | Place a Naquadah Generator |
-| IV — Trajectories | Complete a Quantum Assembly Chamber |
-| V — The Gate | Place a High Energy Refiner |
-| VI — Discovery | Complete a gate frame with an adjacent Dialing Computer |
-| VII — Folded Paths | P3X-1416: return gate or Ancient Stone ruins |
-| VIII — Pressure | Place a Naquadah Reactor; or Derelict Vessel: Modulator Cradle, Quantum Field Modulator or return gate |
-| IX — Moon Miners | Tal'Vora: Xeno Lamps, Neutronium Reactor or Sacred Quantum Field Modulator; Sel'Vora: mining sites or Vorani Research Consoles; or place a Hydrothermal Pressurizer |
-| X — Bent Time | Utopis: Archive Console; Elyndra: dead gate or quartz shrines; or place a Chrono Field Generator |
+| III — Trajectories | Obtain Refined Naquadah |
+| IV — Pressure | Follows Trajectories; also appears on the Ancient Vessel |
+| V — Assembly | Place a Naquadah Generator |
+| VI — The Gate | Complete a Quantum Assembly Chamber |
+| VII — Discovery | Complete a gate frame with an adjacent Dialing Computer |
+| VIII — Folded Paths | P3X-1416: arrival, return gate or Ancient Stone ruins |
+| IX — Unravelling | Arrive aboard the Ancient Vessel |
+| X — Distant Gates | Learn Tal'Vora's address or obtain a Quantum Field Modulator |
+| XI — The Watching Cities | Tal'Vora: central spires of cities |
+| XII — Moon Miners | Tal'Vora or Sel'Vora: arrival or the planetary Echo sources; or place a Hydrothermal Pressurizer |
+| XIII — Bent Time | Utopis or Elyndra: arrival or the planetary Echo sources; or place a Relativistic Computer |
 
 Planet Echoes become audible there after the player has placed a High Energy Refiner, completed a gate, or obtained Aetherius or a Dialing Computer. Later planets also respond if the player has previously visited P3X-1416.
 

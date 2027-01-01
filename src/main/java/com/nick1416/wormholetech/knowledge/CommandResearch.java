@@ -39,7 +39,7 @@ public class CommandResearch extends CommandBase {
         d.setPercent(p.getUniqueID(), planet, pct);
         KnowledgeEvents.checkUnlocks(p, d);
         ClueWeb.update(p, d);
-        com.nick1416.wormholetech.mode.ModeNetwork.CHANNEL.sendTo(new KnowledgeMessage(d.clientView(p.getUniqueID())), p);
+        com.nick1416.wormholetech.mode.ModeNetwork.CHANNEL.sendTo(new KnowledgeMessage(d.clientView(p.getUniqueID()), KnowledgeMessage.MODE_SYNC_ONLY), p);
         notifyCommandListener(sender, this, "Set %s research of %s to %s%%", args[1], p.getName(), d.percent(p.getUniqueID(), planet));
     }
 

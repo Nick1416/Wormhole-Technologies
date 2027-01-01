@@ -108,8 +108,10 @@ public class DialingComputerTileEntity extends TileEntity implements ITickable {
         net.minecraft.entity.player.EntityPlayerMP mp = (net.minecraft.entity.player.EntityPlayerMP) p;
         com.nick1416.wormholetech.knowledge.KnowledgeData d = com.nick1416.wormholetech.knowledge.KnowledgeData.get(world);
         int i = com.nick1416.wormholetech.knowledge.KnownAddresses.legacyIndex(legacyAddress);
-        if (com.nick1416.wormholetech.knowledge.KnownAddresses.unlock(d, p.getUniqueID(), i))
+        if (com.nick1416.wormholetech.knowledge.KnownAddresses.unlock(d, p.getUniqueID(), i)) {
             com.nick1416.wormholetech.knowledge.KnownAddresses.announce(mp, i);
+            com.nick1416.wormholetech.knowledge.ClueWeb.update(mp, d);
+        }
         ItemStack returned = legacyAddress;
         legacyAddress = ItemStack.EMPTY;
         if (!p.inventory.addItemStackToInventory(returned))
