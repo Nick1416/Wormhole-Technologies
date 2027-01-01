@@ -77,7 +77,6 @@ public class GuiAncientTablet extends GuiScreen {
     public GuiAncientTablet(NBTTagCompound knowledgeData, int initialTab) {
         this.data = knowledgeData != null ? knowledgeData.copy() : new NBTTagCompound();
         this.repoPanel = new RepositoryPanel(this.data);
-        this.repoPanel.enableTabletLayout();
         this.mainTab = Math.max(0, Math.min(2, initialTab));
         if (this.mainTab == 2 && !this.data.getBoolean("RepoLinked")) this.mainTab = 0;
         markRepositoryViewed();

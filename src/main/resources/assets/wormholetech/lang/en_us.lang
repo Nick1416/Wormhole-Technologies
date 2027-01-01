@@ -89,7 +89,7 @@ advancements.wormholetech.refined.desc=Mine Synthetic Naquadah Ore for Refined N
 
 item.wormholetech.ancient_tablet.name=Digital Tablet
 tooltip.wormholetech.ancient_tablet.summary=Receives and decodes ancient Echoes of unknown origin
-tooltip.wormholetech.ancient_tablet.detail.1=Right-click to open. Sneak + right-click always opens it. Right-click a Repository of Knowledge to link it.
+tooltip.wormholetech.ancient_tablet.detail.1=Right-click to open. Sneak + right-click always opens it.
 tooltip.wormholetech.ancient_tablet.detail.2=Craft with iron, redstone, glass panes, and paper.
 
 gui.wormholetech.tablet.prev=Back
@@ -409,7 +409,7 @@ status.wormholetech.drone.charge=Xenolith Drone: %s%% charge
 status.wormholetech.drone.empty=Xenolith Drone: 0%% charge - Needs a Quantum Field Modulator nearby
 tile.wormholetech.repository_of_knowledge.name=Repository of Knowledge
 tooltip.wormholetech.repository_of_knowledge.summary=Records what you learn about worlds and ancient technology
-tooltip.wormholetech.repository_of_knowledge.detail.1=Right-click to read. A charged Research drone near it studies the current world.
+tooltip.wormholetech.repository_of_knowledge.detail.1=Read its records in the Digital Tablet. A charged Research drone near it studies the current world.
 tooltip.wormholetech.repository_of_knowledge.detail.2=What you learn here stays with you, wherever you go.
 gui.wormholetech.repository.tab.planets=Planets
 gui.wormholetech.repository.tab.tech=Ancient Tech
@@ -744,7 +744,7 @@ gui.wormholetech.tablet.web.fact.p3x_elyndra=Elyndra lies too far away for an or
 gui.wormholetech.tablet.web.fact.hydro_pools=Steaming pools on P3X-1416 hold Hydrothermal Fluid.
 gui.wormholetech.tablet.web.fact.hydro_refine=A High Energy Refiner turns Hydrothermal Fluid and Stone into Nether Quartz.
 gui.wormholetech.tablet.web.fact.derelict_search=Search the modulator cradles for ancient power hardware.
-gui.wormholetech.tablet.web.fact.derelict_logs=Study the Ancient Vessel in a Repository of Knowledge to recover its logs.
+gui.wormholetech.tablet.web.fact.derelict_logs=Studying the Ancient Vessel with a Research Drone near a Repository of Knowledge will recover its logs.
 gui.wormholetech.tablet.web.fact.derelict_modulator=Quantum Field Modulators power only gates and drones.
 gui.wormholetech.tablet.web.fact.derelict_utopis=Damaged logs lead to Utopis, home of the Emerald Droids.
 gui.wormholetech.tablet.web.fact.vorani_home=Tal'Vora is home to the Vorani and rich in red regolith.
@@ -768,7 +768,7 @@ gui.wormholetech.tablet.web.fact.elyndra_echo=Elyndra's sanctuaries still resona
 
 message.wormholetech.tablet.new_note=New note logged in Digital Tablet
 message.wormholetech.tablet.repo_linked=Digital Tablet linked to Repository of Knowledge
-message.wormholetech.tablet.repo_already_linked=Digital Tablet is already linked to the Repository
+message.wormholetech.repository.read_tablet=Read the Repository in your Digital Tablet
 
 
 

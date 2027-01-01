@@ -42,7 +42,7 @@ public class ItemAncientTablet extends Item {
     @Override
     public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side,
                                            float hitX, float hitY, float hitZ, EnumHand hand) {
-        // Preserve linking and opening the Repository of Knowledge.
+        // Preserve linking the Digital Tablet to an existing Repository of Knowledge.
         if (world.getBlockState(pos).getBlock() == com.nick1416.wormholetech.registry.Registration.REPOSITORY && !player.isSneaking())
             return EnumActionResult.PASS;
         if (player.isSneaking()) {
