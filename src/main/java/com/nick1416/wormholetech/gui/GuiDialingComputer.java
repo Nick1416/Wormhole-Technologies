@@ -21,10 +21,15 @@ public class GuiDialingComputer extends GuiContainer {
     private GuiButton button;
     private static final int LIST_X = 8, LIST_Y = 59, LIST_W = 160, ROW_H = 11, ROWS = 6;
     private int scroll;
+    private int checkedUnreachable = -1;
+
+    private boolean unreachable(int i) {
+        return i >= 0 && (container.getClientUnreachable() & (1 << i)) != 0;
+    }
 
     private java.util.List<Integer> addresses() {
         java.util.List<Integer> out = new java.util.ArrayList<>();
-        int mask = container.getClientAddresses();
+        int mask = container.getClientAddresses() | container.getClientUnreachable();
         for (int i = 0; i < com.nick1416.wormholetech.stargate.GateNetwork.count(); i++)
             if ((mask & (1 << i)) != 0) out.add(i);
         return out;
@@ -118,6 +123,12 @@ public class GuiDialingComputer extends GuiContainer {
         String status = I18n.format("gui.wormholetech.dialing.status." + DialingComputerTileEntity.STATUS_KEYS[s]);
         int col = s == DialingComputerTileEntity.STATUS_OPEN ? 0x1C7A72
                 : s == DialingComputerTileEntity.STATUS_READY ? 0x206020 : 0x803020;
+        int hovered = addressAt(mouseX, mouseY);
+        int blocked = unreachable(hovered) ? hovered : checkedUnreachable;
+        if (unreachable(blocked)) {
+            status = I18n.format(com.nick1416.wormholetech.knowledge.KnownAddresses.reachKey(blocked));
+            col = 0x505050;
+        }
         java.util.List<String> lines = fontRenderer.listFormattedStringToWidth(status, 118);
         if (lines.size() <= 2) {
             int y = lines.size() == 1 ? 34 : 29;
@@ -165,13 +176,14 @@ public class GuiDialingComputer extends GuiContainer {
         for (int row = 0; row < ROWS && row + scroll < list.size(); row++) {
             int i = list.get(row + scroll);
             int y = LIST_Y + 1 + row * ROW_H;
-            boolean selected = container.getClientSelected() == i;
+            boolean disabled = unreachable(i);
+            boolean selected = !disabled && container.getClientSelected() == i;
             boolean hover = addressAt(mouseX, mouseY) == i;
             if (selected || hover)
                 drawRect(LIST_X + 1, y, LIST_X + LIST_W - 1, y + ROW_H, selected ? 0xFF285B60 : 0xFF2B3C49);
             String name = destinationName(i);
             fontRenderer.drawString(fontRenderer.trimStringToWidth(name, LIST_W - 16), LIST_X + 5, y + 2,
-                    selected ? 0x7FF0E6 : 0xE0EAF0);
+                    disabled ? 0x6E6E6E : selected ? 0x7FF0E6 : 0xE0EAF0);
             if (mc.world != null && com.nick1416.wormholetech.stargate.GateNetwork.dimension(i) == mc.world.provider.getDimension()) {
                 int dx = LIST_X + LIST_W - 8;
                 drawRect(dx, y + 4, dx + 3, y + 7, 0xFFFFD45C);
@@ -196,7 +208,10 @@ public class GuiDialingComputer extends GuiContainer {
         if (i >= 0) {
             java.util.List<String> tip = new java.util.ArrayList<>();
             tip.add(destinationName(i));
-            if (mc.world != null && com.nick1416.wormholetech.stargate.GateNetwork.dimension(i) == mc.world.provider.getDimension())
+            if (unreachable(i)) {
+                tip.add(net.minecraft.util.text.TextFormatting.GRAY + I18n.format(
+                        com.nick1416.wormholetech.knowledge.KnownAddresses.reachKey(i)));
+            } else if (mc.world != null && com.nick1416.wormholetech.stargate.GateNetwork.dimension(i) == mc.world.provider.getDimension())
                 tip.add(I18n.format("gui.wormholetech.network.here"));
             else if (container.getClientSelected() != i)
                 tip.add(I18n.format("gui.wormholetech.network.select"));
@@ -209,7 +224,12 @@ public class GuiDialingComputer extends GuiContainer {
         if (button == 0 && overAddressList(mouseX, mouseY)) {
             if (mc.player.inventory.getItemStack().isEmpty()) {
                 int i = addressAt(mouseX, mouseY);
-                if (i >= 0) {
+                if (unreachable(i)) {
+                    checkedUnreachable = i;
+                    mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord.getMasterRecord(
+                            net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                } else if (i >= 0) {
+                    checkedUnreachable = -1;
                     mc.playerController.sendEnchantPacket(container.windowId, ContainerDialingComputer.SELECT_BASE + i);
                     mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord.getMasterRecord(
                             net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));

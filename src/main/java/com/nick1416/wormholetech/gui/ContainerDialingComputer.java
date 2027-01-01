@@ -18,7 +18,7 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
     public static final int BUTTON_ID = 0;
     public static final int SELECT_BASE = 10, CLEAR = 9;
 
-    private static final int ENERGY = 0, STATUS = 1, OPEN = 2, ADDRESSES = 3, SELECTED = 4;
+    private static final int ENERGY = 0, STATUS = 1, OPEN = 2, ADDRESSES = 3, SELECTED = 4, UNREACHABLE = 5;
     private final EntityPlayer viewer;
 
     protected final DialingComputerTileEntity te;
@@ -30,7 +30,7 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
     public ContainerDialingComputer(InventoryPlayer playerInv, DialingComputerTileEntity te) { this(playerInv, te, 0); }
 
     protected ContainerDialingComputer(InventoryPlayer playerInv, DialingComputerTileEntity te, int extraInts) {
-        super(5 + extraInts);
+        super(6 + extraInts);
         this.te = te;
         this.viewer = playerInv.player;
         addSlotToContainer(new SlotItemHandler(te.items(), DialingComputerTileEntity.SLOT_UPGRADE, UPGRADE_X, SLOT_Y));
@@ -44,23 +44,25 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
 
     @Override
     protected int[] readServerValues() {
-        int known = 0;
+        int known = 0, unreachable = 0;
         if (viewer instanceof net.minecraft.entity.player.EntityPlayerMP && !te.getWorld().isRemote) {
             com.nick1416.wormholetech.knowledge.KnowledgeData d =
                     com.nick1416.wormholetech.knowledge.KnowledgeData.get(te.getWorld());
             com.nick1416.wormholetech.knowledge.KnownAddresses.update(
                     (net.minecraft.entity.player.EntityPlayerMP) viewer, d);
             known = com.nick1416.wormholetech.knowledge.KnownAddresses.visible(d, viewer.getUniqueID(), te.isNetwork());
+            unreachable = com.nick1416.wormholetech.knowledge.KnownAddresses.listed(d, viewer.getUniqueID(), te.isNetwork()) & ~known;
         }
         int selected = te.getSelected();
         if (selected >= 0 && (known & (1 << selected)) == 0) selected = -1;
-        return new int[] { te.getEnergyStored(), te.getStatus(), te.isOpen() ? 1 : 0, known, selected };
+        return new int[] { te.getEnergyStored(), te.getStatus(), te.isOpen() ? 1 : 0, known, selected, unreachable };
     }
 
     public int getClientEnergy() { return synced(ENERGY); }
     public int getClientStatus() { return synced(STATUS); }
     public boolean isClientOpen() { return synced(OPEN) != 0; }
     public int getClientAddresses() { return synced(ADDRESSES); }
+    public int getClientUnreachable() { return synced(UNREACHABLE); }
     public int getClientSelected() { return synced(SELECTED); }
 
     @Override
@@ -89,6 +91,13 @@ public class ContainerDialingComputer extends SyncedIntsContainer {
             return true;
         }
         int i = id - SELECT_BASE;
+        if (i >= 0 && i < com.nick1416.wormholetech.stargate.GateNetwork.count()
+                && !com.nick1416.wormholetech.knowledge.KnownAddresses.supports(te.isNetwork(), i)
+                && (com.nick1416.wormholetech.knowledge.KnownAddresses.listed(d, player.getUniqueID(), te.isNetwork()) & (1 << i)) != 0) {
+            mp.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation(
+                    com.nick1416.wormholetech.knowledge.KnownAddresses.reachKey(i)), true);
+            return true;
+        }
         if (i >= 0 && i < com.nick1416.wormholetech.stargate.GateNetwork.count() && (known & (1 << i)) != 0) {
             te.select(i);
             return true;

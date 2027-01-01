@@ -118,6 +118,7 @@ public final class TabletEchoes {
             if (!decoded.getBoolean(f) && !hidden(f) && planetReady(d, id, f) && visitedPlanet(d, id, f))
                 planets.setBoolean(f, true);
         }
+        if (!decoded.getBoolean("p14") && d.hasClue(id, "talvora_city")) planets.setBoolean("p14", true);
         out.setTag("EchoPlanets", planets);
         NBTTagCompound dims = new NBTTagCompound();
         dims.setInteger("p3x", ModConfig.p3xDimensionId);
@@ -173,6 +174,19 @@ public final class TabletEchoes {
             if (b == Registration.ANCIENT_GATE_FRAME || b == Blocks.QUARTZ_BLOCK) return "p10";
         }
         return null;
+    }
+
+    /** Every city's central spire carries the city Echo, including cities generated before this update. */
+    private static String cityFragment(int dim, BlockPos pos, IBlockState state, NBTTagCompound data) {
+        if (dim == 0 || data == null || !data.hasKey("EchoDims")
+                || dim != data.getCompoundTag("EchoDims").getInteger("talvora")) return null;
+        if (data.getCompoundTag("Transmissions").getBoolean("p14")) return null;
+        Block b = state.getBlock();
+        if (b != Registration.XENOLITH && b != Registration.XENOLITH_TILES && b != Registration.XENO_LAMP
+                && b != Registration.MODULATOR_CRADLE && b != Registration.NEUTRONIUM_REACTOR
+                && b != Registration.VORANI_MODULATOR && b != Blocks.STAINED_HARDENED_CLAY
+                && b != Blocks.HARDENED_CLAY && b != Blocks.RED_SANDSTONE && b != Blocks.STAINED_GLASS) return null;
+        return com.nick1416.wormholetech.talvora.AlienVillages.isCentralSpire(pos) ? "p14" : null;
     }
 
     private static String name(Block b) {
@@ -236,6 +250,8 @@ public final class TabletEchoes {
                 if (structureComplete(w, pos)) return f;
             }
         }
+        String city = cityFragment(dim, pos, state, data);
+        if (city != null) return city;
         String planet = planetFragment(dim, state, data);
         if (planet != null && data.getCompoundTag("EchoPlanets").getBoolean(planet)
                 && !data.getCompoundTag("Transmissions").getBoolean(planet)) return planet;
@@ -337,8 +353,8 @@ public final class TabletEchoes {
         }
         if (!data.getCompoundTag("EchoPlanets").hasNoTags() && dim != 0) {
             BlockPos c = p.getPosition();
-            Target planet = null;
-            double best = Double.MAX_VALUE;
+            Target planet = null, cityTarget = null;
+            double best = Double.MAX_VALUE, cityBest = Double.MAX_VALUE;
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
             for (int x = -radius; x <= radius; x++)
                 for (int y = -radius; y <= radius; y++)
@@ -346,7 +362,13 @@ public final class TabletEchoes {
                         m.setPos(c.getX() + x, c.getY() + y, c.getZ() + z);
                         double d = distanceSq(p, m);
                         if (d >= best || d > (double) radius * radius || !w.isBlockLoaded(m)) continue;
-                        String f = planetFragment(dim, w.getBlockState(m), data);
+                        IBlockState state = w.getBlockState(m);
+                        String city = cityFragment(dim, m, state, data);
+                        if (city != null && d < cityBest) {
+                            cityBest = d;
+                            cityTarget = new Target(city, m.toImmutable(), dim);
+                        }
+                        String f = planetFragment(dim, state, data);
                         if (f != null && data.getCompoundTag("EchoPlanets").getBoolean(f)
                                 && !data.getCompoundTag("Transmissions").getBoolean(f)) {
                             best = d;
@@ -354,6 +376,7 @@ public final class TabletEchoes {
                         }
                     }
             if (planet != null) out.add(planet);
+            if (cityTarget != null) out.add(cityTarget);
         }
         return out;
     }
@@ -419,9 +442,22 @@ public final class TabletEchoes {
             if (!f.isEmpty() && !hidden(f) && audible(data, f)) pending.add(f);
         }
 
+        // The city fragment requires scanning a city spire or scanning nearby while at one.
+        discoverCity(p, d);
+        data = d.clientView(id);
+        if (!"p14".equals(scan.target.fragment)) {
+            pending.remove("p14");
+            if (!d.transmissions(id).getBoolean("p14")) {
+                for (Target nearbyTarget : nearby(p, data, range(data) + 2))
+                    if ("p14".equals(nearbyTarget.fragment) && inRange(p, nearbyTarget.pos, data))
+                        pending.add("p14");
+            }
+        }
+
         NBTTagCompound beforeClues = d.clueWeb(id).getCompoundTag("Facts").copy();
         java.util.Set<String> decoded = new java.util.HashSet<String>();
         List<net.minecraft.util.text.ITextComponent> results = new ArrayList<net.minecraft.util.text.ITextComponent>();
+        boolean talVoraDecoded = false;
         for (String f : pending) {
             int address = -1;
             if ("p0".equals(f)) {
@@ -438,7 +474,9 @@ public final class TabletEchoes {
             boolean addressOnly = VESSEL_ECHO.equals(f) || TALVORA_ECHO.equals(f);
             if (decodedFragment && !addressOnly)
                 results.add(new TextComponentTranslation("gui.wormholetech.tablet." + f + ".title"));
-            if (decodedAddress)
+            if (decodedAddress && address == com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA)
+                talVoraDecoded = true;
+            else if (decodedAddress)
                 results.add(new TextComponentTranslation("message.wormholetech.echo.address",
                         new TextComponentTranslation("gui.wormholetech.network.dest."
                                 + com.nick1416.wormholetech.stargate.GateNetwork.KEYS[address])));
@@ -464,6 +502,10 @@ public final class TabletEchoes {
                 c = granted ? null : c;
             }
             if (c != null) d.unlockClue(id, c);
+        }
+        if (TabletTransmissions.unlockNetwork(p, d)) {
+            decoded.add("p13");
+            results.add(new TextComponentTranslation("gui.wormholetech.tablet.p13.title"));
         }
         if (decoded.isEmpty()) return;
 
@@ -497,6 +539,10 @@ public final class TabletEchoes {
             boolean chat = results.size() > 1 || (!clueNodes.isEmpty() && results.size() + clueNodes.size() > 2);
             if (chat) p.sendMessage(message);
             else p.sendStatusMessage(message, true);
+        }
+        if (talVoraDecoded) {
+            p.sendMessage(new TextComponentTranslation("message.wormholetech.echo.talvora_cities"));
+            p.sendMessage(new TextComponentTranslation("message.wormholetech.dialing.talvora_decoded"));
         }
         sound(p, scan.target.pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, 0.7F, 1.2F);
         particles(p, scan.target.pos, 20);
@@ -698,6 +744,16 @@ public final class TabletEchoes {
                     com.nick1416.wormholetech.stargate.GateNetwork.KEYS[com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA]))
                 linger(p, TALVORA_ECHO, r.pos);
         }
+    }
+
+    /** Record arrival in a Tal'Vora city and let the client show its spire's Echo. */
+    static boolean discoverCity(EntityPlayerMP p, KnowledgeData d) {
+        if (p == null || p instanceof FakePlayer || p.world.isRemote) return false;
+        if (p.world.provider.getDimension() == 0
+                || p.world.provider.getDimension() != ModConfig.talVoraDimensionId) return false;
+        if (!com.nick1416.wormholetech.world.ModDimensions.isTalVoraRegistered()) return false;
+        if (com.nick1416.wormholetech.talvora.AlienVillages.cityAt(p.getPosition()) == null) return false;
+        return d.unlockClue(p.getUniqueID(), "talvora_city");
     }
 
     /** Called by the periodic knowledge scan; existing worlds receive any newly applicable Echo here. */
@@ -972,6 +1028,13 @@ public final class TabletEchoes {
         EntityPlayerMP mp = (EntityPlayerMP) p;
         Scan scan = SERVER_SCANS.get(p.getUniqueID());
         if (scan != null) tickScan(p, scan);
+        if (p.ticksExisted % 20 == 0) {
+            KnowledgeData cityData = KnowledgeData.get(p.world);
+            if (discoverCity(mp, cityData)) {
+                ClueWeb.update(mp, cityData);
+                KnowledgeEvents.notifyNewNote(mp, cityData);
+            }
+        }
         if (p.ticksExisted % 20 == 0 && (!(KnowledgeData.get(p.world).echoData(p.getUniqueID()).getTagList("Sources", 10).tagCount() == 0))) {
             KnowledgeData d = KnowledgeData.get(p.world);
             NBTTagCompound before = d.clientView(p.getUniqueID());

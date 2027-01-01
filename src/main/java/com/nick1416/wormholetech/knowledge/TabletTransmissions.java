@@ -18,7 +18,7 @@ import java.util.UUID;
 public final class TabletTransmissions {
     private TabletTransmissions() {}
 
-    public static final String[] IDS = { "p2", "p3", "p4", "p6", "p9", "p7", "p0", "p8", "p12", "p11", "p10" };
+    public static final String[] IDS = { "p2", "p3", "p4", "p6", "p9", "p7", "p0", "p8", "p12", "p13", "p14", "p11", "p10" };
 
     public static String idOf(String titleKey) {
         String prefix = "gui.wormholetech.tablet.";
@@ -117,6 +117,43 @@ public final class TabletTransmissions {
             d.markDirty();
         }
         return 0;
+    }
+
+    /** Introduce intergalactic travel when the player first learns Tal'Vora's address or obtains a modulator. */
+    public static boolean unlockNetwork(EntityPlayerMP p, KnowledgeData d) {
+        if (p == null || p.world.isRemote || p instanceof net.minecraftforge.common.util.FakePlayer) return false;
+        UUID id = p.getUniqueID();
+        NBTTagCompound t = d.transmissions(id);
+        if (t.getBoolean("p13")) return false;
+        boolean ready = d.addresses(id).getBoolean("tal_vora") || d.hasTech(id, "tal_vora_address")
+                || d.hasTech(id, "quantum_field_modulator") || d.hasClue(id, "derelict_qfm")
+                || adv(p, "quantum_field_modulator")
+                // Preserve the chip and network information for players who already decoded Bent Time.
+                || t.getBoolean("p10");
+        for (int s = 0; s < p.inventory.getSizeInventory() && !ready; s++)
+            ready = p.inventory.getStackInSlot(s).getItem() == Registration.ITEM_QUANTUM_FIELD_MODULATOR;
+        if (!ready) ready = p.inventory.getItemStack().getItem() == Registration.ITEM_QUANTUM_FIELD_MODULATOR;
+        if (!ready) {
+            ResourceLocation name = Registration.ITEM_QUANTUM_FIELD_MODULATOR.getRegistryName();
+            if (name != null) ready = d.clueWeb(id).getCompoundTag("Seen").getBoolean("item:" + name);
+        }
+        if (!ready) return false;
+        // Restore older progress before granting this fragment.
+        if (!d.transmissionsInitialized(id)) update(p, d);
+        t.setBoolean("p13", true);
+        d.markDirty();
+        return true;
+    }
+
+    public static boolean checkNetwork(EntityPlayerMP p, KnowledgeData d, boolean notify) {
+        if (!unlockNetwork(p, d)) return false;
+        ClueWeb.update(p, d);
+        if (notify) {
+            p.sendMessage(new TextComponentTranslation("message.wormholetech.echo.decoded",
+                    new TextComponentTranslation("gui.wormholetech.tablet.p13.title")));
+            sync(p, d);
+        }
+        return true;
     }
 
     public static void sync(EntityPlayerMP p, KnowledgeData d) {
