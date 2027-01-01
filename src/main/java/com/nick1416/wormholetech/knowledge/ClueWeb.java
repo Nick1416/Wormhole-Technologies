@@ -483,7 +483,8 @@ public final class ClueWeb {
             switch(v) {
                 case "pressure":
                     return com.nick1416.wormholetech.pressurizer.PressurizerRecipe.hasAluminum()
-                        && (d.echoData(id).getBoolean("PressureReady") || d.transmissions(id).getBoolean("p9"));
+                        && (d.echoData(id).getBoolean("PressureReady") || d.echoData(id).getBoolean("RefiningReady")
+                                || d.transmissions(id).getBoolean("p9"));
                 case "repo":
                     if(seen.getBoolean("repo") || d.isRepoLinked(id))return true;
                     return false;

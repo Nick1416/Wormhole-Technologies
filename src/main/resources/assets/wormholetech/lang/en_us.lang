@@ -116,7 +116,7 @@ gui.wormholetech.tablet.p2.l2=[Decoded] Mining it usually yields Refined Naquada
 gui.wormholetech.tablet.p3.title=Fragment II — Power
 gui.wormholetech.tablet.p3.l1=[Decoded] Use the Refined Naquadah you mined to build a Naquadah Generator.
 gui.wormholetech.tablet.p3.l2=[Decoded] Naquadah Generators fade with time. A Naquadah Reactor burns Refined Naquadah to give far more power.
-gui.wormholetech.tablet.p4.title=Fragment III — Assembly
+gui.wormholetech.tablet.p4.title=Fragment V — Assembly
 gui.wormholetech.tablet.p4.l1=[Decoded] Build a 3x3x3 cube of Quantum Assembly Frames, hollow in the middle. Set the Controller in the middle of one side, facing outward; the chamber extends behind it. The middle block of any other face, top and bottom included, may be glass.
 
 
@@ -174,7 +174,7 @@ advancements.wormholetech.high_energy_refiner.desc=Craft a High Energy Refiner
 tile.wormholetech.high_energy_refiner.name=High Energy Refiner
 tooltip.wormholetech.high_energy_refiner.summary=High-energy refining machine
 tooltip.wormholetech.high_energy_refiner.detail.1=Silicon: %s; Titanium: %s
-gui.wormholetech.tablet.p6.title=Fragment IV — Trajectories
+gui.wormholetech.tablet.p6.title=Fragment III — Trajectories
 gui.wormholetech.tablet.p6.l1=[Decoded] In the heat of a High Energy Refiner, sand becomes silicon.
 tooltip.wormholetech.naquadah_generator.detail.4=Breaking the block keeps remaining lifetime.
 
@@ -640,7 +640,7 @@ tooltip.wormholetech.chromium_ore.detail.1=Up to %s veins of %s per chunk, plus 
 gui.wormholetech.pressurizer.forming=Forming %d%%
 gui.wormholetech.pressurizer.water=Water: %d / %d mB
 jei.wormholetech.pressurizer.hint=%s
-gui.wormholetech.tablet.p9.title=Fragment V — Pressure
+gui.wormholetech.tablet.p9.title=Fragment IV — Pressure
 gui.wormholetech.tablet.p9.l1=[Decoded] Chromium lies in the Overworld between Y %s and Y %s, and more of it rests beneath the red badlands. Aluminum lies between Y %s and Y %s.
 gui.wormholetech.tablet.p9.l2=[Decoded] In a Hydrothermal Pressurizer, chromium, aluminum and silicon, with water and coal, become an emerald under pressure.
 gui.wormholetech.pressurizer.need_coal=Needs coal
@@ -883,3 +883,5 @@ gui.wormholetech.tablet.web.fact.city_spire=I've found a city. I should scan its
 gui.wormholetech.tablet.web.fact.city_trade=The Vorani trade for emeralds. They'll buy my Raw Xenolith, gold and red sand.
 gui.wormholetech.tablet.web.fact.city_nanites=The Vorani sell Nanite Cores for emeralds and Raw Xenolith. I need a Nanite Core to build a Research Drone.
 gui.wormholetech.tablet.web.fact.city_moon=According to the Echo, they watch the moon Sel'Vora. A Research Drone studying Tal'Vora near a Repository of Knowledge will reveal its address.
+gui.wormholetech.tablet.echo.hint.p6=An Echo resonates nearby, carrying the craft of the High Energy Refiner.
+gui.wormholetech.tablet.echo.hint.p7=An Echo resonates nearby, carrying the knowledge of the doorways between worlds.

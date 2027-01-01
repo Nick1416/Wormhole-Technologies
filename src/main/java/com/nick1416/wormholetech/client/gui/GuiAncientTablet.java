@@ -335,11 +335,14 @@ public class GuiAncientTablet extends GuiScreen {
         NBTTagList sources = data.getTagList("EchoSources", 10);
         boolean built = false;
         for (int i = 0; i < sources.tagCount(); i++)
-            if (f.equals(sources.getCompoundTagAt(i).getString("Fragment"))) built = true;
+            if (f.equals(sources.getCompoundTagAt(i).getString("Fragment"))
+                    && !sources.getCompoundTagAt(i).getBoolean("Lingering")) built = true;
         if (built) return I18n.format("gui.wormholetech.tablet.echo.built");
         if ("p11".equals(f) && mc != null && mc.player != null
                 && mc.player.world.provider.getDimension() == data.getCompoundTag("EchoDims").getInteger("selvora"))
             return I18n.format("gui.wormholetech.tablet.echo.hint.selvora");
+        if ("p6".equals(f) || "p7".equals(f))
+            return I18n.format("gui.wormholetech.tablet.echo.hint." + f);
         if ("p9".equals(f)) return I18n.format("gui.wormholetech.tablet.echo.hint.derelict");
         if ("p10".equals(f) && mc != null && mc.player != null
                 && mc.player.world.provider.getDimension() == data.getCompoundTag("EchoDims").getInteger("elyndra"))
