@@ -326,6 +326,22 @@ public final class ClueWeb {
         if(!p.hasKey(k,10)) p.setTag(k,new NBTTagCompound());
         return p.getCompoundTag(k);
     }
+    static void revealTalVoraCities(KnowledgeData d, UUID id) {
+        NBTTagCompound w=d.clueWeb(id);
+        boolean changed=false;
+        for(Fact f:FACTS) {
+            if("talvora_cities".equals(f.id)) {
+                child(w,"Nodes");child(w,"Facts");
+                changed |= unlock(w,f);
+                if(!w.getCompoundTag("Nodes").getBoolean("talvora")) {
+                    child(w,"Nodes").setBoolean("talvora",true);
+                    changed=true;
+                }
+            }
+        }
+        if(changed)d.markDirty();
+    }
+
     /** Initialize a player's web, converting the old clue unlocks once. */
     static boolean initialize(NBTTagCompound player, boolean existing) {
         if(player.hasKey("ClueWeb",10)) return false;

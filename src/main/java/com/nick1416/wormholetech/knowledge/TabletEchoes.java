@@ -62,10 +62,15 @@ public final class TabletEchoes {
         public final String fragment;
         public final BlockPos pos;
         public final int dim;
+        public final boolean remote;
         Target(String fragment, BlockPos pos, int dim) {
+            this(fragment, pos, dim, false);
+        }
+        Target(String fragment, BlockPos pos, int dim, boolean remote) {
             this.fragment = fragment;
             this.pos = pos.toImmutable();
             this.dim = dim;
+            this.remote = remote;
         }
     }
 
@@ -120,6 +125,12 @@ public final class TabletEchoes {
                 planets.setBoolean(f, true);
         }
         if (!decoded.getBoolean("p14") && d.hasClue(id, "talvora_city")) planets.setBoolean("p14", true);
+        for (String f : new String[] {VESSEL_ECHO, TALVORA_ECHO}) {
+            int address = VESSEL_ECHO.equals(f) ? 1 : com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA;
+            if (e.getBoolean(addressEchoFlag(f)) && !decoded.getBoolean(f)
+                    && !d.addresses(id).getBoolean(com.nick1416.wormholetech.stargate.GateNetwork.KEYS[address]))
+                planets.setBoolean(f, true);
+        }
         out.setTag("EchoPlanets", planets);
         NBTTagCompound dims = new NBTTagCompound();
         dims.setInteger("p3x", ModConfig.p3xDimensionId);
@@ -313,7 +324,9 @@ public final class TabletEchoes {
     }
 
     public static BlockPos lookingAt(EntityPlayer p) {
-        RayTraceResult hit = p.rayTrace(6.0D, 1.0F);
+        Vec3d eyes = p.getPositionEyes(1.0F);
+        Vec3d look = p.getLook(1.0F);
+        RayTraceResult hit = p.world.rayTraceBlocks(eyes, eyes.addVector(look.x * 6.0D, look.y * 6.0D, look.z * 6.0D));
         return hit != null && hit.typeOfHit == RayTraceResult.Type.BLOCK ? hit.getBlockPos() : null;
     }
 
@@ -388,7 +401,22 @@ public final class TabletEchoes {
                     pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, volume, pitch));
     }
 
-    /** Starts a scan if an audible Echo is within reach. */
+    /** Any pending Echo belonging to this player, regardless of where its source is. */
+    private static String pendingFragment(NBTTagCompound data) {
+        if (data == null) return null;
+        for (String f : TabletTransmissions.IDS)
+            if (!hidden(f) && audible(data, f)) return f;
+        for (String f : new String[] {VESSEL_ECHO, TALVORA_ECHO})
+            if (audible(data, f)) return f;
+        NBTTagList list = data.getTagList("EchoSources", 10);
+        for (int i = 0; i < list.tagCount(); i++) {
+            String f = list.getCompoundTagAt(i).getString("Fragment");
+            if (!f.isEmpty() && !hidden(f) && audible(data, f)) return f;
+        }
+        return null;
+    }
+
+    /** Starts a scan at a nearby Echo, or anywhere if this player has a pending Echo. */
     public static boolean start(EntityPlayer p, EnumHand hand) {
         if (p.isSpectator()) return false;
         if (!p.world.isRemote && p instanceof EntityPlayerMP) {
@@ -399,6 +427,11 @@ public final class TabletEchoes {
         }
         NBTTagCompound data = view(p);
         Target target = find(p, data);
+        if (target == null) {
+            String pending = pendingFragment(data);
+            if (pending != null)
+                target = new Target(pending, p.getPosition(), p.world.provider.getDimension(), true);
+        }
         if (target == null) return false;
         int duration = data.hasKey("EchoScanTicks") ? Math.max(1, data.getInteger("EchoScanTicks")) : ModConfig.echoScanTicks;
         Scan scan = new Scan(target, hand, duration);
@@ -415,13 +448,19 @@ public final class TabletEchoes {
 
     /** Show a faint-Echo message when directly clicking an as-yet inaudible planetary source. */
     public static void faint(EntityPlayer p, BlockPos pos) {
-        if (p.world.isRemote || pos == null || !p.world.isBlockLoaded(pos)) return;
+        faintMessage(p, pos);
+    }
+
+    public static boolean faintMessage(EntityPlayer p, BlockPos pos) {
+        if (p.world.isRemote || pos == null || !p.world.isBlockLoaded(pos)) return false;
         NBTTagCompound data = view(p);
         String f = planetFragment(p.world.provider.getDimension(), p.world.getBlockState(pos), data);
         if (f != null && !hidden(f) && !data.getCompoundTag("Transmissions").getBoolean(f)
                 && !data.getCompoundTag("EchoPlanets").getBoolean(f)) {
             p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.echo.faint"), true);
+            return true;
         }
+        return false;
     }
 
     private static void updateProgress(EntityPlayerMP p, KnowledgeData d, java.util.Set<String> decoded,
@@ -481,17 +520,9 @@ public final class TabletEchoes {
                     if (!f.isEmpty() && !hidden(f) && audible(data, f)) pending.add(f);
                 }
 
-                // The city fragment requires scanning a city spire or scanning nearby while at one.
                 discoverCity(p, d);
                 data = d.clientView(id);
-                if (!"p14".equals(scan.target.fragment)) {
-                    pending.remove("p14");
-                    if (!d.transmissions(id).getBoolean("p14")) {
-                        for (Target nearbyTarget : nearby(p, data, range(data) + 2))
-                            if ("p14".equals(nearbyTarget.fragment) && inRange(p, nearbyTarget.pos, data))
-                                pending.add("p14");
-                    }
-                }
+                if (audible(data, "p14")) pending.add("p14");
 
                 for (String f : pending) {
                     int address = -1;
@@ -511,14 +542,14 @@ public final class TabletEchoes {
                         results.add(new TextComponentTranslation("gui.wormholetech.tablet." + f + ".title"));
                     if (decodedAddress && address == com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA)
                         talVoraDecoded = true;
-                    else if (decodedAddress)
+                    if (decodedAddress)
                         results.add(new TextComponentTranslation("message.wormholetech.echo.address",
                                 new TextComponentTranslation("gui.wormholetech.network.dest."
                                         + com.nick1416.wormholetech.stargate.GateNetwork.KEYS[address])));
 
                     int dim = scan.target.dim;
                     String c = clue(f, dim);
-                    if (!f.equals(scan.target.fragment) && ("p11".equals(f) || "p10".equals(f))) {
+                    if ((scan.target.remote || !f.equals(scan.target.fragment)) && ("p11".equals(f) || "p10".equals(f))) {
                         // A remote scan grants the clues of the worlds where this Echo could be found.
                         boolean granted = false;
                         if ("p11".equals(f)) {
@@ -561,6 +592,11 @@ public final class TabletEchoes {
             return;
         }
 
+        if (talVoraDecoded) {
+            if (TabletTransmissions.unlockNetwork(p, d))
+                results.add(new TextComponentTranslation("gui.wormholetech.tablet.p13.title"));
+            ClueWeb.revealTalVoraCities(d, id);
+        }
         sortResults(results);
         StargateTravel.grant(p, new ResourceLocation(WormholeTech.MODID, "first_echo"));
         TabletTransmissions.sync(p, d);
@@ -582,12 +618,17 @@ public final class TabletEchoes {
                 if (!results.isEmpty()) message.appendText("; ");
                 message.appendSibling(new TextComponentTranslation("message.wormholetech.echo.clues", join(clues)));
             }
-            boolean chat = results.size() > 1 || (!clueNodes.isEmpty() && results.size() + clueNodes.size() > 2);
+            boolean chat = talVoraDecoded || results.size() > 1 || (!clueNodes.isEmpty() && results.size() + clueNodes.size() > 2);
+            if (talVoraDecoded) {
+                message.appendText(". ");
+                message.appendSibling(new TextComponentTranslation("message.wormholetech.echo.talvora_cities"));
+            }
             if (chat) p.sendMessage(message);
             else p.sendStatusMessage(message, true);
         }
         if (talVoraDecoded) {
-            p.sendMessage(new TextComponentTranslation("message.wormholetech.echo.talvora_cities"));
+            if (results.isEmpty() && clueNodes.isEmpty())
+                p.sendMessage(new TextComponentTranslation("message.wormholetech.echo.talvora_cities"));
             p.sendMessage(new TextComponentTranslation("message.wormholetech.dialing.talvora_decoded"));
         }
         sound(p, scan.target.pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, 0.7F, 1.2F);
@@ -761,6 +802,9 @@ public final class TabletEchoes {
         s.setString("Block", w.isBlockLoaded(pos) ? name(w.getBlockState(pos).getBlock()) : "minecraft:air");
         s.setBoolean("Lingering", true);
         s.setBoolean("Active", false);
+        if (VESSEL_ECHO.equals(f) || TALVORA_ECHO.equals(f)) {
+            e.setBoolean(addressEchoFlag(f), true);
+        }
         // Keep a death site and an altar; replace the oldest extra source of the same kind.
         if (count >= 4) {
             for (int i = 0; i < list.tagCount(); i++)
@@ -774,25 +818,48 @@ public final class TabletEchoes {
         return true;
     }
 
+    private static void moveAddressEcho(EntityPlayerMP p, String f, BlockPos at) {
+        KnowledgeData d = KnowledgeData.get(p.world);
+        UUID id = p.getUniqueID();
+        NBTTagCompound e = d.echoData(id);
+        e.setBoolean(addressEchoFlag(f), true);
+        NBTTagList old = e.getTagList("Sources", 10), keep = new NBTTagList();
+        for (int i = 0; i < old.tagCount(); i++) {
+            NBTTagCompound source = old.getCompoundTagAt(i);
+            if (!f.equals(source.getString("Fragment"))) keep.appendTag(source);
+        }
+        e.setTag("Sources", keep);
+        // Handle older saves in which the address remains unknown although its Echo was marked decoded.
+        d.transmissions(id).removeTag(f);
+        d.markDirty();
+        linger(p, f, at);
+        if (!inRange(p, safePos(at), d.clientView(id))) linger(p, f, p.getPosition());
+    }
+
     public static void sentinelDefeated(EntityPlayer player, com.nick1416.wormholetech.entity.EntityEmeraldSentinel sentinel) {
         if (!(player instanceof EntityPlayerMP) || player instanceof FakePlayer || sentinel.world.isRemote) return;
         EntityPlayerMP p = (EntityPlayerMP) player;
+        UUID id = p.getUniqueID();
         KnowledgeData d = KnowledgeData.get(p.world);
-        d.unlockClue(p.getUniqueID(), "guardian_encounter");
+        d.unlockClue(id, "guardian_encounter");
+        d.echoData(id).setBoolean("VesselEchoTriggered", true);
+        d.markDirty();
         KnownAddresses.update(p, d);
-        if (d.addresses(p.getUniqueID()).getBoolean(com.nick1416.wormholetech.stargate.GateNetwork.KEYS[1])) {
-            ClueWeb.update(p, d);
-            TabletTransmissions.sync(p, d);
-            return;
-        }
+        recoverAddressEchoes(p, d);
         BlockPos death = sentinel.getPosition();
-        if (sentinel.posY < 1) death = p.getPosition();
-        linger(p, VESSEL_ECHO, death);
-        NBTTagCompound data = sentinel.getEntityData();
-        if (data.hasKey("WormholeTemple") && p.world.provider.getDimension() == sentinel.world.provider.getDimension()) {
-            BlockPos altar = BlockPos.fromLong(data.getLong("WormholeTemple"));
-            if (!altar.equals(death)) linger(p, VESSEL_ECHO, altar);
+        if (sentinel.posY < 1 || p.world != sentinel.world) death = p.getPosition();
+        NBTTagCompound addresses = d.addresses(id);
+        boolean vessel = !addresses.getBoolean(com.nick1416.wormholetech.stargate.GateNetwork.KEYS[1]);
+        if (vessel) {
+            moveAddressEcho(p, VESSEL_ECHO, death);
+            NBTTagCompound data = sentinel.getEntityData();
+            if (data.hasKey("WormholeTemple") && p.world == sentinel.world) {
+                BlockPos altar = BlockPos.fromLong(data.getLong("WormholeTemple"));
+                if (!altar.equals(death)) linger(p, VESSEL_ECHO, altar);
+            }
         }
+        if (!addresses.getBoolean("tal_vora") && d.echoData(id).getBoolean("TalVoraEchoTriggered"))
+            moveAddressEcho(p, TALVORA_ECHO, death);
         ClueWeb.update(p, d);
         TabletTransmissions.sync(p, d);
     }
@@ -831,12 +898,11 @@ public final class TabletEchoes {
         for (PendingRemoval r : pending) {
             if (r.world.getBlockState(r.pos).getBlock() == Registration.QUANTUM_FIELD_MODULATOR) continue;
             EntityPlayerMP p = r.player;
-            if (p.world != r.world) continue;
             KnowledgeData d = KnowledgeData.get(p.world);
             KnownAddresses.update(p, d);
             if (!d.addresses(p.getUniqueID()).getBoolean(
                     com.nick1416.wormholetech.stargate.GateNetwork.KEYS[com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA]))
-                linger(p, TALVORA_ECHO, r.pos);
+                moveAddressEcho(p, TALVORA_ECHO, p.world == r.world ? r.pos : p.getPosition());
         }
     }
 
@@ -1050,6 +1116,8 @@ public final class TabletEchoes {
         }
 
         if (d.transmissionsInitialized(id)) earlyProgression(p, d);
+        recoverAddressEchoes(p, d);
+        if (d.addresses(id).getBoolean("tal_vora")) ClueWeb.revealTalVoraCities(d, id);
 
         boolean need = false;
         for (int i = 0; i < p.inventory.getSizeInventory() && !need; i++) {
@@ -1150,6 +1218,78 @@ public final class TabletEchoes {
         }
     }
 
+    private static String addressEchoFlag(String f) {
+        return VESSEL_ECHO.equals(f) ? "VesselEchoTriggered" : "TalVoraEchoTriggered";
+    }
+
+    /** Keep triggered address Echoes pending across dimensions and restore them in older saves. */
+    private static void recoverAddressEchoes(EntityPlayerMP p, KnowledgeData d) {
+        if (p == null || p instanceof FakePlayer || p.world.isRemote) return;
+        UUID id = p.getUniqueID();
+        NBTTagCompound e = d.echoData(id);
+        NBTTagCompound t = d.transmissions(id);
+        NBTTagList list = e.getTagList("Sources", 10);
+        NBTTagCompound announced = e.getCompoundTag("Announced");
+
+        boolean vessel = e.getBoolean("VesselEchoTriggered") || announced.getBoolean(VESSEL_ECHO)
+                || KnownAddresses.adv(p, "guardian_sentinel");
+        boolean talVora = e.getBoolean("TalVoraEchoTriggered") || announced.getBoolean(TALVORA_ECHO)
+                || d.hasClue(id, "derelict_qfm") || d.hasTech(id, "quantum_field_modulator")
+                || KnownAddresses.adv(p, "quantum_field_modulator");
+        ResourceLocation qfmName = Registration.ITEM_QUANTUM_FIELD_MODULATOR.getRegistryName();
+        if (qfmName != null && d.clueWeb(id).getCompoundTag("Seen").getBoolean("item:" + qfmName))
+            talVora = true;
+        if (!talVora) {
+            for (int i = 0; i < p.inventory.getSizeInventory() && !talVora; i++)
+                talVora = p.inventory.getStackInSlot(i).getItem() == Registration.ITEM_QUANTUM_FIELD_MODULATOR;
+            talVora |= p.inventory.getItemStack().getItem() == Registration.ITEM_QUANTUM_FIELD_MODULATOR;
+        }
+
+        boolean changed = false;
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound source = list.getCompoundTagAt(i);
+            String f = source.getString("Fragment");
+            if (!source.getBoolean("Lingering") || t.getBoolean(f) || hidden(f)) continue;
+            if (!source.getBoolean("Active")) {
+                source.setBoolean("Active", true);
+                changed = true;
+            }
+            if (VESSEL_ECHO.equals(f)) vessel = true;
+            if (TALVORA_ECHO.equals(f)) talVora = true;
+        }
+
+        for (String f : new String[] {VESSEL_ECHO, TALVORA_ECHO}) {
+            boolean triggered = VESSEL_ECHO.equals(f) ? vessel : talVora;
+            if (!triggered) continue;
+            String flag = addressEchoFlag(f);
+            if (!e.getBoolean(flag)) {
+                e.setBoolean(flag, true);
+                changed = true;
+            }
+            int address = VESSEL_ECHO.equals(f) ? 1 : com.nick1416.wormholetech.stargate.GateNetwork.TAL_VORA;
+            if (t.getBoolean(f) || d.addresses(id).getBoolean(
+                    com.nick1416.wormholetech.stargate.GateNetwork.KEYS[address])) continue;
+            boolean exists = false;
+            list = e.getTagList("Sources", 10);
+            for (int i = 0; i < list.tagCount(); i++)
+                if (f.equals(list.getCompoundTagAt(i).getString("Fragment"))) exists = true;
+            if (!exists) {
+                NBTTagCompound source = new NBTTagCompound();
+                source.setString("Fragment", f);
+                source.setInteger("Dim", p.world.provider.getDimension());
+                source.setLong("Pos", safePos(p.getPosition()).toLong());
+                source.setString("Block", "minecraft:air");
+                source.setBoolean("Lingering", true);
+                source.setBoolean("Active", true);
+                if (list.tagCount() >= MAX_SOURCES) removeExcess(list, f);
+                list.appendTag(source);
+                e.setTag("Sources", list);
+                changed = true;
+            }
+        }
+        if (changed) d.markDirty();
+    }
+
     private static void removeExcess(NBTTagList list, String fragment) {
         for (int i = 0; i < list.tagCount(); i++) {
             if (!list.getCompoundTagAt(i).getBoolean("Active")
@@ -1239,6 +1379,16 @@ public final class TabletEchoes {
         if (changed) {
             if (!keep.equals(list)) d.markDirty();
             e.setTag("Sources", keep);
+        }
+        // A lingering Echo is pending as soon as it is created, including in an unloaded location.
+        for (int i = 0; i < keep.tagCount(); i++) {
+            NBTTagCompound source = keep.getCompoundTagAt(i);
+            String f = source.getString("Fragment");
+            if (source.getBoolean("Lingering") && !source.getBoolean("Active") && !hidden(f)
+                    && !("p11".equals(f) && !visitedPlanet(d, id, "p11"))) {
+                source.setBoolean("Active", true);
+                d.markDirty();
+            }
         }
         // NB: individual tag mutations above are saved with the world; mark dirty to persist activation changes.
         if (changed) d.markDirty();
@@ -1342,11 +1492,15 @@ public final class TabletEchoes {
         if (scan.done) return;
         NBTTagCompound data = view(p);
         Target t = scan.target;
-        boolean valid = p.world.provider.getDimension() == t.dim
-                && t.fragment.equals(fragmentAt(p.world, t.pos, data))
-                && (inRange(p, t.pos, data)
-                    || (t.pos.equals(lookingAt(p)) && p.getPositionEyes(1.0F).squareDistanceTo(
-                        new Vec3d(t.pos.getX() + 0.5, t.pos.getY() + 0.5, t.pos.getZ() + 0.5)) <= 49.0D));
+        boolean valid = p.world.provider.getDimension() == t.dim;
+        if (valid) {
+            boolean nearbySource = !t.remote
+                    && t.fragment.equals(fragmentAt(p.world, t.pos, data))
+                    && (inRange(p, t.pos, data)
+                        || (t.pos.equals(lookingAt(p)) && p.getPositionEyes(1.0F).squareDistanceTo(
+                            new Vec3d(t.pos.getX() + 0.5, t.pos.getY() + 0.5, t.pos.getZ() + 0.5)) <= 49.0D));
+            valid = nearbySource || pendingFragment(data) != null;
+        }
         if (!valid) {
             stop(p);
             p.resetActiveHand();

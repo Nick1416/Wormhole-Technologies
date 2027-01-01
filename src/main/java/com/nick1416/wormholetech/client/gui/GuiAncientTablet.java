@@ -311,7 +311,8 @@ public class GuiAncientTablet extends GuiScreen {
         }
         if ("p13".equals(id) && TabletTransmissions.isUnlocked(data, p.titleKey)) {
             boolean known = data.getCompoundTag("Tech").getBoolean("tal_vora_address")
-                    || data.getCompoundTag("Addresses").getBoolean("tal_vora");
+                    || data.getCompoundTag("Addresses").getBoolean("tal_vora")
+                    || data.getCompoundTag("Transmissions").getBoolean(TabletEchoes.TALVORA_ECHO);
             if (!known) {
                 List<String> filtered = new ArrayList<String>(java.util.Arrays.asList(p.lines));
                 filtered.remove("gui.wormholetech.tablet.p13.l1");
