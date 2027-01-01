@@ -205,14 +205,11 @@ public class GuiAncientTablet extends GuiScreen {
         pages.add(new Page(
                 "gui.wormholetech.tablet.p10.title",
                 new String[] {
-                        "gui.wormholetech.tablet.p10.l1",
                         "gui.wormholetech.tablet.p10.aetherius",
                         "gui.wormholetech.tablet.p10.l2",
                         "gui.wormholetech.tablet.p10.l3"
                 },
                 new ItemStack[] {
-                        new ItemStack(Registration.TIME_DILATED_CHIP),
-                        new ItemStack(Registration.GATE_NETWORK_COMPUTER),
                         new ItemStack(Registration.RELATIVISTIC_COMPUTER),
                         new ItemStack(Registration.AETHERIUS)
                 }));
@@ -236,6 +233,29 @@ public class GuiAncientTablet extends GuiScreen {
                 new ItemStack[] {
                         new ItemStack(Registration.DISRUPTOR),
                         new ItemStack(net.minecraft.init.Items.EMERALD)
+                }));
+        pages.add(new Page(
+                "gui.wormholetech.tablet.p13.title",
+                new String[] {
+                        "gui.wormholetech.tablet.p13.l1",
+                        "gui.wormholetech.tablet.p13.l2",
+                        "gui.wormholetech.tablet.p13.l3"
+                },
+                new ItemStack[] {
+                        new ItemStack(Registration.TIME_DILATED_CHIP),
+                        new ItemStack(Registration.GATE_NETWORK_COMPUTER),
+                        new ItemStack(Registration.QUANTUM_FIELD_MODULATOR)
+                }));
+        pages.add(new Page(
+                "gui.wormholetech.tablet.p14.title",
+                new String[] {
+                        "gui.wormholetech.tablet.p14.l1",
+                        "gui.wormholetech.tablet.p14.l2"
+                },
+                new ItemStack[] {
+                        new ItemStack(net.minecraft.init.Items.EMERALD),
+                        new ItemStack(Registration.RAW_XENOLITH),
+                        new ItemStack(Registration.REPOSITORY)
                 }));
         if (!com.nick1416.wormholetech.pressurizer.PressurizerRecipe.hasAluminum()) {
             pages.removeIf(p -> "gui.wormholetech.tablet.p9.title".equals(p.titleKey));
@@ -288,6 +308,15 @@ public class GuiAncientTablet extends GuiScreen {
                 } else filtered.add(line);
             }
             return new Page(p.titleKey, filtered.toArray(new String[0]), p.icons);
+        }
+        if ("p13".equals(id) && TabletTransmissions.isUnlocked(data, p.titleKey)) {
+            boolean known = data.getCompoundTag("Tech").getBoolean("tal_vora_address")
+                    || data.getCompoundTag("Addresses").getBoolean("tal_vora");
+            if (!known) {
+                List<String> filtered = new ArrayList<String>(java.util.Arrays.asList(p.lines));
+                filtered.remove("gui.wormholetech.tablet.p13.l1");
+                return new Page(p.titleKey, filtered.toArray(new String[0]), p.icons);
+            }
         }
         return TabletTransmissions.isUnlocked(data, p.titleKey) ? p : null;
     }

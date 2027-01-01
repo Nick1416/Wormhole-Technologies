@@ -63,6 +63,11 @@ public final class KnownAddresses {
     }
 
     public static void announce(EntityPlayerMP p, int i) {
+        TabletTransmissions.checkNetwork(p, KnowledgeData.get(p.world), true);
+        if (i == GateNetwork.TAL_VORA) {
+            p.sendMessage(new TextComponentTranslation("message.wormholetech.dialing.talvora_decoded"));
+            return;
+        }
         String key = i == GateNetwork.ELYNDRA ? "gui.wormholetech.network.far_point"
                 : "gui.wormholetech.network.dest." + GateNetwork.KEYS[i];
         p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.dialing.address_decoded",
@@ -135,6 +140,22 @@ public final class KnownAddresses {
         for (int i = 0; i < GateNetwork.count(); i++)
             if ((m & (1 << i)) != 0 && supports(network, i)) out |= 1 << i;
         return out;
+    }
+
+    /** Discovered addresses shown by a computer, including those it cannot dial.
+     *  Home is always available to Gate Network Computers and is not a discovered address. */
+    public static int listed(KnowledgeData d, UUID id, boolean network) {
+        int m = mask(d, id);
+        if (!network) m &= ~(1 << GateNetwork.HOME);
+        return m;
+    }
+
+    public static String reachKey(int i) {
+        if (i == GateNetwork.TAL_VORA || i == GateNetwork.SEL_VORA)
+            return "gui.wormholetech.dialing.out_of_reach.galaxy";
+        if (i == GateNetwork.ELYNDRA)
+            return "gui.wormholetech.dialing.out_of_reach.elyndra";
+        return "gui.wormholetech.dialing.out_of_reach.network";
     }
 
     private static int planet(int i) {

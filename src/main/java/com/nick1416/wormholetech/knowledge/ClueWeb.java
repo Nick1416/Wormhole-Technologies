@@ -60,7 +60,11 @@ public final class ClueWeb {
         new Node("silicon", 430, -210, "SILICON", 0, "", -1, ""),
         new Node("pressurizer", 300, -295, "ITEM_PRESSURIZER", 0, "", -1, ""),
         new Node("chrono", 900, 205, "ITEM_RELATIVISTIC_COMPUTER", 0, "", -1, ""),
-        new Node("elyndra", 1050, 0, "ITEM_ELYNDRA_NAQUADAH_ORE", 5, "leap_of_faith", 5, "elyndra_arrival")
+        new Node("elyndra", 1050, 0, "ITEM_ELYNDRA_NAQUADAH_ORE", 5, "leap_of_faith", 5, "elyndra_arrival"),
+        new Node("qfm", 430, 140, "ITEM_QUANTUM_FIELD_MODULATOR", 0, "", -1, ""),
+        new Node("talvora", 430, 260, "RAW_XENOLITH", 0, "", -1, ""),
+        new Node("timechip", 600, 200, "TIME_DILATED_CHIP", 0, "", -1, ""),
+        new Node("network", 770, 200, "ITEM_GATE_NETWORK_COMPUTER", 0, "", -1, "")
     };
     public static final Fact[] FACTS = {
         new Fact("matter_craft", "matter", "start", "ow_synthetic"),
@@ -131,7 +135,16 @@ public final class ClueWeb {
         new Fact("silicon_refine", "silicon", "x:pressure", ""),
         new Fact("pressurizer_merge", "pressurizer", "x:pressure", ""),
         new Fact("pressurizer_smelt", "pressurizer", "x:pressure", ""),
-        new Fact("elyndra_echo", "elyndra", "v:elyndra&t:p10", "")
+        new Fact("elyndra_echo", "elyndra", "v:elyndra&t:p10", ""),
+        new Fact("qfm_crossing", "qfm", "t:p13", ""),
+        new Fact("talvora_distance", "talvora", "x:talvora", ""),
+        new Fact("talvora_cities", "talvora", "x:talvora", ""),
+        new Fact("timechip_make", "timechip", "t:p13", ""),
+        new Fact("network_upgrade", "network", "t:p13", ""),
+        new Fact("city_spire", "vorani", "c:talvora_city", ""),
+        new Fact("city_trade", "vorani", "c:talvora_city|t:p14", ""),
+        new Fact("city_nanites", "vorani", "t:p14", ""),
+        new Fact("city_moon", "vorani", "t:p14", "")
     };
     private static final Link[] LINKS = {
         new Link("matter", "power", ""),
@@ -158,7 +171,14 @@ public final class ClueWeb {
         new Link("silicon", "pressurizer", "never"),
         new Link("p3x", "elyndra", "c:p3x_elyndra_lead"),
         new Link("selvora", "elyndra", "f:selvora_storm"),
-        new Link("derelict", "vorani", "k:tal_vora_address|i:INTERGALACTIC_COORDINATES")
+        new Link("derelict", "vorani", "k:tal_vora_address|i:INTERGALACTIC_COORDINATES"),
+        new Link("derelict", "qfm", "never"),
+        new Link("derelict", "talvora", "never"),
+        new Link("qfm", "timechip", "never"),
+        new Link("qfm", "network", "never"),
+        new Link("talvora", "timechip", "never"),
+        new Link("talvora", "network", "never"),
+        new Link("timechip", "network", "never")
     };
 
     static {
@@ -183,6 +203,10 @@ public final class ClueWeb {
         node("pressurizer").acquired = new Acquisition("ITEM_PRESSURIZER", "", "built:pressurizer");
         node("chrono").acquired = new Acquisition("ITEM_RELATIVISTIC_COMPUTER", "chrono_field_generator", "");
         node("elyndra").acquired = new Acquisition("ITEM_ELYNDRA_NAQUADAH_ORE", "ascended_guide", "v:elyndra");
+        node("qfm").acquired = new Acquisition("ITEM_QUANTUM_FIELD_MODULATOR", "quantum_field_modulator", "");
+        node("talvora").acquired = new Acquisition("", "", "v:vorani");
+        node("timechip").acquired = new Acquisition("TIME_DILATED_CHIP", "", "");
+        node("network").acquired = new Acquisition("ITEM_GATE_NETWORK_COMPUTER", "", "built:network");
     }
 
     /** Persistent acquisition conditions, independent of whether the topic itself has been decoded. */
@@ -206,7 +230,7 @@ public final class ClueWeb {
             case "power": case "refining": case "assembly": case "gate": return "built";
             case "aetherius": return "refined";
             case "hydro": return "found";
-            case "dialing": case "pressurizer": case "chrono": case "emerald": return "crafted";
+            case "dialing": case "pressurizer": case "chrono": case "emerald": case "timechip": case "network": return "crafted";
             case "aluminum": case "chromium": return "mined";
             case "silicon": return "refined";
             default: return n.planet>0 ? "visited" : "found";
@@ -475,6 +499,7 @@ public final class ClueWeb {
                     }
                     return false;
                 case "diamond": case "aluminum": return seen.getBoolean(v);
+                case "talvora": return d.addresses(id).getBoolean("tal_vora") || d.hasTech(id, "tal_vora_address");
                 default: throw new IllegalArgumentException("Unknown clue condition: x:"+v);
             }
         }
@@ -563,6 +588,7 @@ public final class ClueWeb {
                 }
                 if(how==null && here==Planets.P3X && nearHydrothermal(p))how="found";
             }
+            if(how==null && "talvora".equals(n.id) && c.test("v:vorani"))how="visited";
             if(how==null && "derelict".equals(n.id) && d.hasTech(c.id,"quantum_field_modulator"))how="found";
             if(how==null && "utopis".equals(n.id) && d.hasClue(c.id,"utopis_console"))how="found";
             if(how==null && !n.acquired.conditions.isEmpty()) {

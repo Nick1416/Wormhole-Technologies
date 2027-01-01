@@ -45,7 +45,15 @@ public final class ClueAcquisitionEvents {
     public static void smelted(PlayerEvent.ItemSmeltedEvent e) {item(e.player,e.smelting,"refined");}
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
-    public static void pickedUp(PlayerEvent.ItemPickupEvent e) {item(e.player,e.pickedUp.getItem(),"found");}
+    public static void pickedUp(PlayerEvent.ItemPickupEvent e) {
+        item(e.player,e.pickedUp.getItem(),"found");
+        EntityPlayerMP p=player(e.player);
+        if(p!=null && e.pickedUp.getItem().getItem()==ITEM_QUANTUM_FIELD_MODULATOR) {
+            KnowledgeData d=KnowledgeData.get(p.world);
+            if(d.discover(p.getUniqueID(),"quantum_field_modulator")) d.unlockClue(p.getUniqueID(),"derelict_qfm");
+            TabletTransmissions.checkNetwork(p,d,true);
+        }
+    }
 
     public static void machineOutput(net.minecraft.entity.player.EntityPlayer p,ItemStack stack,String how) {
         item(p,stack,how);

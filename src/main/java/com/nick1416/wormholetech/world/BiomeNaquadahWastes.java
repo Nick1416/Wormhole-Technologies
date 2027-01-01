@@ -192,102 +192,141 @@ public class BiomeNaquadahWastes extends Biome {
 
     private static void obelisk(World w, Random rand, BlockPos base) {
         RuinBuilder b = new RuinBuilder(w, base, RuinBuilder.P3X, true);
+        IBlockState chisel = P3XTemples.CHISEL, obs = P3XTemples.OBSIDIAN, purpur = P3XTemples.PURPUR;
+        IBlockState ash = P3XTemples.ASH, anc = Registration.ANCIENT_STONE.getDefaultState();
         boolean broken = b.r.nextInt(3) == 0;
-        int h = broken ? 4 + b.r.nextInt(3) : 7 + b.r.nextInt(5);
-        b.platform(2, 2, h + 2, true);
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-            int m = Math.max(Math.abs(x), Math.abs(z));
-            if (m <= 1) b.set(x, 0, z, b.mix());
-            else if (b.r.nextInt(4) != 0) {
-                if (Math.abs(x) == 2 && Math.abs(z) == 2) continue;
-                EnumFacing f = z == -2 ? EnumFacing.SOUTH : z == 2 ? EnumFacing.NORTH
-                        : x == -2 ? EnumFacing.EAST : EnumFacing.WEST;
-                b.set(x, 0, z, b.stair(f));
+        int h = broken ? 6 + b.r.nextInt(3) : 13 + b.r.nextInt(6);
+        b.platform(4, 4, h + 4, false);
+        // Three stepped tiers, clipped corners, weathered edges.
+        for (int tier = 0; tier < 3; tier++) {
+            int rr = 4 - tier;
+            for (int x = -rr; x <= rr; x++) for (int z = -rr; z <= rr; z++) {
+                if (Math.abs(x) == rr && Math.abs(z) == rr) continue;
+                if (tier > 0 && b.r.nextInt(9) == 0) continue;
+                boolean edge = Math.abs(x) == rr || Math.abs(z) == rr;
+                IBlockState st = tier == 1 ? obs : edge && b.r.nextInt(3) != 0 ? b.stair(
+                        Math.abs(x) == rr ? (x < 0 ? EnumFacing.EAST : EnumFacing.WEST) : (z < 0 ? EnumFacing.SOUTH : EnumFacing.NORTH))
+                        : b.r.nextInt(4) == 0 ? P3XTemples.CRACKED : b.mix();
+                if (tier == 0 && edge && b.r.nextInt(5) == 0) st = ash;
+                b.set(x, tier, z, st);
             }
         }
+        // Corner pylons around the base, some fallen.
         for (int sx : new int[] { -1, 1 }) for (int sz : new int[] { -1, 1 }) {
-            EnumFacing f = b.r.nextBoolean() ? (sx < 0 ? EnumFacing.EAST : EnumFacing.WEST)
-                    : (sz < 0 ? EnumFacing.SOUTH : EnumFacing.NORTH);
-            b.set(sx, 1, sz, b.stair(f));
+            int ph = b.r.nextInt(4) == 0 ? 1 : 3 + b.r.nextInt(3);
+            for (int y = 1; y <= ph; y++) b.set(sx * 3, y, sz * 3, y == 1 ? chisel : anc);
+            if (ph > 1 && b.r.nextInt(3) != 0) b.set(sx * 3, ph + 1, sz * 3, Registration.NAQUADAH_CRYSTAL.getDefaultState());
+            else b.set(sx * 3, ph + 1, sz * 3, b.slab);
         }
-        for (int y = 1; y <= h; y++) {
-            b.set(0, y, 0, y % 3 == 0 ? Blocks.STONEBRICK.getStateFromMeta(3) : b.mix());
-            if (y <= 2) for (EnumFacing f : EnumFacing.HORIZONTALS)
-                b.set(f.getFrontOffsetX(), y, f.getFrontOffsetZ(), y == 1 ? b.primary : b.stair(f.getOpposite()));
+        // Tapering shaft: 3x3 lower section, then a  cross, then a single spine, banded with obsidian and purpur.
+        for (int y = 3; y <= h; y++) {
+            int wide = y <= 5 ? 1 : 0;
+            for (int x = -wide; x <= wide; x++) for (int z = -wide; z <= wide; z++) {
+                if (wide == 1 && Math.abs(x) == 1 && Math.abs(z) == 1 && y >= 4) continue;
+                IBlockState st = y % 5 == 0 ? obs : y % 5 == 3 ? purpur : (x == 0 && z == 0 ? b.mix() : anc);
+                if (y == 3) st = chisel;
+                b.set(x, y, z, st);
+            }
+            if (y > 5 && y < h && y % 4 == 2) for (EnumFacing f : EnumFacing.HORIZONTALS)
+                if (b.r.nextInt(3) != 0) b.set(f.getFrontOffsetX(), y, f.getFrontOffsetZ(), b.stair(f.getOpposite()));
         }
         if (broken) {
-            // Fallen upper section lying beside the stump.
-            for (int z = -2; z <= -1; z++) b.set(1, 1, z, b.mix());
-            b.set(2, 0, -1, b.primary);
-            b.set(2, 1, -1, Registration.NAQUADAH_CRYSTAL.getDefaultState());
+            // Fallen upper section lying beside the base, half buried in ash.
+            int dir = b.r.nextBoolean() ? 1 : -1;
+            for (int k = 2; k <= 4; k++) {
+                b.set(dir * k, 0, -2, k == 3 ? purpur : b.mix());
+                if (k == 3) b.set(dir * k, 1, -2, Registration.NAQUADAH_CRYSTAL.getDefaultState());
+            }
+            b.set(dir * 4, 0, -1, ash);
+            b.set(dir * 3, 0, -3, ash);
             b.set(0, h + 1, 0, b.slab);
+            b.set(1, h, 0, P3XTemples.CRACKED);
         } else {
-            b.set(0, h + 1, 0, b.primary);
-            b.set(0, h + 2, 0, Registration.NAQUADAH_CRYSTAL.getDefaultState());
+            b.set(0, h + 1, 0, purpur);
+            b.set(0, h + 2, 0, chisel);
+            b.set(0, h + 3, 0, Registration.NAQUADAH_CRYSTAL.getDefaultState());
         }
+        P3XTemples.drifts(b, 4, 4, 8);
     }
 
     private static void ruin(World w, Random rand, BlockPos base) {
         RuinBuilder b = new RuinBuilder(w, base, RuinBuilder.P3X, true);
-        int rx = 3, rz = 2 + b.r.nextInt(2);
-        // Each wall follows the local ground, as a half-buried boundary of a lost courtyard.
+        IBlockState chisel = P3XTemples.CHISEL, obs = P3XTemples.OBSIDIAN, purpur = P3XTemples.PURPUR;
+        IBlockState ash = P3XTemples.ASH;
+        int rx = 4, rz = 4;
+        // Sunken courtyard: the floor follows the ground, walls rise high and break apart.
+        int collapsed = b.r.nextInt(4);
         for (int x = -rx; x <= rx; x++) for (int z = -rz; z <= rz; z++) {
             BlockPos top = w.getHeight(b.at(x, 0, z));
             if (Math.abs(top.getY() - base.getY()) > 6) continue;
             IBlockState ground = w.getBlockState(top.down());
             if (ground.getMaterial().isLiquid()) continue;
             boolean edge = Math.abs(x) == rx || Math.abs(z) == rz;
+            boolean corner = Math.abs(x) == rx && Math.abs(z) == rz;
             boolean gate = z == -rz && Math.abs(x) <= 1;
-            w.setBlockState(top.down(), edge ? b.mix() : b.r.nextInt(3) == 0
-                    ? Registration.ASHEN_REGOLITH.getDefaultState() : b.mix(), 2);
+            boolean inner = !edge && Math.abs(x) <= rx - 2 && Math.abs(z) <= rz - 2;
+            // sunken floor
+            if (inner) {
+                w.setBlockState(top.down(), b.r.nextInt(4) == 0 ? P3XTemples.CRACKED : b.r.nextInt(3) == 0 ? b.primary : FLOORS, 2);
+                if (top.getY() > base.getY() - 1) w.setBlockState(top, Blocks.AIR.getDefaultState(), 2);
+            } else if (!edge) {
+                w.setBlockState(top.down(), b.r.nextInt(3) == 0 ? ash : b.mix(), 2);
+            } else {
+                w.setBlockState(top.down(), edge ? b.mix() : ash, 2);
+            }
             if (edge && !gate) {
-                boolean corner = Math.abs(x) == rx && Math.abs(z) == rz;
-                int h = corner ? 2 + b.r.nextInt(4) : b.r.nextInt(4);
-                for (int y = 0; y < h; y++) set(w, top.up(y), b.mix());
-                if (h > 0 && b.r.nextInt(3) == 0) {
-                    set(w, top.up(h - 1), b.primary);
-                    set(w, top.up(h), corner && b.r.nextBoolean()
-                            ? Registration.NAQUADAH_CRYSTAL.getDefaultState() : b.slab);
+                int side = z == -rz ? 0 : x == rx ? 1 : z == rz ? 2 : 3;
+                int hgt;
+                if (corner) hgt = 6 + b.r.nextInt(4);
+                else if (side == collapsed) hgt = b.r.nextInt(3);
+                else hgt = 3 + b.r.nextInt(3);
+                boolean pillar = !corner && (Math.abs(x) + Math.abs(z)) % 2 == 0;
+                if (pillar && side != collapsed) hgt += 2;
+                for (int y = 0; y < hgt; y++)
+                    set(w, top.up(y), y == 0 ? chisel : y == 3 ? obs : pillar ? b.primary : b.mix());
+                if (hgt > 0) {
+                    if (corner && b.r.nextInt(3) != 0) {
+                        set(w, top.up(hgt), purpur);
+                        set(w, top.up(hgt + 1), Registration.NAQUADAH_CRYSTAL.getDefaultState());
+                    } else set(w, top.up(hgt), b.r.nextBoolean() ? b.slab : P3XTemples.CRACKED);
                 }
-            } else if (!edge && (x != 0 || z != 0) && b.r.nextInt(5) == 0) {
-                set(w, top, b.r.nextBoolean() ? b.slab : b.stair(EnumFacing.HORIZONTALS[b.r.nextInt(4)]));
+            } else if (inner && (x != 0 || z != 0) && b.r.nextInt(6) == 0) {
+                set(w, top.down(), b.r.nextBoolean() ? b.slab : b.stair(EnumFacing.HORIZONTALS[b.r.nextInt(4)]));
             }
         }
-        // Surviving entrance arch.
+        // Steps down into the courtyard from the entrance.
+        for (int x = -1; x <= 1; x++) {
+            BlockPos top = w.getHeight(b.at(x, 0, -rz + 1));
+            if (Math.abs(top.getY() - base.getY()) <= 6) set(w, top.down(), b.stair(b.dir(EnumFacing.NORTH)));
+        }
+        // Colonnade remnants inside, with a fallen lintel.
+        for (int sx : new int[] { -1, 1 }) {
+            BlockPos top = w.getHeight(b.at(sx * 2, 0, 1));
+            if (Math.abs(top.getY() - base.getY()) > 6) continue;
+            int ch = sx < 0 || b.r.nextBoolean() ? 5 + b.r.nextInt(2) : 2 + b.r.nextInt(2);
+            for (int y = 0; y < ch; y++) set(w, top.up(y), y == 0 ? chisel : b.mix());
+            set(w, top.up(ch), sx < 0 ? chisel : b.slab);
+        }
+        // Surviving entrance arch, tall, with flanking pylons.
         BlockPos g = w.getHeight(b.at(0, 0, -rz));
         if (Math.abs(g.getY() - base.getY()) <= 6) {
             int gy = g.getY() - base.getY();
-            for (int x = -2; x <= 2; x++) {
-                for (int y = -3; y <= 0; y++) {
-                    IBlockState st = b.get(x, gy + y - 1, -rz);
-                    if (y < 0 && st.getMaterial().isSolid()) break;
-                    b.set(x, gy + y - 1, -rz, b.primary);
-                }
+            for (int sx : new int[] { -2, 2 }) {
+                for (int y = gy - 8; y < gy + 7; y++) b.set(sx, y, -rz, y == gy ? chisel : (y - gy) == 4 ? obs : b.primary);
+                b.set(sx, gy + 7, -rz, purpur);
+                b.set(sx, gy + 8, -rz, Registration.NAQUADAH_CRYSTAL.getDefaultState());
+                for (int y = gy; y < gy + 5; y++) b.set(sx + (sx < 0 ? -1 : 1), y, -rz, y == gy ? chisel : b.mix());
             }
-            // The lowest fill stops after the first solid block; extend each support to the ground.
-            for (int x : new int[] { -2, 2 }) for (int y = gy - 1; y > gy - 12; y--) {
-                if (y < gy - 1 && b.get(x, y, -rz).getMaterial().isSolid()
-                        && b.get(x, y - 1, -rz).getMaterial().isSolid()) break;
-                b.set(x, y, -rz, b.primary);
-            }
-            b.archX(0, -rz, 4);
-            if (gy != 0) {
-                // Rebuild the arch at the local ground height.
-                for (int x = -2; x <= 2; x++) for (int y = 0; y <= 5; y++) b.set(x, y, -rz, Blocks.AIR.getDefaultState());
-                RuinBuilder local = new RuinBuilder(w, g, RuinBuilder.P3X, false);
-                BlockPos left = b.at(-2, gy, -rz), right = b.at(2, gy, -rz);
-                for (int y = 0; y < 4; y++) {
-                    set(w, left.up(y), b.mix()); set(w, right.up(y), b.mix());
-                }
-                for (int x = -1; x <= 1; x++) for (int y = 0; y < 4; y++) b.set(x, gy + y, -rz, Blocks.AIR.getDefaultState());
-                for (int x = -2; x <= 2; x++) b.set(x, gy + 4, -rz, b.mix());
-                b.set(-1, gy + 3, -rz, b.archStair(EnumFacing.WEST));
-                b.set(1, gy + 3, -rz, b.archStair(EnumFacing.EAST));
-                if (local.r.nextBoolean()) b.set(0, gy + 5, -rz, b.slab);
-            }
+            for (int x = -1; x <= 1; x++) for (int y = gy; y < gy + 6; y++) b.set(x, y, -rz, Blocks.AIR.getDefaultState());
+            for (int x = -2; x <= 2; x++) b.set(x, gy + 7, -rz, x == 0 ? chisel : b.mix());
+            b.set(-1, gy + 6, -rz, b.archStair(EnumFacing.WEST));
+            b.set(1, gy + 6, -rz, b.archStair(EnumFacing.EAST));
+            b.set(0, gy + 8, -rz, b.r.nextBoolean() ? b.slab : purpur);
         }
         set(w, w.getHeight(base), Registration.NAQUADAH_CRYSTAL.getDefaultState());
     }
+
+    private static final IBlockState FLOORS = Registration.NAQUADRIC_STONE.getDefaultState();
 
     @SideOnly(Side.CLIENT)
     @Override

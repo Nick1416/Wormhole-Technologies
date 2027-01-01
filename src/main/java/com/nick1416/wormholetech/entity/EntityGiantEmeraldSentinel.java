@@ -33,8 +33,8 @@ public class EntityGiantEmeraldSentinel extends EntityEmeraldSentinel {
         super.applyEntityAttributes();
         getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(300.0D);
         getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(14.0D);
-        getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(16.0D);
-        getEntityAttribute(SharedMonsterAttributes.ARMOR_TOUGHNESS).setBaseValue(6.0D);
+        getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(16.0D * 2.0D / 3.0D);
+        getEntityAttribute(SharedMonsterAttributes.ARMOR_TOUGHNESS).setBaseValue(4.0D);
         getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.25D);
         getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0D);
     }

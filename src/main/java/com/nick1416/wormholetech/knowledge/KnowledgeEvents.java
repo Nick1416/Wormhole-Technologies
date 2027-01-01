@@ -135,7 +135,9 @@ public final class KnowledgeEvents {
         TabletTransmissions.update(p, d);
         if (!(p instanceof net.minecraftforge.common.util.FakePlayer)) {
             KnownAddresses.update(p, d);
+            anyNew |= TabletEchoes.discoverCity(p, d);
             TabletEchoes.progression(p, d);
+            anyNew |= TabletTransmissions.checkNetwork(p, d, true);
         }
         anyNew |= ClueWeb.update(p, d);
         return anyNew;

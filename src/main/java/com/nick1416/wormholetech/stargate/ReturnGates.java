@@ -153,6 +153,114 @@ public final class ReturnGates {
             if (decor.nextBoolean())
                 w.setBlockState(new BlockPos(HALF + 1, yb + 1, z), Blocks.STONE_SLAB.getStateFromMeta(5), 2);
         }
+        if (ModDimensions.isRegistered() && w.provider.getDimension() == ModDimensions.id()) buildP3XTerrace(w, yb, decor);
+}
+
+    /**
+     * P3X-1416 only: a stepped ceremonial terrace around the return gate, with tall crystal pylons at the
+     * back, a broken colonnade along the sides and a broad stair down the front. The gate frame, portal,
+     * arrival spot and the path in front of the gate are left untouched.
+     */
+    private static void buildP3XTerrace(WorldServer w, int yb, java.util.Random decor) {
+        IBlockState anc = Registration.ANCIENT_STONE.getDefaultState();
+        IBlockState naq = Registration.NAQUADRIC_STONE.getDefaultState();
+        IBlockState ash = Registration.ASHEN_REGOLITH.getDefaultState();
+        IBlockState chisel = Blocks.STONEBRICK.getStateFromMeta(3);
+        IBlockState obs = Blocks.OBSIDIAN.getDefaultState();
+        IBlockState purpur = Blocks.PURPUR_BLOCK.getDefaultState();
+        IBlockState crystal = Registration.NAQUADAH_CRYSTAL.getDefaultState();
+        IBlockState slab = Blocks.STONE_SLAB.getStateFromMeta(5);
+        final int R = 6; // outer terrace from -6..7, one step below the platform
+        for (int x = -R; x <= R + 1; x++) for (int z = -R; z <= R + 1; z++) {
+            boolean inner = x >= -HALF && x <= HALF + 1 && z >= -HALF && z <= HALF + 1;
+            if (inner) continue;
+            BlockPos floor = new BlockPos(x, yb - 1, z);
+            boolean rim = x == -R || x == R + 1 || z == -R || z == R + 1;
+            int n = decor.nextInt(6);
+            IBlockState st = n == 0 ? anc : n == 1 ? Blocks.STONEBRICK.getStateFromMeta(2) : n == 2 ? naq : Blocks.STONEBRICK.getDefaultState();
+            if (rim && n == 5) st = ash;
+            w.setBlockState(floor, st, 2);
+            for (int y = yb, k = 0; y > yb - 24 && y > 0; y--, k++) {
+                BlockPos q = new BlockPos(x, y - 2, z);
+                IBlockState o = w.getBlockState(q);
+                if (o.getMaterial().isSolid() && o.getBlock() != Blocks.SAND && o.getBlock() != Blocks.GRAVEL) break;
+                w.setBlockState(q, naq, 2);
+            }
+            for (int y = yb; y <= yb + 16; y++) {
+                BlockPos q = new BlockPos(x, y, z);
+                if (!w.isAirBlock(q)) w.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+            }
+            // Outer rim: low wall of stairs and slabs, broken in places.
+            if (rim && !(z == R + 1 && x >= -1 && x <= 2)) {
+                if (decor.nextInt(5) == 0) w.setBlockState(floor.up(), ash, 2);
+                else if (decor.nextBoolean()) w.setBlockState(floor.up(), slab, 2);
+                else {
+                    EnumFacing f = z == -R ? EnumFacing.SOUTH : z == R + 1 ? EnumFacing.NORTH : x == -R ? EnumFacing.EAST : EnumFacing.WEST;
+                    w.setBlockState(floor.up(), Blocks.STONE_BRICK_STAIRS.getDefaultState()
+                            .withProperty(net.minecraft.block.BlockStairs.FACING, f), 2);
+                }
+            }
+        }
+        // Step up from the terrace onto the platform, all round except the front stair.
+        for (int x = -HALF - 1; x <= HALF + 2; x++) for (int z = -HALF - 1; z <= HALF + 2; z++) {
+            boolean onRing = x == -HALF - 1 || x == HALF + 2 || z == -HALF - 1 || z == HALF + 2;
+            if (!onRing) continue;
+            if (z == HALF + 2 && x >= -1 && x <= 2) continue;
+            if (decor.nextInt(6) == 0) continue;
+            EnumFacing f = z == HALF + 2 ? EnumFacing.SOUTH : z == -HALF - 1 ? EnumFacing.NORTH : x == -HALF - 1 ? EnumFacing.WEST : EnumFacing.EAST;
+            w.setBlockState(new BlockPos(x, yb, z), Blocks.STONE_BRICK_STAIRS.getDefaultState()
+                    .withProperty(net.minecraft.block.BlockStairs.FACING, f), 2);
+        }
+        // Broad front stair, four wide, from the terrace down to the ash.
+        for (int x = -1; x <= 2; x++) {
+            w.setBlockState(new BlockPos(x, yb - 1, HALF + 2), Blocks.STONE_BRICK_STAIRS.getDefaultState()
+                    .withProperty(net.minecraft.block.BlockStairs.FACING, EnumFacing.SOUTH), 2);
+            BlockPos low = new BlockPos(x, yb - 2, R + 1);
+            w.setBlockState(low, Blocks.STONE_BRICK_STAIRS.getDefaultState()
+                    .withProperty(net.minecraft.block.BlockStairs.FACING, EnumFacing.SOUTH), 2);
+            for (int y = yb - 3, k = 0; y > 0 && k < 24; y--, k++) {
+                BlockPos q = new BlockPos(x, y, R + 2);
+                if (w.getBlockState(q).getMaterial().isSolid()) break;
+                w.setBlockState(q, naq, 2);
+            }
+        }
+        // Tall back pylons flanking the gate, and a broken colonnade along both sides.
+        int[][] pylons = { { -HALF, -HALF }, { HALF + 1, -HALF } };
+        for (int[] q : pylons) {
+            int h = 8 + decor.nextInt(3);
+            boolean broken = decor.nextInt(4) == 0;
+            if (broken) h -= 4;
+            for (int y = 1; y <= h; y++) {
+                IBlockState st = y == 1 ? chisel : y % 4 == 0 ? obs : y % 4 == 2 ? anc : Blocks.STONEBRICK.getDefaultState();
+                w.setBlockState(new BlockPos(q[0], yb + y, q[1]), st, 2);
+            }
+            if (broken) w.setBlockState(new BlockPos(q[0], yb + h + 1, q[1]), slab, 2);
+            else {
+                w.setBlockState(new BlockPos(q[0], yb + h + 1, q[1]), purpur, 2);
+                w.setBlockState(new BlockPos(q[0], yb + h + 2, q[1]), crystal, 2);
+            }
+        }
+        for (int sx : new int[] { -R + 1, R }) {
+            for (int z = -3; z <= 4; z += 2) {
+                boolean broken = decor.nextInt(3) == 0;
+                int h = broken ? 1 + decor.nextInt(2) : 5 + decor.nextInt(2);
+                for (int y = 0; y < h; y++)
+                    w.setBlockState(new BlockPos(sx, yb + y, z), y == 0 ? chisel : decor.nextInt(4) == 0 ? anc : Blocks.STONEBRICK.getDefaultState(), 2);
+                w.setBlockState(new BlockPos(sx, yb + h, z), broken ? slab : chisel, 2);
+            }
+            // Architrave pieces between standing columns.
+            for (int z = -3; z <= 4; z++) if (decor.nextInt(3) != 0
+                    && w.getBlockState(new BlockPos(sx, yb + 5, z)).getMaterial().isSolid() == false
+                    && w.getBlockState(new BlockPos(sx, yb + 4, z - 1)).getMaterial().isSolid()
+                    && w.getBlockState(new BlockPos(sx, yb + 4, z + 1)).getMaterial().isSolid())
+                w.setBlockState(new BlockPos(sx, yb + 5, z), anc, 2);
+        }
+        // Front corner pylons on the terrace, shorter.
+        for (int sx : new int[] { -R + 1, R }) {
+            int h = 3 + decor.nextInt(2);
+            for (int y = 0; y < h; y++) w.setBlockState(new BlockPos(sx, yb + y, R), y == 0 ? chisel : anc, 2);
+            w.setBlockState(new BlockPos(sx, yb + h, R), crystal, 2);
+        }
 }
 
     private static void buildGate(WorldServer w, GateShape g) {

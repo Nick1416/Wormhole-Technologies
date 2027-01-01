@@ -58,6 +58,21 @@ public final class AlienVillages {
         return best;
     }
 
+    /** The generated city containing this position, or null. */
+    public static int[] cityAt(net.minecraft.util.math.BlockPos p) {
+        int[] v = villageFor(p.getX(), p.getZ());
+        if (v == null || p.getY() < FLOOR_Y - 8) return null;
+        long dx = p.getX() - v[0], dz = p.getZ() - v[1];
+        return dx * dx + dz * dz <= RADIUS * RADIUS ? v : null;
+    }
+
+    public static boolean isCentralSpire(net.minecraft.util.math.BlockPos p) {
+        int[] v = cityAt(p);
+        if (v == null || p.getY() <= FLOOR_Y) return false;
+        long dx = p.getX() - v[0], dz = p.getZ() - v[1];
+        return dx * dx + dz * dz <= 9.2 * 9.2;
+    }
+
     private static double hutAngle(int vx, int vz, int k) { return k * Math.PI * 2 / HUTS + bucket(mix(vx, vz, 504), 360) * Math.PI / 180; }
 
     public static void populate(World w, int cx, int cz) {
