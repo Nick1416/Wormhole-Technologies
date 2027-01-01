@@ -41,6 +41,7 @@ public final class KnowledgeEvents {
     }
 
     public static void notifyNewNote(EntityPlayerMP p, KnowledgeData d) {
+        if (TabletEchoes.combining()) return;
         p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.tablet.new_note"), true);
         ModeNetwork.CHANNEL.sendTo(new KnowledgeMessage(d.clientView(p.getUniqueID()), KnowledgeMessage.MODE_SYNC_ONLY), p);
     }
@@ -101,7 +102,7 @@ public final class KnowledgeEvents {
 
             int t = techOf(item);
             if (t >= 0 && d.discover(id, TECH[t])) {
-                p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.knowledge.discovered",
+                if (!TabletEchoes.combining()) p.sendStatusMessage(new TextComponentTranslation("message.wormholetech.knowledge.discovered",
                         new TextComponentTranslation("gui.wormholetech.repository.tech." + TECH[t])), true);
             }
 

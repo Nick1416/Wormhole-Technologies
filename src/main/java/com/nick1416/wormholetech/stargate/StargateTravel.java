@@ -166,6 +166,7 @@ public final class StargateTravel {
                 : ModDimensions.isSelVoraRegistered() && dest == ModDimensions.selVoraId() ? GateNetwork.SEL_VORA_ADVANCEMENT
                 : ModDimensions.isTalVoraRegistered() && dest == ModDimensions.talVoraId() ? GateNetwork.TAL_VORA_ADVANCEMENT
                 : ModDimensions.isDerelictRegistered() && dest == ModDimensions.derelictId() ? DERELICT_ADVANCEMENT : ADVANCEMENT);
+        com.nick1416.wormholetech.knowledge.TabletEchoes.recordArrival(p);
     }
 
     private static int sideOf(GateShape g, EntityPlayer p) {
