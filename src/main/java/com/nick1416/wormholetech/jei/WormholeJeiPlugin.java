@@ -140,8 +140,10 @@ public class WormholeJeiPlugin implements IModPlugin {
                     "tooltip.wormholetech.miner_drone.summary", "tooltip.wormholetech.miner_drone.detail.1",
                     p.whereKey(), "tooltip.wormholetech.drone_modulator");
         info(registry, Registration.ITEM_NEUTRONIUM_ORE, "neutronium_ore", 1);
-        info(registry, Registration.NEUTRONIUM_INGOT, "neutronium_ingot", 0);
-        info(registry, Registration.NEUTRONIUM_SUPERCONDUCTOR, "neutronium_superconductor", 0);
+        addInfo(registry, new ItemStack(Registration.NEUTRONIUM_INGOT), VanillaTypes.ITEM,
+                "jei.wormholetech.neutronium_ingot.info");
+        addInfo(registry, new ItemStack(Registration.NEUTRONIUM_SUPERCONDUCTOR), VanillaTypes.ITEM,
+                "jei.wormholetech.neutronium_superconductor.info");
         addInfo(registry, new ItemStack(Registration.COMPANION_DRONE, 1, 0), VanillaTypes.ITEM,
                 "tooltip.wormholetech.defensive_drone.summary", "tooltip.wormholetech.defensive_drone.detail.1", "tooltip.wormholetech.drone_modulator");
         addInfo(registry, new ItemStack(Registration.COMPANION_DRONE, 1, 1), VanillaTypes.ITEM,

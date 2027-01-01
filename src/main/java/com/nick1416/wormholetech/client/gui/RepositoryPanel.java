@@ -259,7 +259,15 @@ public class RepositoryPanel {
             ly += Math.max(labelH, valueH) + 3;
         }
         String nk = "gui.wormholetech.repository.info." + k + ".notes";
-        if (I18n.hasKey(nk)) ly += tabletWrap(fr, com.nick1416.wormholetech.util.TextArgs.format(nk), x, ly + 2, drawW, 99, 0xE0C080) + 2;
+        boolean showNotes = true;
+        if ("p3x_1416".equals(k)) {
+            showNotes = com.nick1416.wormholetech.knowledge.ClueWeb.elyndraKnown(data);
+        } else if ("sel_vora".equals(k)) {
+            nk = "gui.wormholetech.tablet.web.fact.selvora_storm";
+            showNotes = com.nick1416.wormholetech.knowledge.ClueWeb.elyndraKnown(data)
+                    && data.getCompoundTag("ClueWeb").getCompoundTag("Facts").getBoolean("selvora_storm");
+        }
+        if (showNotes && I18n.hasKey(nk)) ly += tabletWrap(fr, com.nick1416.wormholetech.util.TextArgs.format(nk), x, ly + 2, drawW, 99, 0xE0C080) + 2;
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
         int content = ly + scroll - top, view = viewBottom - top;

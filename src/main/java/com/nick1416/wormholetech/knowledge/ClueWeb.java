@@ -109,8 +109,8 @@ public final class ClueWeb {
         new Fact("vorani_miners", "vorani", "v:selvora|v:vorani&k:sel_vora_address", ""),
         new Fact("selvora_pits", "selvora", "v:selvora", "selvora_arrival"),
         new Fact("selvora_peace", "selvora", "v:selvora&t:p11|v:selvora&r:4|v:selvora&a:miner_drone", ""),
-        new Fact("selvora_super", "selvora", "c:selvora_superconductor", "selvora_superconductor"),
-        new Fact("selvora_storm", "selvora", "c:p3x_elyndra_lead&i:NEUTRONIUM_SUPERCONDUCTOR|c:p3x_elyndra_lead&c:selvora_superconductor|v:elyndra&c:selvora_superconductor", ""),
+        new Fact("selvora_super", "selvora", "x:neutronium", "selvora_superconductor"),
+        new Fact("selvora_storm", "selvora", "k:elyndra_address&x:neutronium", ""),
         new Fact("utopis_gravity", "utopis", "v:utopis", "utopis_arrival"),
         new Fact("utopis_towers", "utopis", "v:utopis&r:6|v:utopis&t:p10|v:utopis&c:utopis_console|v:utopis&x:repo|v:utopis&x:researchdrone", ""),
         new Fact("utopis_archives", "utopis", "c:utopis_console", "utopis_console"),
@@ -411,11 +411,21 @@ public final class ClueWeb {
         }
         return true;
     }
+    private static boolean allowedFact(NBTTagCompound w,Fact f) {
+        // Neutronium obtained elsewhere should still reveal what to do with it.
+        if(("selvora_super".equals(f.id) || "selvora_storm".equals(f.id)) && w.getBoolean("NeutroniumFound")) return true;
+        Node n=node(f.node);
+        return n!=null && allowed(w,n);
+    }
+    public static boolean elyndraKnown(NBTTagCompound client) {
+        return client.getCompoundTag("Tech").getBoolean("elyndra_address");
+    }
     private static boolean unlock(NBTTagCompound w,Fact f) {
         Node n=node(f.node);
-        if(n==null || !allowed(w,n)) return false;
+        if(n==null || !allowedFact(w,f)) return false;
         NBTTagCompound fs=w.getCompoundTag("Facts");
         if(fs.getBoolean(f.id)) return false;
+        if("selvora_super".equals(f.id) && fs.getBoolean("selvora_storm")) return false;
         // Secondary time facts should not reveal the topic before its first fact.
         if("time".equals(n.id) && !"time_chip".equals(f.id) && !fs.getBoolean("time_chip")) return false;
         fs.setBoolean(f.id,true);
@@ -425,7 +435,7 @@ public final class ClueWeb {
     private static boolean applyLegacy(NBTTagCompound w) {
         NBTTagCompound pending=w.getCompoundTag("PendingLegacy");
         boolean changed=false;
-        for(Fact f:FACTS) if(pending.getBoolean(f.id) && allowed(w,node(f.node))) {
+        for(Fact f:FACTS) if(pending.getBoolean(f.id) && allowedFact(w,f)) {
             unlock(w,f);
             w.getCompoundTag("ViewedFacts").setBoolean(f.id,true);
             w.getCompoundTag("ViewedNodes").setBoolean(f.node,true);
@@ -557,6 +567,9 @@ public final class ClueWeb {
                 case "talvora_address": return d.addresses(id).getBoolean("tal_vora") || d.hasTech(id, "tal_vora_address");
                 case "vorani": return w.getBoolean("VoraniKnown");
                 case "vorani_met": return w.getBoolean("VoraniMet");
+                case "neutronium":
+                    return d.hasClue(id,"selvora_superconductor") || term("i:ITEM_NEUTRONIUM_ORE")
+                            || term("i:NEUTRONIUM_INGOT") || term("i:NEUTRONIUM_SUPERCONDUCTOR");
                 default: throw new IllegalArgumentException("Unknown clue condition: x:"+v);
             }
         }
@@ -631,13 +644,31 @@ public final class ClueWeb {
             }
             changed=true;
         }
+        if(!w.getBoolean("NeutroniumFound") && c.special("neutronium")) {
+            w.setBoolean("NeutroniumFound",true);
+            changed=true;
+        }
+        if(!w.getBoolean("ElyndraClueMigration")) {
+            w.setBoolean("ElyndraClueMigration",true);
+            changed=true;
+            if(!(d.hasTech(c.id,"elyndra_address") && c.special("neutronium"))) {
+                child(w,"Facts").removeTag("selvora_storm");
+                child(w,"ViewedFacts").removeTag("selvora_storm");
+            }
+        }
         if(applyLegacy(w)) changed=true;
 
         boolean fresh=false;
         // Two passes allow facts that depend on another fact to settle.
         for(int pass=0;pass<2;pass++) for(Fact f:FACTS) {
-            if(!w.getCompoundTag("Facts").getBoolean(f.id) && allowed(w,node(f.node)) && c.test(f.when))
+            if(!w.getCompoundTag("Facts").getBoolean(f.id) && allowedFact(w,f) && c.test(f.when))
                 fresh |= unlock(w,f);
+        }
+        // The full instructions replace the earlier hint.
+        if(w.getCompoundTag("Facts").getBoolean("selvora_storm") && w.getCompoundTag("Facts").getBoolean("selvora_super")) {
+            child(w,"Facts").removeTag("selvora_super");
+            child(w,"ViewedFacts").removeTag("selvora_super");
+            changed=true;
         }
         // Backfill existing progress without replacing any method already recorded.
         for(Node n:NODES) {
