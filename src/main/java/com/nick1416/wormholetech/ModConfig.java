@@ -92,7 +92,7 @@ public final class ModConfig {
 
     // Disruptor
     public static int disruptorRange = 6;
-    public static int disruptorCooldownTicks = 30;
+    public static int disruptorCooldownTicks = 10;
     public static int disruptorDurability = 64;
     public static int disruptorWear = 1;
 
@@ -398,7 +398,7 @@ public final class ModConfig {
 
         final String disruptor = "disruptor";
         disruptorRange = cfg.getInt("disruptorRange", disruptor, 6, 1, 16, "Range in blocks of the Disruptor's pulse");
-        disruptorCooldownTicks = cfg.getInt("disruptorCooldownTicks", disruptor, 30, 0, 1200,
+        disruptorCooldownTicks = cfg.getInt("disruptorCooldownTicks", disruptor, 10, 0, 1200,
                 "Ticks between Disruptor pulses (20 ticks = 1 s)");
         disruptorDurability = cfg.getInt("disruptorDurability", disruptor, 64, 1, 100000,
                 "Durability of a new Disruptor");
