@@ -98,13 +98,14 @@ public class QuantumAssemblyTileEntity extends TileEntity implements ITickable {
     public int getTotalTime() { return totalTime; }
     public int getStatus() { return status; }
 
-    /** 0 = generic, 1 = edge/corner frame, 2 = face center, 3 = inner core. */
+    /** 0 = generic, 1 = missing frame, 2 = missing face block, 3 = inner core, 4 = misplaced glass. */
     public int getStructureProblem() {
         if (missingPos == null) return 0;
         switch (missingKey) {
             case "frame": return 1;
             case "face": return 2;
             case "center": return 3;
+            case "glass": return 4;
             default: return 0;
         }
     }
@@ -194,7 +195,8 @@ public class QuantumAssemblyTileEntity extends TileEntity implements ITickable {
                     } else if (axes >= 2) {
                         if (world.getBlockState(p).getBlock() != Registration.QUANTUM_ASSEMBLY_FRAME) {
                             missingPos = p;
-                            missingKey = "frame";
+                            IBlockState actual = world.getBlockState(p);
+                            missingKey = isGlassBlock(actual.getBlock(), actual) ? "glass" : "frame";
                             return false;
                         }
                     } else {

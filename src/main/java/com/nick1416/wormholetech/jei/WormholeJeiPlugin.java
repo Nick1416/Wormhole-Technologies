@@ -77,12 +77,8 @@ public class WormholeJeiPlugin implements IModPlugin {
         for (Item item : new Item[] { Registration.ITEM_QUANTUM_ASSEMBLY_CONTROLLER, Registration.ITEM_QUANTUM_ASSEMBLY_FRAME }) {
             addInfo(registry, new ItemStack(item), VanillaTypes.ITEM,
                     "jei.wormholetech.quantum_assembly.build",
-                    "tooltip.wormholetech.quantum_assembly_controller.detail.2",
-                    "tooltip.wormholetech.quantum_assembly_controller.detail.3",
-                    "tooltip.wormholetech.quantum_assembly_controller.detail.4",
-                    "jei.wormholetech.quantum_assembly.glass",
-                    "tooltip.wormholetech.quantum_assembly_controller.detail.5",
-                    "tooltip.wormholetech.quantum_assembly_controller.detail.6");
+                    "tooltip.wormholetech.quantum_assembly_controller.detail.1",
+                    "tooltip.wormholetech.quantum_assembly_controller.detail.2");
         }
         // Clicking the progress arrow in the refiner GUI opens this category.
         registry.addRecipeClickArea(com.nick1416.wormholetech.gui.GuiHighEnergyRefiner.class, 79, 36, 24, 16,
