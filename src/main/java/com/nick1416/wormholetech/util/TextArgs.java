@@ -69,33 +69,23 @@ public final class TextArgs {
                 return new Object[] { ModConfig.aluminumOreMinY, Math.max(ModConfig.aluminumOreMinY, ModConfig.aluminumOreMaxY),
                         ModConfig.aluminumOreVeinsPerChunk, ModConfig.aluminumOreVeinSize };
             case "tooltip.wormholetech.disruptor.detail.1":
-            case "gui.wormholetech.tablet.p12.l2":
                 return new Object[] { ModConfig.disruptorRange, duration(ModConfig.disruptorCooldownTicks),
                         ModConfig.disruptorWear, ModConfig.disruptorDurability };
             case "tooltip.wormholetech.disruptor.detail.2":
                 return new Object[] { ModConfig.disruptorWear, ModConfig.disruptorDurability };
             case "tooltip.wormholetech.silicon.summary":
-            case "gui.wormholetech.tablet.web.fact.refine_silicon":
                 return new Object[] { duration(ModConfig.highEnergyRefinerSiliconTicks) };
             case "tooltip.wormholetech.titanium_ingot.detail.1":
                 return new Object[] { duration(ModConfig.highEnergyRefinerTitaniumTicks) };
-            case "gui.wormholetech.tablet.p6.l1":
-                return new Object[] { duration(ModConfig.highEnergyRefinerSiliconTicks) };
-            case "gui.wormholetech.tablet.p6.l3":
-                return new Object[] { duration(ModConfig.highEnergyRefinerTitaniumTicks) };
             case "tooltip.wormholetech.high_energy_refiner.detail.1":
                 return new Object[] { duration(ModConfig.highEnergyRefinerSiliconTicks), duration(ModConfig.highEnergyRefinerTitaniumTicks) };
-            case "gui.wormholetech.tablet.p10.aetherius":
             case "tooltip.wormholetech.compressed_naquadah.detail.1":
-            case "gui.wormholetech.tablet.web.fact.aetherius_make":
                 return new Object[] { duration(ModConfig.highEnergyRefinerCookTimeTicks) };
             // Synthetic Naquadah Ore: chance to yield Refined Naquadah when mined
             case "tooltip.wormholetech.naquadah_ore.summary":
             case "tooltip.wormholetech.naquadah_ore.detail.1":
             case "jei.wormholetech.explosion_refine.hint":
             case "jei.wormholetech.explosion_refine.tooltip":
-            case "gui.wormholetech.tablet.p2.l2":
-            case "gui.wormholetech.tablet.web.fact.matter_mine":
                 return new Object[] { ModConfig.syntheticNaquadahRefineChance };
             // Naquadah Generator
             case "tooltip.wormholetech.naquadah_generator.summary":
@@ -113,9 +103,6 @@ public final class TextArgs {
             case "tooltip.wormholetech.naquadah_reactor.detail.2":
                 return new Object[] { rf(ModConfig.naquadahReactorBuffer), rf(ModConfig.naquadahReactorMaxExtract) };
             // Quantum Assembly Chamber
-            case "gui.wormholetech.tablet.p3.l2":
-                return new Object[] { rf(ModConfig.naquadahGeneratorRfPerTick), duration(ModConfig.naquadahGeneratorLifetimeTicks),
-                        rf(ModConfig.naquadahReactorRfPerTick), duration(ModConfig.naquadahReactorBurnTicks) };
             // Wormhole Energy Converter
             case "tooltip.wormholetech.rf_generator.summary":
                 return new Object[] { rf(ModConfig.stableConverterRfPerTick) };
@@ -124,9 +111,6 @@ public final class TextArgs {
                 return new Object[] { rf(ModConfig.chronoFieldRfPerBlockPerTick), mult(ModConfig.chronoFieldExtraTicks + 1) };
             case "tooltip.wormholetech.relativistic_computer.detail.2":
                 return new Object[] { duration(ModConfig.aetheriusDecayTicks) };
-            case "gui.wormholetech.tablet.p10.l2":
-                return new Object[] { rf(ModConfig.chronoFieldRfPerBlockPerTick), mult(ModConfig.chronoFieldExtraTicks + 1),
-                        duration(ModConfig.aetheriusDecayTicks) };
             // Aetherius
             case "tooltip.wormholetech.aetherius.detail.1":
                 return new Object[] { duration(ModConfig.aetheriusDecayTicks) };
@@ -144,8 +128,6 @@ public final class TextArgs {
                 return new Object[] { PressurizerRecipe.WATER_PER_EMERALD / 1000, PressurizerRecipe.COAL_PER_EMERALD, duration(PressurizerRecipe.TICKS) };
             case "jei.wormholetech.pressurizer.hint":
                 return new Object[] { duration(PressurizerRecipe.TICKS) };
-            case "gui.wormholetech.tablet.p9.l2":
-                return new Object[] { PressurizerRecipe.WATER_PER_EMERALD / 1000, PressurizerRecipe.COAL_PER_EMERALD, duration(PressurizerRecipe.TICKS) };
             // Hydrothermal Fluid -> quartz
             case "jei.wormholetech.hydrothermal_fluid.info": {
                 RefinerRecipes.Recipe q = quartz();
@@ -153,7 +135,6 @@ public final class TextArgs {
                 return new Object[] { trim(q.fluidMb / 1000.0), 1, q.outputCount, duration(q.ticks() / Math.max(1, q.outputCount)) };
             }
             // Sel'Vora mining sites
-            case "gui.wormholetech.tablet.p11.l1":
             case "gui.wormholetech.repository.info.sel_vora.structures":
                 return new Object[] { com.nick1416.wormholetech.moon.SelVoraMiningSites.regionChunks(), com.nick1416.wormholetech.moon.SelVoraMiningSites.regionChunks() };
             case "tooltip.wormholetech.vorani_mining_drone.detail.2":
